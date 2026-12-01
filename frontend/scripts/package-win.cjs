@@ -5,10 +5,8 @@ const path = require("node:path");
 const { loadReleaseEnv } = require("./release-env.cjs");
 const {
   fetchTenantBranding,
-  generateIconFromLogo,
   generateDefaultIcon,
   regenerateWindowsResource,
-  writeWindowTitleOverride,
   updateUrl,
   contentUrl,
 } = require("./tenant-icon.cjs");
@@ -24,42 +22,27 @@ function run(cmd, args, opts = {}) {
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
 
-/* Full white-label for a desktop build: when DESKTOP_API_BASE (or, for an
- * older .env.local, NEXT_PUBLIC_API_BASE) names a tenant subdomain, pull
- * that tenant's own name and logo and bake them into the exe (icon + window
- * title) — same source of truth build-desktop.cjs resolves the actual API
- * base from, just read once more here at build time. A build with no tenant
- * URL (or an unreachable one) silently keeps the platform default exe,
- * exactly as before this existed. */
-async function applyTenantBranding() {
+const APP_NAME = "CloudHouse Finance";
+
+/* The exe is CloudHouse Finance on every build: its icon, window title,
+ * properties, installer and shortcuts. Only the page inside the window shows
+ * the business's own name and logo. The business is still looked up (from
+ * DESKTOP_API_BASE, or NEXT_PUBLIC_API_BASE for an older .env.local) because
+ * its code picks the update feed folder and the installer's AppId. */
+async function resolveTenant() {
   const apiBase = process.env.DESKTOP_API_BASE || process.env.NEXT_PUBLIC_API_BASE;
-  if (!apiBase) {
-    writeWindowTitleOverride(root, null);
-    return null;
+  const branding = apiBase ? await fetchTenantBranding(apiBase) : null;
+  if (!branding && (process.env.DESKTOP_TENANT || "").trim()) {
+    // A business was named explicitly, so a build on the shared feed would be the wrong product: stop instead of shipping it.
+    console.error(`DESKTOP_TENANT="${process.env.DESKTOP_TENANT}" is set but its branding could not be fetched from ${apiBase}. Start the backend (or point DESKTOP_API_BASE at a reachable one) and build again.`);
+    process.exit(1);
   }
-  const branding = await fetchTenantBranding(apiBase);
-  if (!branding) {
-    // A business was named explicitly, so a default-branded exe would be the wrong product: stop instead of shipping it.
-    if ((process.env.DESKTOP_TENANT || "").trim()) {
-      console.error(`DESKTOP_TENANT="${process.env.DESKTOP_TENANT}" is set but its branding could not be fetched from ${apiBase}. Start the backend (or point DESKTOP_API_BASE at a reachable one) and build again.`);
-      process.exit(1);
-    }
-    console.warn(`Could not fetch tenant branding from ${apiBase} — building with the default CloudHouse icon/title.`);
-    writeWindowTitleOverride(root, null);
-    return null;
-  }
-  writeWindowTitleOverride(root, branding.name);
+  if (apiBase && !branding) console.warn(`Could not fetch tenant branding from ${apiBase} — building on the shared "common" feed.`);
   try {
-    if (branding.logoUrl) {
-      await generateIconFromLogo(branding.logoUrl, root);
-    } else {
-      // No logo yet: the default logo, never a stale previous tenant's icon.
-      await generateDefaultIcon(root);
-    }
-    regenerateWindowsResource(root, run, branding.name);
-    console.log(`Applied "${branding.name}" branding (icon + title) for tenant "${branding.slug}".`);
+    await generateDefaultIcon(root);
+    regenerateWindowsResource(root, run, version);
   } catch (err) {
-    console.warn(`Could not build a tenant icon (${err.message}) — the exe icon may be stale for this tenant.`);
+    console.warn(`Could not rebuild the app icon (${err.message}) — the exe keeps the icon already on disk.`);
   }
   return branding;
 }
@@ -115,13 +98,17 @@ function buildInstaller(exePath, dist, branding) {
   const icon = path.join(require("node:os").tmpdir(), `${slug}-installer.ico`);
   writeIco([256, 48, 32, 16].map((px) => path.join(winDir, `icon-${px}.png`)), icon);
 
-  const outputBase = `${slug}-finance-${version}-setup`;
+  const outputBase = `cloudhouse-finance-${version}-setup`;
   run(iscc, [
     "/Q",
     `/DAppId=${appIdFor(slug)}`,
-    `/DAppName=${branding ? branding.name : "CloudHouse Finance"}`,
+    `/DAppName=${APP_NAME}`,
     `/DAppVersion=${version}`,
+    // The installed file keeps its per-business name, which nobody sees: WebView2 keeps the app's saved data
+    // (sign-in, business key, offline copy) in %APPDATA%<exe name>, and Windows firewall rules name the exe's path.
     `/DExeName=${slug}-finance.exe`,
+    // the shortcuts an older, business-branded install made, removed on upgrade
+    `/DLegacyName=${branding ? branding.name : APP_NAME}`,
     `/DSourceExe=${exePath}`,
     `/DOutputDir=${dist}`,
     `/DOutputBase=${outputBase}`,
@@ -143,19 +130,15 @@ function stageAssets() {
 async function main() {
   run("node", [path.join(__dirname, "build-desktop.cjs")]);
   stageAssets();
-  const branding = await applyTenantBranding();
+  const branding = await resolveTenant();
 
   const dist = path.join(root, "dist");
   fs.mkdirSync(dist, { recursive: true });
-  // A tenant-specific filename, not just the icon, matters: Windows caches an
-  // exe's icon by its file PATH, so a second tenant built to the exact same
-  // filename can keep showing the previous tenant's icon in the taskbar/file
-  // explorer until the cache is cleared — a distinct name per tenant avoids
-  // relying on the user to do that.
-  const file = branding ? `${branding.slug}-finance-${version}-win.exe` : `cloudhouse-finance-${version}-win.exe`;
+  // Every download is named after the app; the business is the feed folder it is uploaded to, not the file name.
+  const file = `cloudhouse-finance-${version}-win.exe`;
   const target = path.join(dist, file);
 
-  const ldflags = `-H windowsgui -s -w -X main.version=${version} -X main.updateURL=${updateUrl(branding?.slug)} -X main.contentUpdateURL=${contentUrl()} -X main.buildTime=${Math.floor(Date.now() / 1000)}`;
+  const ldflags = `-H windowsgui -s -w -X main.version=${version} -X main.updateURL=${updateUrl(branding?.slug)} -X main.contentUpdateURL=${contentUrl()} -X main.buildTime=${Math.floor(Date.now() / 1000)} -X main.tenantSlug=${branding?.slug || ""}`;
   run("go", ["build", "-tags", "desktop,production", "-ldflags", `"${ldflags}"`, "-o", `"${target}"`, "."], {
     cwd: path.join(root, "desktop"),
     env: { ...process.env, GOOS: "windows", GOARCH: "amd64", CGO_ENABLED: "0" },

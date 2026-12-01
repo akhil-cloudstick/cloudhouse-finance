@@ -63,6 +63,13 @@ func activeBuilt(contentDir string) int64 {
 }
 
 // ContentUpdater checks, downloads and activates a content-only release without touching the installed exe, icon or name.
+// appVersion is this exe's own version; a content package must be higher than it too, so a fresh install
+// (no package yet) is never offered a package for the same or an older version.
+var appVersion string
+
+// SetAppVersion records the exe's version, from main's -ldflags stamp.
+func SetAppVersion(v string) { appVersion = strings.TrimSpace(v) }
+
 type ContentUpdater struct {
 	baseURL string
 	dir     string // <exeDir>/content
@@ -155,6 +162,11 @@ func (c *ContentUpdater) Check(ctx context.Context) error {
 		return c.fail(err)
 	}
 	defer res.Body.Close()
+	// Nothing published to the feed yet is not an error: there is simply no content update.
+	if res.StatusCode == http.StatusNotFound {
+		c.emit("content:not-available", map[string]any{"version": ""})
+		return nil
+	}
 	if res.StatusCode != http.StatusOK {
 		return c.fail(fmt.Errorf("content feed returned %s", res.Status))
 	}
@@ -167,7 +179,11 @@ func (c *ContentUpdater) Check(ctx context.Context) error {
 		return c.fail(errors.New("content feed is incomplete"))
 	}
 
-	if !newerThanApp(m.Built) || !SemverGreater(m.Version, c.ActiveVersion()) {
+	floor := c.ActiveVersion()
+	if floor == "" || SemverGreater(appVersion, floor) {
+		floor = appVersion
+	}
+	if !newerThanApp(m.Built) || !SemverGreater(m.Version, floor) {
 		c.emit("content:not-available", map[string]any{"version": m.Version})
 		return nil
 	}

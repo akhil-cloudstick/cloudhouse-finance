@@ -26,10 +26,13 @@ export function DesktopVersionPanel() {
 	const [full, setFull] = useState<FullState>("idle");
 	const [fullProgress, setFullProgress] = useState(0);
 	const [fullError, setFullError] = useState("");
+	// The newest version on the feed ("" when nothing is published yet).
+	const [fullLatest, setFullLatest] = useState<string | null>(null);
 
 	const [content, setContent] = useState<ContentState>("idle");
 	const [contentProgress, setContentProgress] = useState(0);
 	const [contentError, setContentError] = useState("");
+	const [contentLatest, setContentLatest] = useState<string | null>(null);
 
 	useEffect(() => {
 		void appVersion().then(setVersion);
@@ -37,15 +40,15 @@ export function DesktopVersionPanel() {
 
 		const unsubscribe = [
 			onUpdateEvent("checking", () => setFull("checking")),
-			onUpdateEvent("available", () => setFull("available")),
-			onUpdateEvent("not-available", () => setFull("uptodate")),
+			onUpdateEvent("available", (p) => { setFullLatest(p.version ?? ""); setFull("available"); }),
+			onUpdateEvent("not-available", (p) => { setFullLatest(p.version ?? ""); setFull("uptodate"); }),
 			onUpdateEvent("progress", (p) => { setFull("downloading"); setFullProgress(p.percent ?? 0); }),
 			onUpdateEvent("downloaded", () => setFull("ready")),
 			onUpdateEvent("error", (p) => { setFullError(p.message ?? "Update failed"); setFull("error"); }),
 
 			onContentUpdateEvent("checking", () => setContent("checking")),
-			onContentUpdateEvent("available", () => setContent("available")),
-			onContentUpdateEvent("not-available", () => setContent("uptodate")),
+			onContentUpdateEvent("available", (p) => { setContentLatest(p.version ?? ""); setContent("available"); }),
+			onContentUpdateEvent("not-available", (p) => { setContentLatest(p.version ?? ""); setContent("uptodate"); }),
 			onContentUpdateEvent("progress", (p) => { setContent("downloading"); setContentProgress(p.percent ?? 0); }),
 			onContentUpdateEvent("downloaded", () => setContent("ready")),
 			onContentUpdateEvent("error", (p) => { setContentError(p.message ?? "Update failed"); setContent("error"); }),
@@ -62,13 +65,16 @@ export function DesktopVersionPanel() {
 
 			<section style={{ marginTop: 18 }}>
 				<h5 style={{ margin: "0 0 6px" }}>Full update</h5>
+				<p style={{ color: "var(--muted)", fontSize: 13 }}>
+					Current {version ?? "…"} · Latest {fullLatest === null ? "…" : fullLatest || "none published yet"}
+				</p>
 				{full === "idle" || full === "checking" ? (
 					<p className="sa-hint">Checking…</p>
 				) : full === "uptodate" ? (
 					<p className="sa-hint"><Icon name="check" /> Up to date</p>
 				) : full === "available" ? (
 					<button type="button" className="btn" onClick={() => void downloadUpdate()}>
-						Download update
+						Download {fullLatest || "update"}
 					</button>
 				) : full === "downloading" ? (
 					<p className="sa-hint">Downloading… {Math.round(fullProgress)}%</p>
@@ -84,7 +90,8 @@ export function DesktopVersionPanel() {
 			<section style={{ marginTop: 18 }}>
 				<h5 style={{ margin: "0 0 6px" }}>Content update</h5>
 				<p style={{ color: "var(--muted)", fontSize: 13 }}>
-					{contentVersion ? `On content ${contentVersion}` : "On the version built into this installer"}
+					Current {contentVersion || "built into this installer"} · Latest{" "}
+					{contentLatest === null ? "…" : contentLatest || "none published yet"}
 				</p>
 				{content === "idle" || content === "checking" ? (
 					<p className="sa-hint">Checking…</p>
@@ -92,7 +99,7 @@ export function DesktopVersionPanel() {
 					<p className="sa-hint"><Icon name="check" /> Up to date</p>
 				) : content === "available" ? (
 					<button type="button" className="btn" onClick={() => void downloadContentUpdate()}>
-						Download content update
+						Download content {contentLatest}
 					</button>
 				) : content === "downloading" ? (
 					<p className="sa-hint">Downloading… {Math.round(contentProgress)}%</p>

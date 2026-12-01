@@ -6,6 +6,8 @@ import (
 	"io/fs"
 	"log"
 	"net/http"
+	"net/http/httputil"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -29,11 +31,13 @@ var (
 	contentUpdateURL = ""
 	// Unix seconds this exe was built (-ldflags -X); a content package built before it is older than the UI inside it.
 	buildTime = ""
-	// Overridden per tenant build via -ldflags -X (see scripts/package-win.cjs),
-	// which fetches the tenant's own display name before building. Falls back
-	// to the platform name for a build that isn't tenant-specific.
-	windowTitle = "CloudHouse Finance"
+	// The business this build is for (its code, -ldflags -X from scripts/package-*.cjs); empty for a shared build.
+	// It never shows: the window is CloudHouse Finance, and the page inside it shows the business.
+	tenantSlug = ""
 )
+
+// The app's own name on every build: window title, taskbar, shortcuts. Never the business's.
+const windowTitle = "CloudHouse Finance"
 
 var headTag = regexp.MustCompile(`(?i)<head[^>]*>`)
 
@@ -74,13 +78,33 @@ func pageMiddleware(files fs.FS) assetserver.Middleware {
 	}
 }
 
+// Wails's dev proxy forwards only GET, so a sign-in POST to the relative /api/v1 got 405 Method Not Allowed.
+// In dev, /api/ and /uploads/ go to Next whatever the method, and Next's rewrites pass them on to BACKEND_ORIGIN.
+func devAPIProxy(devURL string) assetserver.Middleware {
+	target, err := url.Parse(devURL)
+	if err != nil {
+		return nil
+	}
+	proxy := httputil.NewSingleHostReverseProxy(target)
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			// Any non-GET too: Next's own dev overlay POSTs to /__nextjs_original-stack-frames.
+			if r.Method != http.MethodGet || strings.HasPrefix(r.URL.Path, "/api/") || strings.HasPrefix(r.URL.Path, "/uploads/") {
+				proxy.ServeHTTP(w, r)
+				return
+			}
+			next.ServeHTTP(w, r)
+		})
+	}
+}
+
 // assetOptions prefers an on-disk content package over the embedded one.
 func assetOptions() *assetserver.Options {
 	// A dev build hands the page to Wails's own dev server, which proxies Next's hot-reload WebSocket.
 	if devURL := os.Getenv("DESKTOP_DEV_URL"); devURL != "" {
 		os.Setenv("frontenddevserverurl", devURL)
 		os.Setenv("devserver", "localhost:34115")
-		return &assetserver.Options{Assets: assets}
+		return &assetserver.Options{Assets: assets, Middleware: devAPIProxy(devURL)}
 	}
 	if contentDir, err := update.ContentDir(); err == nil {
 		if dir, ok := update.ActiveContentAssetsDir(contentDir); ok {
@@ -109,7 +133,10 @@ var nonIDChars = regexp.MustCompile(`[^a-z0-9]+`)
 // One lock per business, so two different tenants' apps can still run side by side.
 // CLOUDHOUSE_INSTANCE lets a second copy run on the same PC for testing the LAN screen.
 func instanceID() string {
-	id := "cloudhouse-finance-" + nonIDChars.ReplaceAllString(strings.ToLower(windowTitle), "-")
+	id := "cloudhouse-finance"
+	if slug := nonIDChars.ReplaceAllString(strings.ToLower(tenantSlug), "-"); slug != "" {
+		id += "-" + slug
+	}
 	if inst := strings.ToLower(strings.TrimSpace(os.Getenv("CLOUDHOUSE_INSTANCE"))); inst != "" {
 		id += "-" + nonIDChars.ReplaceAllString(inst, "-")
 	}
@@ -120,7 +147,9 @@ func main() {
 	setupCrashLog()
 	update.WaitForPreviousInstance(os.Args[1:])
 	update.CleanupOld()
+	go rebrandInstall()
 	update.SetAppBuildTime(buildTime)
+	update.SetAppVersion(version)
 	if framelessWindow {
 		roundWindowCorners(windowTitle)
 	}

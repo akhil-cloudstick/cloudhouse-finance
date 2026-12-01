@@ -4,9 +4,7 @@ const path = require("node:path");
 const { loadReleaseEnv } = require("./release-env.cjs");
 const {
   fetchTenantBranding,
-  generateIconFromLogo,
   generateDefaultIcon,
-  writeWindowTitleOverride,
   updateUrl,
   contentUrl,
 } = require("./tenant-icon.cjs");
@@ -22,17 +20,17 @@ function run(cmd, args, opts = {}) {
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
 
-// Window title plus the Dock/Finder icon (build/mac/icon.icns), both from the tenant's own branding.
-async function applyTenantBranding() {
+const APP_NAME = "CloudHouse Finance";
+
+// The app is CloudHouse Finance (Dock/Finder icon build/mac/icon.icns, name, title); the business only picks the
+// update feed folder and the bundle id. The page inside the window shows the business's own name and logo.
+async function resolveTenant() {
   const apiBase = process.env.DESKTOP_API_BASE || process.env.NEXT_PUBLIC_API_BASE;
   const branding = apiBase ? await fetchTenantBranding(apiBase) : null;
-  writeWindowTitleOverride(root, branding ? branding.name : null);
   try {
-    if (branding?.logoUrl) await generateIconFromLogo(branding.logoUrl, root);
-    else await generateDefaultIcon(root);
+    await generateDefaultIcon(root);
   } catch (err) {
-    console.warn(`Could not build the Mac icon (${err.message}) — trying the default logo.`);
-    await generateDefaultIcon(root).catch(() => {});
+    console.warn(`Could not build the Mac icon (${err.message}) — the app keeps the icon already on disk.`);
   }
   return branding;
 }
@@ -84,20 +82,20 @@ function writeAppBundle(appDir, execName, slug, displayName) {
 async function main() {
   run("node", [path.join(__dirname, "build-desktop.cjs")]);
   stageAssets();
-  const branding = await applyTenantBranding();
+  const branding = await resolveTenant();
   const slug = branding?.slug || "cloudhouse";
 
   const dist = path.join(root, "dist");
   fs.mkdirSync(dist, { recursive: true });
-  const appName = `${slug}-finance-${version}-mac.app`;
+  const appName = `cloudhouse-finance-${version}-mac.app`;
   const appDir = path.join(dist, appName);
   fs.rmSync(appDir, { recursive: true, force: true });
-  const execPath = writeAppBundle(appDir, `${slug}-finance`, slug, branding?.name || "CloudHouse Finance");
+  const execPath = writeAppBundle(appDir, "cloudhouse-finance", slug, APP_NAME);
 
-  const ldflags = `-s -w -X main.version=${version} -X main.updateURL=${updateUrl(branding?.slug)} -X main.contentUpdateURL=${contentUrl()} -X main.buildTime=${Math.floor(Date.now() / 1000)}`;
+  const ldflags = `-s -w -X main.version=${version} -X main.updateURL=${updateUrl(branding?.slug)} -X main.contentUpdateURL=${contentUrl()} -X main.buildTime=${Math.floor(Date.now() / 1000)} -X main.tenantSlug=${branding?.slug || ""}`;
   // One binary for both Intel and Apple-silicon Macs, so M-series Macs never ask to install Rosetta.
   const parts = ["amd64", "arm64"].map((arch) => {
-    const out = path.join(dist, `${slug}-finance-${arch}`);
+    const out = path.join(dist, `cloudhouse-finance-${arch}`);
     run("go", ["build", "-tags", "desktop,production", "-ldflags", `"${ldflags}"`, "-o", `"${out}"`, "."], {
       cwd: path.join(root, "desktop"),
       // Wails' macOS webview binds WebKit via cgo — CGO_ENABLED=0 (fine for Windows) silently drops every cgo file.

@@ -1273,14 +1273,28 @@
 
 /* Very wide screens: cap the reading width. Left unbounded, the topbar's
    title sits a metre from the user chip on an ultrawide and the tables
-   stretch their columns into unreadable bands. */
+   stretch their columns into unreadable bands. The cap is on what each row
+   holds (its side padding grows), not on the row itself: the topbar keeps its
+   white band and border edge to edge, and the business page's back/actions
+   bar lines up with the cards and content under it. */
 @media (min-width: 1700px) {
   .sa-topbar,
+  .sa-detail-bar,
   .sa-cards,
   .sa-content {
-    max-width: 1600px;
-    margin-inline: auto;
+    padding-inline: max(24px, calc((100% - 1600px) / 2 + 24px));
   }
+}
+
+/* The toolbars over the lists wrap instead of pushing the page wider; the
+   search box shrinks to fit and its buttons move to a second line when needed. */
+.sa-toolbar {
+  flex-wrap: wrap;
+}
+.sa-toolbar .sa-search {
+  flex: 1 1 220px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* Below 900px the fixed 248px sidebar costs more than it gives, so the shell

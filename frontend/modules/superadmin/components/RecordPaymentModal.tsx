@@ -6,6 +6,7 @@ import { recordPayment, PAYMENT_MODE_LABELS, SuperAdminApiError } from "@/module
 import { type Business, type PaymentMode } from "@/modules/superadmin/types/superadmin-types";
 import { Select } from "@/modules/superadmin/kit/components/Select";
 import { fieldForMessage } from "@/modules/superadmin/kit/common/FieldError";
+import { DateField } from "@/modules/superadmin/kit/components/DateField";
 
 // Server messages are put on the field they are about, by wording.
 const SERVER_FIELDS: Record<string, RegExp> = { amount: /amount/i, paidOn: /paid on|date/i, reference: /reference/i };
@@ -96,7 +97,7 @@ export function RecordPaymentModal({
             </div>
             <div className={fe.paidOn ? "sa-field has-err" : "sa-field"}>
               <label>Paid on</label>
-              <input type="date" value={paidOn} max={todayISO()} onChange={(e) => { setPaidOn(e.target.value); clearFe("paidOn"); }} />
+              <DateField value={paidOn} max={todayISO()} onChange={(v) => { setPaidOn(v); clearFe("paidOn"); }} />
               {fe.paidOn && <span className="sa-error" role="alert">{fe.paidOn}</span>}
             </div>
             <div className="sa-field">
@@ -118,16 +119,11 @@ export function RecordPaymentModal({
             </div>
             <div className="sa-field">
               <label>Period from (optional)</label>
-              <input type="date" value={periodFrom} onChange={(e) => setPeriodFrom(e.target.value)} />
+              <DateField value={periodFrom} clearable onChange={setPeriodFrom} />
             </div>
             <div className="sa-field">
               <label>Period to (optional)</label>
-              <input
-                type="date"
-                value={periodTo}
-                min={periodFrom || undefined}
-                onChange={(e) => setPeriodTo(e.target.value)}
-              />
+              <DateField value={periodTo} min={periodFrom || undefined} clearable onChange={setPeriodTo} />
             </div>
           </div>
           <div className="sa-field">

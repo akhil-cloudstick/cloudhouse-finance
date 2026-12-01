@@ -78,6 +78,11 @@ func (u *Updater) Check(ctx context.Context) error {
 		return u.fail(err)
 	}
 	defer res.Body.Close()
+	// No release published for this business yet is not an error: there is simply no update.
+	if res.StatusCode == http.StatusNotFound {
+		u.emit("not-available", map[string]any{"version": ""})
+		return nil
+	}
 	if res.StatusCode != http.StatusOK {
 		return u.fail(fmt.Errorf("update feed returned %s", res.Status))
 	}

@@ -5,6 +5,7 @@ import { adjustExpiry, SuperAdminApiError } from "@/modules/superadmin/services/
 import { type Business } from "@/modules/superadmin/types/superadmin-types";
 import { ReasonField } from "@/modules/superadmin/kit/components/ReasonField";
 import { fieldForMessage } from "@/modules/superadmin/kit/common/FieldError";
+import { DateField } from "@/modules/superadmin/kit/components/DateField";
 
 // Server messages are put on the field they are about, by wording.
 const SERVER_FIELDS: Record<string, RegExp> = { reason: /reason/i, date: /date|expir|renew/i };
@@ -54,7 +55,7 @@ export function ExpiryModal({ business, onClose, onDone }: ExpiryModalProps) {
 				<div className="sa-modal-body">
 					<div className={fe.date ? "sa-field has-err" : "sa-field"}>
 						<label>Renews / expires on</label>
-						<input type="date" value={date} onChange={(e) => { setDate(e.target.value); clearFe("date"); }} />
+						<DateField value={date} clearable onChange={(v) => { setDate(v); clearFe("date"); }} />
 						{fe.date && <span className="sa-error" role="alert">{fe.date}</span>}
 						<span className="sa-hint">Leave empty to clear it (no expiry).</span>
 					</div>

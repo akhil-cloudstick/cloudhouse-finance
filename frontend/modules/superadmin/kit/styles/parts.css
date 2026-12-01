@@ -52,3 +52,150 @@
   width: 18px;
   height: 18px;
 }
+
+/* A list in a box with a floor and a ceiling: the rows scroll inside under the
+   fixed heading, and the footer (TablePager) closes the box like every list. */
+.sa-list-box {
+  display: flex;
+  flex-direction: column;
+  min-height: 240px;
+  max-height: max(320px, calc(100vh - 290px));
+  background: var(--sa-card);
+  border: 1px solid var(--sa-line);
+  border-radius: var(--sa-radius);
+  box-shadow: var(--sa-shadow);
+}
+/* The box is not overflow:hidden, so the footer's rows-per-page list can open past it; the scroll area keeps the corners. */
+.sa-list-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  border-radius: inherit;
+}
+.sa-list-scroll:not(:last-child) {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.sa-pager {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 6px 16px;
+  border-top: 1px solid var(--sa-line);
+  font-size: 12px;
+  color: var(--sa-muted);
+}
+.sa-pager-size,
+.sa-pager-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sa-pager-size .sa-select {
+  width: 72px;
+}
+.sa-pager-size .sa-select-btn {
+  padding-block: 4px;
+  font-size: 12px;
+}
+.sa-pager-nav span {
+  font-variant-numeric: tabular-nums;
+}
+.sa-pager-btn {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--sa-line);
+  border-radius: var(--sa-radius-sm);
+  background: var(--sa-card);
+  color: var(--sa-ink);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+.sa-pager-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* DateField: the console's own date picker (see DateField.tsx). The field is a
+   .sa-select-btn, so it matches the dropdowns; the calendar opens under it, or
+   above when there is no room below. */
+.sa-date {
+  position: relative;
+}
+.sa-date.open .sa-select-btn {
+  border-color: var(--sa-brand);
+  box-shadow: var(--sa-ring);
+}
+.sa-date-pop {
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + 4px);
+  left: 0;
+  width: 260px;
+  padding: 10px;
+  background: var(--sa-card);
+  border: 1px solid var(--sa-line);
+  border-radius: var(--sa-radius-sm);
+  box-shadow: var(--sa-shadow-lg);
+}
+.sa-date-pop.up {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+.sa-date-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 13.5px;
+}
+.sa-date-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+.sa-date-dow {
+  padding: 4px 0;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--sa-muted);
+}
+.sa-date-day {
+  height: 32px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--sa-ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.sa-date-day:hover:not(:disabled) {
+  background: var(--sa-brand-pale);
+}
+.sa-date-day.today {
+  font-weight: 700;
+  color: var(--sa-brand-deep);
+}
+.sa-date-day.selected,
+.sa-date-day.selected:hover {
+  background: var(--sa-brand);
+  color: #fff;
+}
+.sa-date-day:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.sa-date-foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--sa-line);
+}

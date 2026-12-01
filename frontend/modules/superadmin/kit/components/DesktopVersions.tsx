@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { OS_ICON, OS_NAME, OS_ORDER, compareVersions, toDesktopOs, type DesktopOs } from "../common/desktopOs";
 import "../styles/desktop.css";
 
@@ -20,6 +20,11 @@ type DesktopVersionsProps = {
   /** null while loading. */
   versions: DesktopVersion[] | null;
   error?: string | null | undefined;
+  /** Opens the product's Rebuild form; the button sits in the card's header, next to the versions it makes. */
+  onRebuild?: (() => void) | undefined;
+  rebuildDisabled?: boolean | undefined;
+  /** Product-only lines under the versions (POS: its business key). */
+  children?: ReactNode;
 };
 
 function formatDate(iso?: string | null) {
@@ -37,7 +42,7 @@ function meta(v: DesktopVersion) {
   return [formatDate(v.releasedAt), formatSize(v.size)].filter(Boolean).join(" · ");
 }
 
-export function DesktopVersions({ versions, error }: DesktopVersionsProps) {
+export function DesktopVersions({ versions, error, onRebuild, rebuildDisabled, children }: DesktopVersionsProps) {
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<DesktopOs | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
@@ -68,24 +73,24 @@ export function DesktopVersions({ versions, error }: DesktopVersionsProps) {
     }
   }
 
-  const actions = (v: DesktopVersion, primary: boolean) => (
-    <div className="sa-dv-actions">
-      <a className={`sa-btn${primary ? " primary" : ""}`} href={v.url} target="_blank" rel="noopener noreferrer" download>
+  const actions = (v: DesktopVersion) => (
+    <span className="sa-dv-actions">
+      <a className="sa-link-btn" href={v.url} target="_blank" rel="noopener noreferrer" download>
         Download
       </a>
-      <button type="button" className="sa-btn" onClick={() => void copy(v.url)}>
+      <button type="button" className="sa-link-btn" onClick={() => void copy(v.url)}>
         {copied === v.url ? "Copied" : "Copy link"}
       </button>
-    </div>
+    </span>
   );
 
   return (
     <section className="sa-dv">
       <div className="sa-dv-head">
         <h3>Desktop app</h3>
-        {total > systems.length && (
-          <button type="button" className="sa-dv-link" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-            {open ? "Hide versions" : `View all versions (${total})`}
+        {onRebuild && (
+          <button type="button" className="sa-btn" onClick={onRebuild} disabled={rebuildDisabled}>
+            Rebuild
           </button>
         )}
       </div>
@@ -95,50 +100,54 @@ export function DesktopVersions({ versions, error }: DesktopVersionsProps) {
       ) : versions === null ? (
         <p className="sa-dv-empty">Loading…</p>
       ) : systems.length === 0 ? (
-        <p className="sa-dv-empty">No desktop app built yet. Use Rebuild to build one.</p>
+        <p className="sa-dv-empty">Not built yet.</p>
       ) : (
-        <>
+        <ul className="sa-dv-rows">
           {systems.map((os) => {
             const latest = bySystem.get(os)![0];
             return (
-              <div key={os} className="sa-dv-row">
-                <div className="sa-rb-os">{OS_ICON[os]}</div>
-                <div className="sa-dv-name">
-                  <b>
-                    {OS_NAME[os]} <span className="sa-dv-ver">v{latest.version}</span>
-                  </b>
-                  <span>{meta(latest) || "Latest version"}</span>
-                </div>
-                {actions(latest, true)}
-              </div>
+              <li key={os}>
+                <span className="sa-dv-icon">{OS_ICON[os]}</span>
+                <b>{OS_NAME[os]}</b>
+                <span className="sa-dv-ver">v{latest.version}</span>
+                <span className="sa-dv-meta">{meta(latest)}</span>
+                {actions(latest)}
+              </li>
             );
           })}
+        </ul>
+      )}
 
-          {open && activeTab && (
-            <div className="sa-dv-all">
-              <div className="sa-dv-tabs" role="tablist" aria-label="Versions by system">
-                {systems.map((os) => (
-                  <button key={os} type="button" role="tab" aria-selected={os === activeTab} onClick={() => setTab(os)}>
-                    {OS_NAME[os]} ({bySystem.get(os)!.length})
-                  </button>
-                ))}
-              </div>
-              <ul className="sa-dv-list" role="tabpanel">
-                {bySystem.get(activeTab)!.map((v, i) => (
-                  <li key={v.version}>
-                    <div className="sa-dv-name">
-                      <b>
-                        <span className="sa-dv-ver">v{v.version}</span> {i === 0 && <span className="sa-dv-latest">Latest</span>}
-                      </b>
-                      {meta(v) && <span>{meta(v)}</span>}
-                    </div>
-                    {actions(v, false)}
-                  </li>
-                ))}
-              </ul>
+      {children}
+
+      {total > systems.length && (
+        <button type="button" className="sa-dv-link" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+          {open ? "Hide older versions" : `All versions (${total})`}
+        </button>
+      )}
+
+      {open && activeTab && (
+        <div className="sa-dv-all">
+          {systems.length > 1 && (
+            <div className="sa-dv-tabs" role="tablist" aria-label="Versions by system">
+              {systems.map((os) => (
+                <button key={os} type="button" role="tab" aria-selected={os === activeTab} onClick={() => setTab(os)}>
+                  {OS_NAME[os]}
+                </button>
+              ))}
             </div>
           )}
-        </>
+          <ul className="sa-dv-rows" role="tabpanel">
+            {bySystem.get(activeTab)!.map((v, i) => (
+              <li key={v.version}>
+                <span className="sa-dv-ver">v{v.version}</span>
+                {i === 0 && <span className="sa-dv-latest">Latest</span>}
+                <span className="sa-dv-meta">{meta(v)}</span>
+                {actions(v)}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </section>
   );

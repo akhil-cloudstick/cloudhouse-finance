@@ -83,7 +83,8 @@ async function doStartOffline(): Promise<void> {
 	} catch (e) {
 		setOfflineReady(false);
 		setSharedData(false);
-		console.error("offline mode could not start", e);
+		// warn, not error: an unreachable main PC is expected (it is off), already logged below, and must not raise Next's red error overlay
+		console.warn("offline mode could not start", e);
 		void offlineStore.log("error", `offline mode could not start: ${e instanceof Error ? e.message : String(e)}`);
 		return;
 	}

@@ -32,48 +32,52 @@ func newDispatchToken() string {
 
 // downloadFileFor is the file a person downloads to install that build, named as package-win.cjs (the Inno setup,
 // not the bare exe the updater swaps in), finalize-mac.cjs (the .dmg, not the .zip the updater unpacks) and
-// package-linux.cjs name it.
-func downloadFileFor(tenantCode, version, osTarget string) string {
+// package-linux.cjs name it. `prefix` is "cloudhouse" for every build now; older builds used the tenant code.
+func downloadFileFor(prefix, version, osTarget string) string {
 	switch osTarget {
 	case "win":
-		return fmt.Sprintf("%s-finance-%s-setup.exe", tenantCode, version)
+		return fmt.Sprintf("%s-finance-%s-setup.exe", prefix, version)
 	case "mac":
-		return fmt.Sprintf("%s-finance-%s-mac.dmg", tenantCode, version)
+		return fmt.Sprintf("%s-finance-%s-mac.dmg", prefix, version)
 	default:
-		return fmt.Sprintf("%s-finance-%s-%s", tenantCode, version, osTarget)
+		return fmt.Sprintf("%s-finance-%s-%s", prefix, version, osTarget)
 	}
 }
 
-// macDownloadOK remembers, per .dmg URL, whether the file is in the bucket (checked once).
-var macDownloadOK sync.Map
+// downloadOK remembers, per file URL, whether the file is in the bucket (checked once).
+var downloadOK sync.Map
 
 var linkCheckClient = &http.Client{Timeout: 5 * time.Second}
 
-// installerURL is the download link of one build. A Mac download is always the .dmg: a Mac build made before
-// the .dmg existed (f2b1ddad) only uploaded the updater's .zip, so it gets no download link at all (rebuild it).
+// inBucket reports whether url answers 200; a network error is not remembered, so it is asked again next time.
+func inBucket(url string) bool {
+	if ok, seen := downloadOK.Load(url); seen {
+		return ok.(bool)
+	}
+	resp, err := linkCheckClient.Head(url)
+	found := err == nil && resp.StatusCode == http.StatusOK
+	if resp != nil {
+		resp.Body.Close()
+	}
+	if err == nil {
+		downloadOK.Store(url, found)
+	}
+	return found
+}
+
+// installerURL is the download link of one build, in the tenant's folder. Builds are named cloudhouse-finance-…
+// now; a build made before that is named after the tenant ({code}-finance-…), so both are looked for, newest name
+// first. A Mac download is always the .dmg: a Mac build made before the .dmg existed (f2b1ddad) only uploaded
+// the updater's .zip, so it gets no download link at all (rebuild it).
 func installerURL(base, tenantCode, version, osTarget string) string {
 	if base == "" {
 		return ""
 	}
-	url := strings.Join(filterNonEmpty([]string{base, tenantCode, downloadFileFor(tenantCode, version, osTarget)}), "/")
-	if osTarget != "mac" {
-		return url
-	}
-	ok, seen := macDownloadOK.Load(url)
-	if !seen {
-		resp, err := linkCheckClient.Head(url)
-		found := err == nil && resp.StatusCode == http.StatusOK
-		if resp != nil {
-			resp.Body.Close()
+	for _, prefix := range []string{"cloudhouse", tenantCode} {
+		url := strings.Join(filterNonEmpty([]string{base, tenantCode, downloadFileFor(prefix, version, osTarget)}), "/")
+		if inBucket(url) {
+			return url
 		}
-		// Only a definite answer is remembered; a network error is asked again next time.
-		if err == nil {
-			macDownloadOK.Store(url, found)
-		}
-		ok = found
-	}
-	if ok.(bool) {
-		return url
 	}
 	return ""
 }

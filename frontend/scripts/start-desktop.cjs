@@ -4,10 +4,8 @@ const path = require("node:path");
 const { loadReleaseEnv } = require("./release-env.cjs");
 const {
   fetchTenantBranding,
-  generateIconFromLogo,
   generateDefaultIcon,
   regenerateWindowsResource,
-  writeWindowTitleOverride,
   updateUrl,
   contentUrl,
 } = require("./tenant-icon.cjs");
@@ -44,28 +42,27 @@ function run(cmd, args, opts = {}) {
 }
 
 async function main() {
-  // `go run` links the same .syso resource file as a real build, so the
-  // taskbar icon during `npm run start` reflects whatever tenant's icon was
-  // last generated — regenerated here too, not just on `npm run dist`, so it
-  // never shows a stale tenant's icon while you're testing a different one.
+  // The window is always CloudHouse Finance (icon + title); the business only picks the update feed and the
+  // single-instance lock. `go run` links the same .syso resource file as a real build, so rebuild it here too.
   const branding = await fetchTenantBranding(apiBase);
-  writeWindowTitleOverride(root, branding ? branding.name : null);
-  if (branding) {
-    try {
-      if (branding.logoUrl) {
-        await generateIconFromLogo(branding.logoUrl, root);
-      } else {
-        // No logo yet: the default logo, never a stale previous tenant's.
-        await generateDefaultIcon(root);
-      }
-      regenerateWindowsResource(root, run, branding.name);
-    } catch (err) {
-      console.warn(`Could not build a tenant icon (${err.message}) — the taskbar icon may be stale for this tenant.`);
-    }
+  try {
+    await generateDefaultIcon(root);
+    regenerateWindowsResource(root, run);
+  } catch (err) {
+    console.warn(`Could not rebuild the app icon (${err.message}) — the taskbar keeps the icon already on disk.`);
   }
 
   // Its own dev server and distDir, so it never fights `npm run dev` for the lock on .next.
-  const env = { ...process.env, DESKTOP_BUILD: "1", NEXT_PUBLIC_API_BASE: apiBase };
+  // DESKTOP_TENANT names the business inside the window too (its sign-in, logo and name), same as build-desktop.cjs.
+  // A live server (BACKEND_ORIGIN=https://<code>.cloudhousefinance.com) only allows the installed app's origin, so
+  // the dev window reaches it through Next's own /api/v1 proxy (next.config.ts) instead of calling it directly.
+  const remote = !/^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(backend) && !process.env.DESKTOP_API_BASE;
+  const env = {
+    ...process.env,
+    DESKTOP_BUILD: "1",
+    NEXT_PUBLIC_API_BASE: remote ? "/api/v1" : apiBase,
+    NEXT_PUBLIC_DESKTOP_TENANT: (process.env.DESKTOP_TENANT || "").trim().toLowerCase(),
+  };
 
   let next = null;
   if (!(await isUp())) {
@@ -73,8 +70,10 @@ async function main() {
     while (!(await isUp())) await new Promise((r) => setTimeout(r, 1000));
   }
 
+  // The real version and build time too, so dev only offers an update that is actually higher than this build.
+  const version = require(path.join(root, "package.json")).version;
   // Real feed URLs even in dev, so testing the update popup/badge doesn't need a packaged build.
-  const ldflags = `-X main.updateURL=${updateUrl(branding?.slug)} -X main.contentUpdateURL=${contentUrl()}`;
+  const ldflags = `-X main.version=${version} -X main.buildTime=${Math.floor(Date.now() / 1000)} -X main.updateURL=${updateUrl(branding?.slug)} -X main.contentUpdateURL=${contentUrl()} -X main.tenantSlug=${branding?.slug || ""}`;
   const shell = spawn("go", ["run", "-tags", "desktop,dev", "-ldflags", `"${ldflags}"`, "."], {
     cwd: path.join(root, "desktop"),
     stdio: "inherit",

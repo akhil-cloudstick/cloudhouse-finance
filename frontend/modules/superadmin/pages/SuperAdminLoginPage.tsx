@@ -6,6 +6,7 @@ import { login, SuperAdminApiError } from "@/modules/superadmin/services/superad
 import { readSuperAdminToken, writeSuperAdminSession } from "@/modules/superadmin/services/superadminSession";
 import { VENDOR } from "@/modules/superadmin/config/brand";
 import { goToSuperAdmin } from "@/modules/superadmin/services/superadminNav";
+import "@/modules/superadmin/kit/styles/superadmin.css";
 import "@/modules/superadmin/styles/superadmin.css";
 
 /* Separate from the tenant login page (app/(product)/login/page.tsx): a different

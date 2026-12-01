@@ -4,7 +4,7 @@ const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 const { loadReleaseEnv } = require("./release-env.cjs");
-const { fetchTenantBranding, writeWindowTitleOverride, updateUrl, contentUrl } = require("./tenant-icon.cjs");
+const { fetchTenantBranding, updateUrl, contentUrl } = require("./tenant-icon.cjs");
 
 const root = path.join(__dirname, "..");
 const { version: pkgVersion } = require(path.join(root, "package.json"));
@@ -17,21 +17,10 @@ function run(cmd, args, opts = {}) {
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
 
-// Window title only — no desktop-file/icon step here yet, so this build has
-// no custom per-tenant icon until that's added.
-async function applyTenantBranding() {
+// The window is always CloudHouse Finance; the business only picks the update feed folder.
+async function resolveTenant() {
   const apiBase = process.env.DESKTOP_API_BASE || process.env.NEXT_PUBLIC_API_BASE;
-  if (!apiBase) {
-    writeWindowTitleOverride(root, null);
-    return null;
-  }
-  const branding = await fetchTenantBranding(apiBase);
-  if (!branding) {
-    writeWindowTitleOverride(root, null);
-    return null;
-  }
-  writeWindowTitleOverride(root, branding.name);
-  return branding;
+  return apiBase ? fetchTenantBranding(apiBase) : null;
 }
 
 function stageAssets() {
@@ -45,14 +34,14 @@ function stageAssets() {
 async function main() {
   run("node", [path.join(__dirname, "build-desktop.cjs")]);
   stageAssets();
-  const branding = await applyTenantBranding();
+  const branding = await resolveTenant();
 
   const dist = path.join(root, "dist");
   fs.mkdirSync(dist, { recursive: true });
-  const file = branding ? `${branding.slug}-finance-${version}-linux` : `cloudhouse-finance-${version}-linux`;
+  const file = `cloudhouse-finance-${version}-linux`;
   const target = path.join(dist, file);
 
-  const ldflags = `-s -w -X main.version=${version} -X main.updateURL=${updateUrl(branding?.slug)} -X main.contentUpdateURL=${contentUrl()} -X main.buildTime=${Math.floor(Date.now() / 1000)}`;
+  const ldflags = `-s -w -X main.version=${version} -X main.updateURL=${updateUrl(branding?.slug)} -X main.contentUpdateURL=${contentUrl()} -X main.buildTime=${Math.floor(Date.now() / 1000)} -X main.tenantSlug=${branding?.slug || ""}`;
   // webkit2_41: Wails' own build tag for Ubuntu 24.04+, which only ships webkit2gtk-4.1 (not 4.0).
   run("go", ["build", "-tags", "desktop,production,webkit2_41", "-ldflags", `"${ldflags}"`, "-o", `"${target}"`, "."], {
     cwd: path.join(root, "desktop"),

@@ -1,13 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { listDesktopReleaseHistory } from "@/modules/superadmin/services/superadminService";
 import { DesktopVersions, type DesktopVersion } from "@/modules/superadmin/kit/components/DesktopVersions";
 
-type DesktopReleaseHistoryProps = { tenantCode: string; refreshKey?: number };
+type DesktopReleaseHistoryProps = {
+  tenantCode: string;
+  refreshKey?: number;
+  onRebuild?: () => void;
+  children?: ReactNode;
+};
 
 /* Gold Finance's desktop versions (every finished build it keeps) in the shared Desktop app card. */
-export function DesktopReleaseHistory({ tenantCode, refreshKey }: DesktopReleaseHistoryProps) {
+export function DesktopReleaseHistory({ tenantCode, refreshKey, onRebuild, children }: DesktopReleaseHistoryProps) {
   const [versions, setVersions] = useState<DesktopVersion[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -30,5 +35,9 @@ export function DesktopReleaseHistory({ tenantCode, refreshKey }: DesktopRelease
     };
   }, [tenantCode, refreshKey]);
 
-  return <DesktopVersions versions={versions} error={error} />;
+  return (
+    <DesktopVersions versions={versions} error={error} onRebuild={onRebuild}>
+      {children}
+    </DesktopVersions>
+  );
 }

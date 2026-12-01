@@ -143,6 +143,10 @@ func hardDeleteBusiness(ctx context.Context, actor *models.SuperAdminUser, id ui
 				return fmt.Errorf("delete %s: %w", table, err)
 			}
 		}
+		// Its desktop builds go too: the code is free for a new business, which must not inherit them.
+		if err := tx.Exec("DELETE FROM desktop_release_jobs WHERE tenant_code = ?", code).Error; err != nil {
+			return fmt.Errorf("delete desktop_release_jobs: %w", err)
+		}
 		return tx.Unscoped().Exec("DELETE FROM tenants WHERE id = ?", id).Error
 	})
 	if err != nil {

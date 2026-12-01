@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 )
@@ -80,25 +81,55 @@ func swapAndRelaunch(staged string) error {
 		return errors.New("the update does not contain an app")
 	}
 	fresh := matches[0]
+	target := installPath(app, fresh)
 
-	old := oldBundle(app)
+	// Kept beside the NEW path, so the next start's CleanupOld (which looks beside the running bundle) finds it.
+	old := oldBundle(target)
 	os.RemoveAll(old)
 	if err := os.Rename(app, old); err != nil {
 		return errors.New("could not replace the app (is it in a folder you can change?): " + err.Error())
 	}
-	if err := os.Rename(fresh, app); err != nil {
+	if err := os.Rename(fresh, target); err != nil {
 		// The cache can sit on another disk than Applications: copy instead.
-		if out, cerr := exec.Command("ditto", fresh, app).CombinedOutput(); cerr != nil {
-			os.RemoveAll(app)
+		if out, cerr := exec.Command("ditto", fresh, target).CombinedOutput(); cerr != nil {
+			os.RemoveAll(target)
 			os.Rename(old, app)
 			return errors.New("could not install the update: " + strings.TrimSpace(string(out)))
 		}
 	}
 	os.RemoveAll(dir)
 	// Downloaded by the app itself, so it carries no quarantine flag; clear it anyway so no warning can appear.
-	exec.Command("xattr", "-dr", "com.apple.quarantine", app).Run()
+	exec.Command("xattr", "-dr", "com.apple.quarantine", target).Run()
 	// -n: a new instance even though this one is still open; it waits for this one to quit (WaitForPreviousInstance).
-	return exec.Command("open", "-n", app, "--args", waitPIDFlag+strconv.Itoa(os.Getpid())).Start()
+	return exec.Command("open", "-n", target, "--args", waitPIDFlag+strconv.Itoa(os.Getpid())).Start()
+}
+
+var displayNameKey = regexp.MustCompile(`<key>CFBundleDisplayName</key>\s*<string>([^<]+)</string>`)
+
+// installPath is where the updated bundle goes: named after the new bundle's display name ("CloudHouse Finance.app"),
+// so an app first installed under a business's name takes the app's own name on its next update. It stays at the
+// old path when the name is unchanged, unreadable, or already taken by another app in that folder.
+func installPath(app, fresh string) string {
+	plist, err := os.ReadFile(filepath.Join(fresh, "Contents", "Info.plist"))
+	if err != nil {
+		return app
+	}
+	m := displayNameKey.FindSubmatch(plist)
+	if m == nil {
+		return app
+	}
+	name := strings.TrimSpace(string(m[1]))
+	if name == "" || strings.ContainsAny(name, "/:") {
+		return app
+	}
+	target := filepath.Join(filepath.Dir(app), name+".app")
+	if target == app {
+		return app
+	}
+	if _, err := os.Stat(target); err == nil {
+		return app
+	}
+	return target
 }
 
 // CleanupOld removes the bundle replaced by the last update, and any half-finished download.

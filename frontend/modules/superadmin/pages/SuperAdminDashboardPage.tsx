@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { TruncText } from "@/common/components/ui/TruncText";
 import { useRouter } from "next/navigation";
+import "@/modules/superadmin/kit/styles/superadmin.css";
 import "@/modules/superadmin/styles/superadmin.css";
 import { listBusinesses, listTiers, listAuditLog, getCatalogue, SuperAdminApiError, getDevToolsPin, setDevToolsPin } from "@/modules/superadmin/services/superadminService";
 import { type Business, type Tier, type AuditLogEntry, type Catalogue } from "@/modules/superadmin/types/superadmin-types";

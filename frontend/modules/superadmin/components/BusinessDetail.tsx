@@ -4,15 +4,14 @@ import { useEffect, useState } from "react";
 import { DesktopReleaseModal } from "@/modules/superadmin/components/DesktopReleaseModal";
 import { DesktopReleaseHistory } from "@/modules/superadmin/components/DesktopReleaseHistory";
 import { createPortal } from "react-dom";
-import { getBusinessOverview, PAYMENT_MODE_LABELS } from "@/modules/superadmin/services/superadminService";
-import { type Business, type BusinessOverview, type SubscriptionPayment, type Tier } from "@/modules/superadmin/types/superadmin-types";
+import { getAdminLogin, getBusinessOverview } from "@/modules/superadmin/services/superadminService";
+import { type AdminLogin, type Business, type BusinessOverview, type Tier } from "@/modules/superadmin/types/superadmin-types";
 import { DEFAULT_BRAND_COLOR } from "@/modules/superadmin/kit/config/theme";
 import { SuperAdminIcon } from "@/modules/superadmin/kit/components/SuperAdminIcon";
 import { GrantChips } from "@/modules/superadmin/kit/components/GrantChips";
 import { Stat } from "@/modules/superadmin/kit/components/Stat";
-import { TruncText } from "@/modules/superadmin/kit/components/TruncText";
-import { RecordPaymentModal } from "@/modules/superadmin/components/RecordPaymentModal";
-import { RemovePaymentModal } from "@/modules/superadmin/components/RemovePaymentModal";
+import { SignInCodeLine } from "@/modules/superadmin/kit/components/SignInCodeLine";
+import { BrandSwatches } from "@/modules/superadmin/kit/components/BrandSwatches";
 import { ExpiryModal } from "@/modules/superadmin/components/ExpiryModal";
 import { LoginAsModal } from "@/modules/superadmin/components/LoginAsModal";
 import { formatDate, formatINR, quotaText, MODULE_LABELS, LANGUAGE_LABELS } from "@/modules/superadmin/utils/dashboardHelpers";
@@ -26,11 +25,11 @@ function formatBytes(n: number): string {
 /* ---------------------------------------------------------------------------
  * Business detail page — opened by clicking a row in the business list.
  *
- * One overview call (GET /superadmin/businesses/:id/overview) supplies the
- * whole page: the business's details, its plan and renewal, how much of the
- * product it is using, the hand-kept payment history and the most recent
- * superadmin actions taken on it. Every figure is for this one business —
- * the backend narrows each query to its id (superadmin/overview.go).
+ * The same layout and rows as every product console: stats, Current plan and
+ * Business details (the same keys in every product, then this product's own),
+ * the Desktop app card (versions, Rebuild, sign-in code) and, outside the ERP,
+ * the recent admin actions. Payments are the ERP's invoices, not shown here.
+ * One overview call (GET /superadmin/businesses/:id/overview) supplies the page.
  * ------------------------------------------------------------------------- */
 
 type ActKind = "suspend" | "reactivate" | "tier" | "delete";
@@ -52,8 +51,8 @@ type BusinessDetailProps = {
   /* ERP: the host page has its own single back button and title row. */
   hideBack?: boolean;
   /* ERP: minimal layout — no title panel (the page header shows the name and
-     sign-in link), no "recent activity" (the Activity log tab has it all), and
-     desktop versions last. Every action stays. */
+     sign-in link) and no "recent activity" (the Activity log tab has it all).
+     Every action stays. */
   compact?: boolean;
 };
 
@@ -74,8 +73,7 @@ export function BusinessDetail({
 }: BusinessDetailProps) {
   const [data, setData] = useState<BusinessOverview | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [recording, setRecording] = useState(false);
-  const [removing, setRemoving] = useState<SubscriptionPayment | null>(null);
+  const [admin, setAdmin] = useState<AdminLogin | null>(null);
   const [editingExpiry, setEditingExpiry] = useState(false);
   const [rebuilding, setRebuilding] = useState(false);
   const [historyRefresh, setHistoryRefresh] = useState(0);
@@ -92,6 +90,11 @@ export function BusinessDetail({
       .catch((err) => {
         if (live) setError(err instanceof Error ? err.message : "Could not load this business.");
       });
+    // The owner's login (its admin) for the Business details card; the card shows "—" if it can't be read.
+    getAdminLogin(id).then(
+      (a) => live && setAdmin(a),
+      () => live && setAdmin(null),
+    );
     return () => {
       live = false;
     };
@@ -120,15 +123,10 @@ export function BusinessDetail({
       </>
     );
 
-  const { business: b, usage: u, payments } = data;
+  const { business: b, usage: u } = data;
   const plan = tiers.find((t) => t.id === b.tierId) ?? b.tier;
   const atLimit = !u.unlimited && u.branches >= u.branchQuota;
   const expired = b.subscriptionExpiresAt ? new Date(b.subscriptionExpiresAt) < new Date() : false;
-  const desktopVersions = (
-        <section className="sa-panel">
-          <DesktopReleaseHistory tenantCode={b.code} refreshKey={historyRefresh} />
-        </section>
-  );
 
   return (
     <div className="sa-detail">
@@ -154,9 +152,6 @@ export function BusinessDetail({
         <button className="sa-btn danger" onClick={() => onAct(b, "delete")}>
           Delete
         </button>
-        <button className="sa-btn" onClick={() => setRebuilding(true)}>
-          Rebuild this app
-        </button>
       </div>,
       )}
 
@@ -171,8 +166,6 @@ export function BusinessDetail({
           onDone={() => setHistoryRefresh((n) => n + 1)}
         />
       )}
-
-      {!compact && desktopVersions}
 
       {!compact && (
       <section className="sa-panel sa-detail-head">
@@ -231,12 +224,13 @@ export function BusinessDetail({
           <h3>Current plan</h3>
           <dl className="sa-kv">
             <dt>Plan</dt>
-            <dd>{plan ? plan.name : `#${b.tierId}`}</dd>
-            <dt>Branch allowance</dt>
-            <dd>{quotaText(u.branchQuota)}</dd>
-            <dt>Branch setup</dt>
-            <dd>{b.singleBranch ? "Single branch (Head Office only)" : "Multiple branches"}</dd>
-            <dt>Plan price</dt>
+            <dd>
+              {plan ? plan.name : `#${b.tierId}`}{" "}
+              <button type="button" className="sa-link-btn" onClick={() => onAct(b, "tier", u.branches)}>
+                Change
+              </button>
+            </dd>
+            <dt>Price</dt>
             <dd>{plan && plan.priceInPaise > 0 ? `${formatINR(plan.priceInPaise / 100)} / month` : "Not billed"}</dd>
             <dt>Renews / expires</dt>
             <dd style={{ color: expired ? "var(--sa-red)" : undefined }}>
@@ -252,14 +246,10 @@ export function BusinessDetail({
                 <dd>{formatDate(b.gracePeriodEndsAt)}</dd>
               </>
             )}
-            <dt>Total paid</dt>
-            <dd>{formatINR(data.totalPaidInPaise / 100)}</dd>
-            <dt>Last payment</dt>
-            <dd>
-              {data.lastPayment
-                ? `${formatINR(data.lastPayment.amountInPaise / 100)} on ${formatDate(data.lastPayment.paidOn)}`
-                : "—"}
-            </dd>
+            <dt>Branch allowance</dt>
+            <dd>{quotaText(u.branchQuota)}</dd>
+            <dt>Branch setup</dt>
+            <dd>{b.singleBranch ? "Single branch (Head Office only)" : "Multiple branches"}</dd>
             <dt>Last activity</dt>
             <dd>{u.lastActivityAt ? new Date(u.lastActivityAt).toLocaleString("en-IN") : "—"}</dd>
           </dl>
@@ -269,82 +259,48 @@ export function BusinessDetail({
           <h3>Business details</h3>
           <dl className="sa-kv">
             <dt>Legal name</dt>
-            <dd>{b.legalName || "—"}</dd>
+            <dd>{b.legalName || b.name}</dd>
             <dt>Short name</dt>
             <dd>{b.shortName || "—"}</dd>
-            <dt>Registered address</dt>
+            <dt>Owner login</dt>
+            <dd>{admin?.username || "—"}</dd>
+            <dt>Contact</dt>
+            <dd>{admin?.name || "—"}</dd>
+            <dt>Phone</dt>
+            <dd>{b.contactPhone || admin?.phone || "—"}</dd>
+            <dt>Country</dt>
+            <dd>India</dd>
+            <dt>Address</dt>
             <dd>{b.addressLine || "—"}</dd>
-            <dt>Registration no.</dt>
-            <dd>{b.kmlRegNo || "—"}</dd>
-            <dt>Document policy</dt>
-            <dd>{(b.policy || "kml").toUpperCase()}</dd>
-            <dt>Deployment URL</dt>
-            <dd>{b.appUrl || "—"}</dd>
+            <dt>Brand colours</dt>
+            <dd>
+              <BrandSwatches colors={[b.brandColor, b.secondaryColor]} />
+            </dd>
             <dt>Modules</dt>
             <dd>
-              <GrantChips values={b.modules} labels={MODULE_LABELS} emptyLabel="none" />
+              <GrantChips values={b.modules} labels={MODULE_LABELS} emptyLabel="none" />{" "}
+              <button type="button" className="sa-link-btn" onClick={() => onEdit(b)}>
+                Change
+              </button>
             </dd>
+            <dt>Created</dt>
+            <dd>{formatDate(b.createdAt)}</dd>
             <dt>Languages</dt>
             <dd>
               <GrantChips values={b.languages} labels={LANGUAGE_LABELS} emptyLabel="English" />
             </dd>
+            <dt>Registration no.</dt>
+            <dd>{b.kmlRegNo || "—"}</dd>
+            <dt>Document policy</dt>
+            <dd>{(b.policy || "kml").toUpperCase()}</dd>
           </dl>
         </section>
       </div>
 
       <section className="sa-panel">
-        <div className="sa-panel-head">
-          <h3>Payment history</h3>
-          <button className="sa-btn primary" onClick={() => setRecording(true)}>
-            + Record payment
-          </button>
-        </div>
-        <p className="sa-hint">
-          For your records only — payments are not taken through this portal. Recording one does not change the
-          business&rsquo;s plan, status or renewal date.
-        </p>
-        {payments.length === 0 ? (
-          <p className="sa-empty">No payments recorded yet.</p>
-        ) : (
-          <div className="sa-table-wrap">
-            <table className="sa-table">
-              <thead>
-                <tr>
-                  <th>Paid on</th>
-                  <th>Amount</th>
-                  <th>Mode</th>
-                  <th>Reference</th>
-                  <th>Period</th>
-                  <th>Plan</th>
-                  <th>Note</th>
-                  <th>Recorded by</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {payments.map((p) => (
-                  <tr key={p.id}>
-                    <td>{formatDate(p.paidOn)}</td>
-                    <td>{formatINR(p.amountInPaise / 100)}</td>
-                    <td>{PAYMENT_MODE_LABELS[p.mode] ?? p.mode}</td>
-                    <td>{p.reference || "—"}</td>
-                    <td>
-                      {p.periodFrom || p.periodTo ? `${formatDate(p.periodFrom)} – ${formatDate(p.periodTo)}` : "—"}
-                    </td>
-                    <td>{p.planName || "—"}</td>
-                    <td><TruncText text={p.note} /></td>
-                    <td>{p.recordedByName}</td>
-                    <td>
-                      <button className="sa-btn danger" onClick={() => setRemoving(p)}>
-                        Remove
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+        <DesktopReleaseHistory tenantCode={b.code} refreshKey={historyRefresh} onRebuild={() => setRebuilding(true)}>
+          <SignInCodeLine code={b.code} />
+        </DesktopReleaseHistory>
       </section>
 
       {!compact && (
@@ -368,29 +324,6 @@ export function BusinessDetail({
       </section>
       )}
 
-      {compact && desktopVersions}
-
-      {recording && (
-        <RecordPaymentModal
-          business={b}
-          onClose={() => setRecording(false)}
-          onDone={() => {
-            setRecording(false);
-            onChanged();
-          }}
-        />
-      )}
-      {removing && (
-        <RemovePaymentModal
-          business={b}
-          payment={removing}
-          onClose={() => setRemoving(null)}
-          onDone={() => {
-            setRemoving(null);
-            onChanged();
-          }}
-        />
-      )}
       {editingExpiry && (
         <ExpiryModal
           business={b}

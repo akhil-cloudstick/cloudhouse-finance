@@ -100,7 +100,8 @@ export function BusinessActionModal({
 						<>
 							<p className="sa-modal-note danger">
 								This permanently deletes {business.name} — every branch, customer, loan, staff login and its logo
-								file. This cannot be undone.
+								file, and its desktop builds. This cannot be undone. Its sign-in code <b>{business.code}</b> becomes free for a
+								new business.
 							</p>
 							<div className={fe.confirm ? "sa-field has-err" : "sa-field"}>
 								<label>

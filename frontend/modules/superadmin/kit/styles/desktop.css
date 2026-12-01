@@ -67,25 +67,31 @@
   .sa-rb-job.run .sa-rb-bar > i, .sa-rb-job.run .sa-rb-steps li.now .sa-rb-dot { animation: none; }
 }
 
-/* ===== Desktop app card (DesktopVersions) ===== */
-.sa-dv { display: grid; gap: 10px; min-width: 0; }
+/* ===== Desktop app card (DesktopVersions): a plain list, one line per system =====
+   Icon, name, version, date and size, then Download · Copy link as text links.
+   The sign-in code line and "All versions" sit under it in the same style. */
+.sa-dv { display: grid; gap: 8px; min-width: 0; }
 .sa-dv-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .sa-dv-head h3 { margin: 0; font-size: 15px; }
-.sa-dv-link { background: none; border: 0; padding: 0; color: var(--sa-brand); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
-.sa-dv-link:hover { text-decoration: underline; }
 .sa-dv-empty { margin: 0; font-size: 13px; color: var(--sa-muted); }
-.sa-dv-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; border: 1px solid var(--sa-line); border-radius: var(--sa-radius); padding: 10px 12px; background: var(--sa-card); min-width: 0; }
-.sa-dv-name { flex: 1; min-width: 140px; }
-.sa-dv-name b { display: block; font-size: 14px; }
-.sa-dv-name > span { font-size: 12px; color: var(--sa-muted); }
+.sa-dv-rows { list-style: none; margin: 0; padding: 0; }
+.sa-dv-rows li { display: flex; align-items: center; gap: 4px 10px; flex-wrap: wrap; padding: 9px 0; border-top: 1px solid var(--sa-line); font-size: 13px; min-width: 0; }
+.sa-dv-rows li:first-child { border-top: 0; }
+.sa-dv-icon { display: inline-grid; place-items: center; width: 18px; height: 18px; flex: none; }
+.sa-dv-icon svg { width: 16px; height: 16px; fill: var(--sa-muted); }
+.sa-dv-rows b { font-weight: 600; min-width: 64px; }
 .sa-dv-ver { font-variant-numeric: tabular-nums; font-weight: 600; }
-.sa-dv-latest { margin-left: 6px; font-size: 11px; font-weight: 600; color: var(--sa-green); background: var(--sa-green-bg); padding: 2px 8px; border-radius: 99px; }
-.sa-dv-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.sa-dv-actions a.sa-btn { text-decoration: none; display: inline-flex; align-items: center; }
-.sa-dv-all { border: 1px solid var(--sa-line); border-radius: var(--sa-radius); overflow: hidden; background: var(--sa-card); }
-.sa-dv-tabs { display: flex; gap: 4px; flex-wrap: wrap; padding: 6px; border-bottom: 1px solid var(--sa-line); background: var(--sa-bg); }
-.sa-dv-tabs button { border: 0; background: none; padding: 6px 12px; border-radius: var(--sa-radius-sm); font: inherit; font-size: 13px; color: var(--sa-muted); cursor: pointer; }
-.sa-dv-tabs button[aria-selected="true"] { background: var(--sa-card); color: var(--sa-ink); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / 8%); }
-.sa-dv-list { list-style: none; margin: 0; padding: 0; }
-.sa-dv-list li { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 12px; border-top: 1px solid var(--sa-line); }
-.sa-dv-list li:first-child { border-top: 0; }
+.sa-dv-meta { color: var(--sa-muted); font-size: 12px; }
+.sa-dv-latest { font-size: 11px; font-weight: 600; color: var(--sa-green); background: var(--sa-green-bg); padding: 1px 7px; border-radius: 99px; }
+.sa-dv-actions { margin-left: auto; display: flex; gap: 14px; }
+.sa-dv-link { justify-self: start; background: none; border: 0; padding: 0; color: var(--sa-brand); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.sa-dv-link:hover { text-decoration: underline; }
+.sa-dv-all { padding: 4px 12px; border-radius: var(--sa-radius-sm); background: var(--sa-bg); }
+.sa-dv-tabs { display: flex; gap: 14px; padding: 6px 0; border-bottom: 1px solid var(--sa-line); }
+.sa-dv-tabs button { border: 0; background: none; padding: 2px 0; font: inherit; font-size: 12.5px; color: var(--sa-muted); cursor: pointer; border-bottom: 2px solid transparent; }
+.sa-dv-tabs button[aria-selected="true"] { color: var(--sa-ink); font-weight: 600; border-bottom-color: var(--sa-brand); }
+/* A product line under the versions (the sign-in code), in the rows' style. */
+.sa-dv-extra { display: flex; align-items: center; gap: 4px 10px; flex-wrap: wrap; padding-top: 9px; border-top: 1px solid var(--sa-line); font-size: 13px; }
+.sa-dv-extra > b { font-weight: 600; }
+.sa-dv-extra code { font-size: 12.5px; }
+.sa-dv-extra .sa-dv-extra-actions { margin-left: auto; display: flex; gap: 14px; }
