@@ -10,14 +10,13 @@ import {
   demoDaysProblem,
   demoExpired,
   demoLabel,
-  generateDemoCode,
   type AccessMode,
   type DemoInfo,
 } from "../common/demo";
 
 /* Production / Demo controls shared by the ERP console and each product's own
- * super admin: the two tabs, the end-date chip, and the four dialogs (default
- * demo period, new demo, extend, convert to production). No data calls here —
+ * super admin: the two tabs, the end-date chip, the "Demo period" field of a
+ * create form, and the dialogs (default demo period, extend, convert to production). No data calls here —
  * a product passes its own save functions in. */
 
 const errText = (err: unknown) => (err instanceof Error ? err.message : "The action failed.");
@@ -78,6 +77,23 @@ function DaysField({ label, value, onChange, error, autoFocus }: DaysFieldProps)
   );
 }
 
+type DemoDaysFieldProps = { value: string; onChange: (v: string) => void; error?: string };
+
+/** "Demo period (days)" inside a product's create form, under the sign-in code. */
+export function DemoDaysField({ value, onChange, error }: DemoDaysFieldProps) {
+  return (
+    <div className={error ? "sa-field has-err" : "sa-field"}>
+      <label>Demo period (days)</label>
+      <input type="text" inputMode="numeric" maxLength={3} value={value} onChange={(e) => onChange(e.target.value.replace(/\D/g, ""))} />
+      {error && <span className="sa-error" role="alert">{error}</span>}
+      <span className="sa-hint">
+        A demo business. Its users are blocked when these days end; you can extend it or convert it to production later. The default
+        comes from “Demo period”.
+      </span>
+    </div>
+  );
+}
+
 type PeriodProps = {
   load: () => Promise<{ defaultDays: number }>;
   save: (defaultDays: number, reason: string) => Promise<unknown>;
@@ -131,59 +147,6 @@ export function DemoPeriodModal({ load, save, onClose }: PeriodProps) {
         <DaysField label="Default demo period (days)" value={days} onChange={(v) => { setDays(v); setFe((c) => ({ ...c, days: "" })); }} error={fe.days} autoFocus />
         <ReasonField value={reason} onChange={(v) => { setReason(v); setFe((c) => ({ ...c, reason: "" })); }} required error={fe.reason} />
         {error && <p className="sa-error">{error}</p>}
-      </div>
-    </ConsoleModal>
-  );
-}
-
-/* ------------------------------------------------------------------------ */
-
-type NewDemoProps = {
-  loadDefaultDays: () => Promise<{ defaultDays: number }>;
-  /** Continues into the product's own create form with these values. */
-  onContinue: (v: { days: number; code: string }) => void;
-  onClose: () => void;
-};
-
-/** The first step of "+ New demo": how many days and the sign-in code (random, editable). */
-export function NewDemoModal({ loadDefaultDays, onContinue, onClose }: NewDemoProps) {
-  const [days, setDays] = useState(String(DEMO_FALLBACK_DAYS));
-  const [code, setCode] = useState(generateDemoCode);
-  const [fe, setFe] = useState<Record<string, string>>({});
-
-  useEffect(() => {
-    loadDefaultDays().then((s) => setDays(String(s.defaultDays))).catch(() => undefined);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  function submit() {
-    const p = demoDaysProblem(days);
-    if (p) return setFe({ days: p });
-    if (!DEMO_CODE_PATTERN.test(code)) return setFe({ code: "Use lowercase letters, numbers and dashes only." });
-    onContinue({ days: Number(days), code });
-  }
-
-  return (
-    <ConsoleModal title="New demo business" onClose={onClose} onSubmit={submit} foot={<ModalFoot onCancel={onClose} label="Continue" />}>
-      <div className="sa-modal-body">
-        <p className="sa-modal-note">
-          A demo needs no customer, plan or invoice. It is blocked for its own users when the period ends. Convert it to production
-          later when the customer signs up.
-        </p>
-        <DaysField label="Demo period (days)" value={days} onChange={(v) => { setDays(v); setFe((c) => ({ ...c, days: "" })); }} error={fe.days} autoFocus />
-        <div className={fe.code ? "sa-field has-err" : "sa-field"}>
-          <label>Sign-in code</label>
-          <div style={{ display: "flex", gap: 8 }}>
-            <input
-              value={code}
-              onChange={(e) => { setCode(e.target.value.toLowerCase().replace(/\s/g, "")); setFe((c) => ({ ...c, code: "" })); }}
-              required
-            />
-            <button type="button" className="sa-btn" onClick={() => setCode(generateDemoCode())}>New random code</button>
-          </div>
-          {fe.code && <span className="sa-error" role="alert">{fe.code}</span>}
-          <span className="sa-hint">Random by default; type your own to use a custom one. You can still change it later.</span>
-        </div>
       </div>
     </ConsoleModal>
   );

@@ -21,9 +21,9 @@ import { DesktopReleaseModal } from "@/modules/superadmin/components/DesktopRele
 import { TierPriceModal } from "@/modules/superadmin/components/TierPriceModal";
 import { BusinessDetail } from "@/modules/superadmin/components/BusinessDetail";
 import { BusinessWizard } from "@/modules/superadmin/components/BusinessWizard";
-import { ConvertDemoDialog, DemoPeriodDialog, ExtendDemoDialog, NewDemoDialog, isDemo } from "@/modules/superadmin/components/DemoDialogs";
+import { ConvertDemoDialog, DemoPeriodDialog, ExtendDemoDialog, isDemo, loadDefaultDays } from "@/modules/superadmin/components/DemoDialogs";
 import { BusinessModeTabs, DemoExpiryChip, splitByMode } from "@/modules/superadmin/kit/components/DemoControls";
-import type { AccessMode } from "@/modules/superadmin/kit/common/demo";
+import { generateDemoCode, type AccessMode } from "@/modules/superadmin/kit/common/demo";
 import { DevToolsPinModal, type DevToolsPinAdapter } from "@/modules/superadmin/kit/components/DevToolsPinModal";
 import type { IconName, StepId } from "@/modules/superadmin/types/dashboard-types";
 import { formatDate, quotaText, LANGUAGE_LABELS } from "@/modules/superadmin/utils/dashboardHelpers";
@@ -114,7 +114,6 @@ export default function SuperAdminDashboardPage() {
   // Production / Demo: the list's two tabs and the demo dialogs.
   const [mode, setMode] = useState<AccessMode>("production");
   const [demoPeriodOpen, setDemoPeriodOpen] = useState(false);
-  const [newDemoOpen, setNewDemoOpen] = useState(false);
   const [extending, setExtending] = useState<Business | null>(null);
   const [converting, setConverting] = useState<Business | null>(null);
   // Which business's sign-in link was just copied, to flash "Copied" on that
@@ -179,6 +178,13 @@ export default function SuperAdminDashboardPage() {
   const split = splitByMode(businesses ?? [], (b) => ({ isDemo: isDemo(b), expiresAt: b.demo_expires_at ?? null }));
   const inTab = mode === "demo" ? split.demo : split.production;
   const detailBusiness = detailId !== null ? businesses?.find((b) => b.id === detailId) ?? null : null;
+
+  // "+ New demo" opens the same create form as a normal business: the sign-in code starts as a random one and the
+  // period as the default from "Demo period"; both are edited in the form.
+  const openNewDemo = async () => {
+    const days = await loadDefaultDays().then((s) => s.defaultDays).catch(() => 7);
+    setWizard({ business: null, openAt: "profile", demo: { days, code: generateDemoCode() } });
+  };
 
   const tierName = (id: number) => tiers?.find((t) => t.id === id)?.name ?? `#${id}`;
 
@@ -384,7 +390,7 @@ export default function SuperAdminDashboardPage() {
                   Rebuild all
                 </button>
                 {mode === "demo" ? (
-                  <button className="sa-btn primary" onClick={() => setNewDemoOpen(true)}>
+                  <button className="sa-btn primary" onClick={openNewDemo}>
                     + New demo
                   </button>
                 ) : (
@@ -641,15 +647,6 @@ export default function SuperAdminDashboardPage() {
       {pricingTier && <TierPriceModal tier={pricingTier} onClose={() => setPricingTier(null)} onDone={afterAction} />}
       {devToolsPinOpen && <DevToolsPinModal pin={GOLD_PIN} onClose={() => setDevToolsPinOpen(false)} />}
       {demoPeriodOpen && <DemoPeriodDialog onClose={() => setDemoPeriodOpen(false)} />}
-      {newDemoOpen && (
-        <NewDemoDialog
-          onClose={() => setNewDemoOpen(false)}
-          onContinue={(demo) => {
-            setNewDemoOpen(false);
-            setWizard({ business: null, openAt: "profile", demo });
-          }}
-        />
-      )}
       {extending && <ExtendDemoDialog business={extending} onClose={() => setExtending(null)} onDone={afterAction} />}
       {converting && (
         <ConvertDemoDialog

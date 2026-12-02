@@ -1,6 +1,6 @@
 "use client";
 
-import { ConvertDemoModal, DemoPeriodModal, ExtendDemoModal, NewDemoModal } from "@/modules/superadmin/kit/components/DemoControls";
+import { ConvertDemoModal, DemoPeriodModal, ExtendDemoModal } from "@/modules/superadmin/kit/components/DemoControls";
 import { convertDemo, extendDemo, getDemoSettings, setDemoSettings } from "@/modules/superadmin/services/superadminService";
 import type { Business } from "@/modules/superadmin/types/superadmin-types";
 
@@ -8,14 +8,10 @@ import type { Business } from "@/modules/superadmin/types/superadmin-types";
 
 export const isDemo = (b: Pick<Business, "access_mode">) => b.access_mode === "demo";
 
-const loadDefaultDays = async () => ({ defaultDays: (await getDemoSettings()).default_days });
+export const loadDefaultDays = async () => ({ defaultDays: (await getDemoSettings()).default_days });
 
 export function DemoPeriodDialog({ onClose }: { onClose: () => void }) {
   return <DemoPeriodModal load={loadDefaultDays} save={(days, reason) => setDemoSettings(days, reason)} onClose={onClose} />;
-}
-
-export function NewDemoDialog({ onContinue, onClose }: { onContinue: (v: { days: number; code: string }) => void; onClose: () => void }) {
-  return <NewDemoModal loadDefaultDays={loadDefaultDays} onContinue={onContinue} onClose={onClose} />;
 }
 
 export function ExtendDemoDialog({ business, onClose, onDone }: { business: Business; onClose: () => void; onDone: () => void }) {
