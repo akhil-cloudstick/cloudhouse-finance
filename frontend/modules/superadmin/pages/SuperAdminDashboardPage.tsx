@@ -21,6 +21,9 @@ import { DesktopReleaseModal } from "@/modules/superadmin/components/DesktopRele
 import { TierPriceModal } from "@/modules/superadmin/components/TierPriceModal";
 import { BusinessDetail } from "@/modules/superadmin/components/BusinessDetail";
 import { BusinessWizard } from "@/modules/superadmin/components/BusinessWizard";
+import { ConvertDemoDialog, DemoPeriodDialog, ExtendDemoDialog, NewDemoDialog, isDemo } from "@/modules/superadmin/components/DemoDialogs";
+import { BusinessModeTabs, DemoExpiryChip, splitByMode } from "@/modules/superadmin/kit/components/DemoControls";
+import type { AccessMode } from "@/modules/superadmin/kit/common/demo";
 import { DevToolsPinModal, type DevToolsPinAdapter } from "@/modules/superadmin/kit/components/DevToolsPinModal";
 import type { IconName, StepId } from "@/modules/superadmin/types/dashboard-types";
 import { formatDate, quotaText, LANGUAGE_LABELS } from "@/modules/superadmin/utils/dashboardHelpers";
@@ -107,7 +110,13 @@ export default function SuperAdminDashboardPage() {
    * create; `openAt` is the step to land on, so "Branding" on a row opens
    * the wizard already on that step instead of making the operator page
    * through the profile fields first. */
-  const [wizard, setWizard] = useState<{ business: Business | null; openAt: StepId } | null>(null);
+  const [wizard, setWizard] = useState<{ business: Business | null; openAt: StepId; demo?: { days: number; code: string } | undefined } | null>(null);
+  // Production / Demo: the list's two tabs and the demo dialogs.
+  const [mode, setMode] = useState<AccessMode>("production");
+  const [demoPeriodOpen, setDemoPeriodOpen] = useState(false);
+  const [newDemoOpen, setNewDemoOpen] = useState(false);
+  const [extending, setExtending] = useState<Business | null>(null);
+  const [converting, setConverting] = useState<Business | null>(null);
   // Which business's sign-in link was just copied, to flash "Copied" on that
   // row's button only — briefly, and reset by itself so a stale "Copied"
   // never survives past the next click elsewhere.
@@ -166,6 +175,10 @@ export default function SuperAdminDashboardPage() {
     clearSuperAdminSession();
     goToSuperAdmin(router, "/login");
   }
+
+  const split = splitByMode(businesses ?? [], (b) => ({ isDemo: isDemo(b), expiresAt: b.demo_expires_at ?? null }));
+  const inTab = mode === "demo" ? split.demo : split.production;
+  const detailBusiness = detailId !== null ? businesses?.find((b) => b.id === detailId) ?? null : null;
 
   const tierName = (id: number) => tiers?.find((t) => t.id === id)?.name ?? `#${id}`;
 
@@ -319,6 +332,19 @@ export default function SuperAdminDashboardPage() {
         <div className="sa-content">
           {loadError && <p className="sa-error">{loadError}</p>}
 
+          {tab === "businesses" && detailBusiness && isDemo(detailBusiness) && (
+            <div className="sa-settings-row" style={{ gap: 10, flexWrap: "wrap", marginBottom: 12 }}>
+              <span className="sa-chip">Demo</span>
+              <DemoExpiryChip expiresAt={detailBusiness.demo_expires_at ?? null} />
+              <span className="sa-foot-spacer" />
+              <button type="button" className="sa-btn" onClick={() => setExtending(detailBusiness)}>
+                Extend
+              </button>
+              <button type="button" className="sa-btn primary" onClick={() => setConverting(detailBusiness)}>
+                Convert to production
+              </button>
+            </div>
+          )}
           {tab === "businesses" && detailId !== null && tiers && (
             <BusinessDetail
               id={detailId}
@@ -351,19 +377,33 @@ export default function SuperAdminDashboardPage() {
                 <button className="sa-btn" onClick={() => setDevToolsPinOpen(true)}>
                   DevTools PIN
                 </button>
+                <button className="sa-btn" onClick={() => setDemoPeriodOpen(true)}>
+                  Demo period
+                </button>
                 <button className="sa-btn" onClick={() => setRebuildingAll(true)}>
                   Rebuild all
                 </button>
-                <button className="sa-btn primary" onClick={() => setWizard({ business: null, openAt: "profile" })}>
-                  + New business
-                </button>
+                {mode === "demo" ? (
+                  <button className="sa-btn primary" onClick={() => setNewDemoOpen(true)}>
+                    + New demo
+                  </button>
+                ) : (
+                  <button className="sa-btn primary" onClick={() => setWizard({ business: null, openAt: "profile" })}>
+                    + New business
+                  </button>
+                )}
               </div>
+              {businesses !== null && (
+                <div style={{ margin: "12px 0" }}>
+                  <BusinessModeTabs value={mode} onChange={setMode} production={split.production.length} demo={split.demo.length} />
+                </div>
+              )}
 
               {rebuildingAll && <DesktopReleaseModal onClose={() => setRebuildingAll(false)} />}
               {businesses === null ? (
                 <p className="sa-empty">Loading…</p>
-              ) : businesses.length === 0 ? (
-                <p className="sa-empty">No businesses yet.</p>
+              ) : inTab.length === 0 ? (
+                <p className="sa-empty">{mode === "demo" ? "No demo businesses yet. Use “+ New demo” to start one." : "No businesses yet."}</p>
               ) : (
                 <div className="sa-table-wrap sa-table-wrap-fit">
                   <table className="sa-table sa-table-biz">
@@ -375,12 +415,13 @@ export default function SuperAdminDashboardPage() {
                         <th className="sa-col-plan">Plan</th>
                         <th className="sa-col-status">Status</th>
                         <th className="sa-col-langs">Languages</th>
-                        <th className="sa-col-renewal">Renewal</th>
+                        <th className="sa-col-renewal">{mode === "demo" ? "Demo ends" : "Renewal"}</th>
+                        {mode === "demo" && <th>Demo</th>}
                         <th className="sa-col-active">Active</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {businesses.filter((b) => matches(bizQ, b.name, b.legalName, b.code, b.appUrl, b.tier?.name, b.status)).map((b) => (
+                      {inTab.filter((b) => matches(bizQ, b.name, b.legalName, b.code, b.appUrl, b.tier?.name, b.status)).map((b) => (
                         <tr
                           key={b.id}
                           className="sa-row-link"
@@ -448,7 +489,9 @@ export default function SuperAdminDashboardPage() {
                             <GrantChips values={b.languages} labels={LANGUAGE_LABELS} emptyLabel="English" />
                           </td>
                           <td className="sa-col-renewal">
-                            {b.subscriptionExpiresAt ? (
+                            {mode === "demo" ? (
+                              <DemoExpiryChip expiresAt={b.demo_expires_at ?? null} />
+                            ) : b.subscriptionExpiresAt ? (
                               <span
                                 style={{
                                   color:
@@ -460,12 +503,22 @@ export default function SuperAdminDashboardPage() {
                             ) : (
                               "—"
                             )}
-                            {b.gracePeriodEndsAt && (
+                            {mode !== "demo" && b.gracePeriodEndsAt && (
                               <span className="sa-chip grace" style={{ marginLeft: 6 }}>
                                 grace ends {formatDate(b.gracePeriodEndsAt)}
                               </span>
                             )}
                           </td>
+                          {mode === "demo" && (
+                            <td className="sa-actions">
+                              <button type="button" className="sa-btn" onClick={() => setExtending(b)}>
+                                Extend
+                              </button>{" "}
+                              <button type="button" className="sa-btn primary" onClick={() => setConverting(b)}>
+                                Convert
+                              </button>
+                            </td>
+                          )}
                           {/* View, Edit and Delete live on the detail page — the
                             * row itself opens it. Only the quick on/off switch
                             * stays here. */}
@@ -561,6 +614,7 @@ export default function SuperAdminDashboardPage() {
         <BusinessWizard
           business={wizard.business}
           openAt={wizard.openAt}
+          demo={wizard.demo}
           tiers={tiers}
           catalogue={catalogue}
           onClose={() => setWizard(null)}
@@ -586,6 +640,28 @@ export default function SuperAdminDashboardPage() {
       )}
       {pricingTier && <TierPriceModal tier={pricingTier} onClose={() => setPricingTier(null)} onDone={afterAction} />}
       {devToolsPinOpen && <DevToolsPinModal pin={GOLD_PIN} onClose={() => setDevToolsPinOpen(false)} />}
+      {demoPeriodOpen && <DemoPeriodDialog onClose={() => setDemoPeriodOpen(false)} />}
+      {newDemoOpen && (
+        <NewDemoDialog
+          onClose={() => setNewDemoOpen(false)}
+          onContinue={(demo) => {
+            setNewDemoOpen(false);
+            setWizard({ business: null, openAt: "profile", demo });
+          }}
+        />
+      )}
+      {extending && <ExtendDemoDialog business={extending} onClose={() => setExtending(null)} onDone={afterAction} />}
+      {converting && (
+        <ConvertDemoDialog
+          business={converting}
+          onClose={() => setConverting(null)}
+          onDone={() => {
+            // The business now belongs on the Production tab; billing is raised by hand in the ERP.
+            setMode("production");
+            afterAction();
+          }}
+        />
+      )}
     </div>
   );
 }

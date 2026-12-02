@@ -1866,6 +1866,24 @@ const ROUTES: [string, string, string, string][] = [
   "/users/:user_id/reports/profit-loss"
  ],
  [
+  "PATCH",
+  "/superadmin/businesses/:id/demo",
+  "PATCH",
+  "/superadmin/users/:user_id/businesses/:id/demo"
+ ],
+ [
+  "GET",
+  "/superadmin/demo-settings",
+  "GET",
+  "/superadmin/users/:user_id/demo-settings"
+ ],
+ [
+  "PUT",
+  "/superadmin/demo-settings",
+  "PUT",
+  "/superadmin/users/:user_id/demo-settings"
+ ],
+ [
   "PUT",
   "/superadmin/businesses/:id/expiry",
   "PATCH",

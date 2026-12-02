@@ -15,6 +15,9 @@ export type Business = {
 	tierId: number;
 	tier: Tier;
 	status: string;
+	// Production / Demo (snake_case on purpose: the API adapter passes these new keys through unchanged).
+	access_mode?: "production" | "demo";
+	demo_expires_at?: string | null;
 	subscriptionExpiresAt?: string | null;
 	gracePeriodEndsAt?: string | null;
 	legalName: string;
@@ -98,6 +101,9 @@ export type CreateBusinessInput = {
 	modules?: string[];
 	languages?: string[];
 	singleBranch?: boolean;
+	// A demo business: no billing, ends after demo_days. Left out, it is production.
+	mode?: "production" | "demo";
+	demo_days?: number;
 	reason: string;
 };
 /* --- Business detail page ------------------------------------------------ */

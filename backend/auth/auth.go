@@ -92,6 +92,10 @@ func AuthMiddleware() echo.MiddlewareFunc {
 			if claims.TenantID == 0 {
 				return failAbort(c, http.StatusUnauthorized, "your session predates a security update — please sign in again")
 			}
+			// "Login as" sessions (ImpersonatedBy) belong to a superadmin and may enter an expired demo.
+			if claims.ImpersonatedBy == 0 && TenantDemoBlocked(c.Request().Context(), claims.TenantID) {
+				return failAbort(c, http.StatusForbidden, commonModels.DemoEndedMessage)
+			}
 			session, ok := CurrentSession(config.WithTenant(c.Request().Context(), claims.TenantID), claims.EmployeeID)
 			if !ok {
 				return failAbort(c, http.StatusUnauthorized, "your session is no longer valid — please sign in again")

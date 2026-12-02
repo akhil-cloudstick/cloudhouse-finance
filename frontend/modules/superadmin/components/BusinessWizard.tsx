@@ -83,6 +83,8 @@ type BusinessWizardProps = {
   /* ERP: on edit the plan is changed with "Change plan" (the product's ERP
      plans), so the Gold tier is shown read-only here. */
   lockPlan?: boolean;
+  /* Creating a demo business: its period and sign-in code, chosen before the form. */
+  demo?: { days: number; code: string } | undefined;
 };
 
 /* One modal for creating AND editing a business.
@@ -115,6 +117,7 @@ export function BusinessWizard({
   onDone,
   erpStep,
   lockPlan,
+  demo,
 }: BusinessWizardProps) {
   const isCreate = business === null;
   const steps = stepsFor(isCreate, erpStep);
@@ -122,7 +125,7 @@ export function BusinessWizard({
   const { step, stepIdx, seen, goTo, next: nextStep, checkAll, error, setError } = useWizardSteps(steps, openAt);
 
   const [name, setName] = useState(business?.name ?? "");
-  const [code, setCode] = useState("");
+  const [code, setCode] = useState(demo?.code ?? "");
   const [tierId, setTierId] = useState(business?.tierId ?? sortedTiers(tiers)[0]?.id ?? 0);
   // ERP: the chosen ERP plan decides the Gold tier when it is mapped to one.
   const lockedTierId = isCreate && erpStep?.tierId && tiers.some((t) => t.id === erpStep.tierId) ? erpStep.tierId : null;
@@ -480,6 +483,7 @@ export function BusinessWizard({
           brandColor: color,
           modules,
           languages,
+          ...(demo ? { mode: "demo" as const, demo_days: demo.days } : {}),
           reason,
         });
         // The logo needs an existing business to belong to, so it is the one

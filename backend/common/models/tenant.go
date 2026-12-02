@@ -9,6 +9,9 @@ import (
 const (
 	StatusActive    = "active"
 	StatusSuspended = "suspended"
+
+	AccessModeProduction = "production"
+	AccessModeDemo       = "demo"
 )
 
 const UnlimitedBranches uint = 0
@@ -32,6 +35,8 @@ type Tenant struct {
 	Tier                   Tier           `json:"tier,omitempty" gorm:"foreignKey:TierID"`
 	Status                 string         `json:"status" gorm:"not null;size:20;default:'active';index"`
 	SubscriptionExpiresAt  *time.Time     `json:"subscription_expires_at,omitempty"`
+	AccessMode             string         `json:"access_mode" gorm:"not null;size:12;default:'production'"`
+	DemoExpiresAt          *time.Time     `json:"demo_expires_at"`
 	GracePeriodEndsAt      *time.Time     `json:"grace_period_ends_at,omitempty"`
 	RazorpaySubscriptionID string         `json:"-" gorm:"size:64;index"`
 	SubscriptionNotifiedAt *time.Time     `json:"-"`
