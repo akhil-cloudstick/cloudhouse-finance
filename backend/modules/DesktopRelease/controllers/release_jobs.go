@@ -259,7 +259,7 @@ func releaseRef() string {
 	if v := config.EnvTrimmed("GITHUB_RELEASE_REF"); v != "" {
 		return v
 	}
-	return "Develop_v2"
+	return "develop" // every build runs from develop
 }
 
 // ListReleaseJobs refreshes each non-terminal job (by id, from the ids this
