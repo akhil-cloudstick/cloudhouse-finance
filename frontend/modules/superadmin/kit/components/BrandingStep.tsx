@@ -65,6 +65,8 @@ export type BrandingDraft = {
   navTextColor: string;
   onBrandTextColor: string;
   logoDisplay: string;
+  /** With no logo: show the name's letters as a badge (true) or no badge at all (false/absent). */
+  logoAvatar?: boolean;
   fontFamily: string;
   fontScale: string;
   layout: HeaderLayout;
@@ -565,6 +567,19 @@ export default function BrandingStep({ draft, onChange, savedLogoUrl, businessNa
               onChange={(v) => set({ logoDisplay: v })}
             />
           </div>
+          {!logoUrl && (
+            <div className="bs-line">
+              <span>Letters avatar</span>
+              <Seg
+                value={draft.logoAvatar ? "on" : "off"}
+                options={[
+                  ["off", "Off"],
+                  ["on", "On"],
+                ]}
+                onChange={(v) => set({ logoAvatar: v === "on" })}
+              />
+            </div>
+          )}
         </section>
 
         <section>

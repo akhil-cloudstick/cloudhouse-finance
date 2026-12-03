@@ -65,6 +65,8 @@ export type BrandingValue = {
 	fontScale: string;
 	logoScale: string;
 	logoDisplay: string;
+	/** With no logo: the name's letters as a badge (true) or no badge (false). */
+	logoAvatar: boolean;
 	/** Text on the sidebar ground / on primary fills; empty = automatic. */
 	navTextColor: string;
 	onBrandTextColor: string;
@@ -126,6 +128,7 @@ const FALLBACK: Omit<BrandingValue, "hasModule" | "hasLanguage" | "refresh" | "l
 	fontScale: "",
 	logoScale: "",
 	logoDisplay: "",
+	logoAvatar: true,
 	navTextColor: "",
 	onBrandTextColor: "",
 	headerLayout: null,
@@ -173,6 +176,7 @@ function initialBranding(): { state: typeof FALLBACK; cached: boolean } {
 			headerLayout: parseHeaderLayout(header?.headerLayout),
 			shortNameSet: header?.shortNameSet ?? false,
 			logoDisplay: header?.logoDisplay ?? "",
+			logoAvatar: header?.logoAvatar ?? true,
 			name: id.name || FALLBACK.name,
 			shortName: id.shortName || id.name || FALLBACK.shortName,
 			lockupTagline: id.lockupTagline,
@@ -285,6 +289,7 @@ export function BrandingProvider({ children }: BrandingProviderProps) {
 					fontScale: b.fontScale || "",
 					logoScale: b.logoScale || "",
 					logoDisplay: b.logoDisplay || "",
+					logoAvatar: (b.logoAvatar ?? b.logo_avatar) !== false,
 					navTextColor: b.navTextColor || "",
 					onBrandTextColor: b.onBrandTextColor || "",
 					headerLayout: parseHeaderLayout(b.headerLayout),
@@ -317,6 +322,7 @@ export function BrandingProvider({ children }: BrandingProviderProps) {
 					headerLayout: next.headerLayout ? serializeHeaderLayout(next.headerLayout) : "",
 					shortNameSet: next.shortNameSet,
 					logoDisplay: next.logoDisplay,
+					logoAvatar: next.logoAvatar,
 				});
 				cacheBrandLogo(slug, next.logoUrl);
 				/* Only CACHE here — applying is the title effect's job, driven off
@@ -363,6 +369,7 @@ export function BrandingProvider({ children }: BrandingProviderProps) {
 				fontScale: pub.fontScale || "",
 				logoScale: pub.logoScale || "",
 				logoDisplay: pub.logoDisplay || "",
+				logoAvatar: (pub.logoAvatar ?? pub.logo_avatar) !== false,
 				navTextColor: pub.navTextColor || "",
 				onBrandTextColor: pub.onBrandTextColor || "",
 				headerLayout: pubLayout,
@@ -390,6 +397,7 @@ export function BrandingProvider({ children }: BrandingProviderProps) {
 				headerLayout: pubLayout ? serializeHeaderLayout(pubLayout) : "",
 				shortNameSet: !!pub.shortNameSet,
 				logoDisplay: pub.logoDisplay || "",
+				logoAvatar: (pub.logoAvatar ?? pub.logo_avatar) !== false,
 			});
 			cacheBrandLogo(slug, pub.logoUrl);
 			// Cache only — see the note on the authenticated branch above.

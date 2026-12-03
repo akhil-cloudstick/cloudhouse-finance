@@ -19,6 +19,9 @@ export type PublicBranding = {
 	fontScale: string;
 	logoScale: string;
 	logoDisplay: string;
+	/** With no logo: the name's letters as a badge (true) or no badge (false). The API sends logo_avatar. */
+	logoAvatar?: boolean;
+	logo_avatar?: boolean;
 	/** Empty when the business has no logo — render the platform mark. */
 	logoUrl: string;
 	appUrl: string;

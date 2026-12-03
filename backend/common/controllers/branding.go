@@ -27,6 +27,7 @@ func publicOf(t *commonModels.Tenant, logoURL string) commonModels.Public {
 		FontScale:        t.FontScale,
 		LogoScale:        t.LogoScale,
 		LogoDisplay:      t.LogoDisplay,
+		LogoAvatar:       t.LogoAvatar,
 		LogoURL:          logoURL,
 		AppURL:           t.AppURL,
 		NavTextColor:     t.NavTextColor,
@@ -67,7 +68,7 @@ func defaultPublic() commonModels.Public {
 	return commonModels.Public{
 		Name: "CloudHouse Finance", LegalName: "CloudHouse Finance", ShortName: "CloudHouse Finance", BrandColor: "#6054bf",
 		FontFamily: "inter", FontScale: "default",
-		LogoScale: "default", LogoDisplay: "transparent",
+		LogoScale: "default", LogoDisplay: "transparent", LogoAvatar: true,
 	}
 }
 

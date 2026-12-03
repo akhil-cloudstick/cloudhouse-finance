@@ -48,6 +48,8 @@ type ThemeInput struct {
 	NavTextColor     string
 	OnBrandTextColor string
 	HeaderLayout     string
+	// nil keeps the current setting (callers that predate the switch).
+	LogoAvatar *bool
 }
 
 type PolicyOption struct {
@@ -84,6 +86,7 @@ type setBrandingRequest struct {
 	NavTextColor     string `json:"nav_text_color"`
 	OnBrandTextColor string `json:"on_brand_text_color"`
 	HeaderLayout     string `json:"header_layout"`
+	LogoAvatar       *bool  `json:"logo_avatar"`
 	Reason           string `json:"reason"`
 }
 
@@ -200,6 +203,10 @@ func setTheme(ctx context.Context, actor *models.SuperAdminUser, id uint, in The
 	t.NavTextColor = navText
 	t.OnBrandTextColor = onBrandText
 	t.HeaderLayout = headerLayout
+	avatarBefore := t.LogoAvatar
+	if in.LogoAvatar != nil {
+		t.LogoAvatar = *in.LogoAvatar
+	}
 	if err := common.PersistTenant(ctx, t); err != nil {
 		return nil, err
 	}
@@ -207,6 +214,10 @@ func setTheme(ctx context.Context, actor *models.SuperAdminUser, id uint, in The
 		orDefault(t.BrandColor), orDefault(t.SecondaryColor), orDefault(t.AccentColor), orDefault(t.SidebarColor),
 		orDefault(t.FontFamily), orDefault(t.FontScale), orDefault(t.LogoScale), orDefault(t.LogoDisplay),
 		orDefault(t.NavTextColor), orDefault(t.OnBrandTextColor), orDefault(t.HeaderLayout))
+	if avatarBefore != t.LogoAvatar {
+		before += fmt.Sprintf(" letters=%t", avatarBefore)
+		after += fmt.Sprintf(" letters=%t", t.LogoAvatar)
+	}
 	auditBusiness(ctx, actor, "set_branding", &t.ID, t.Name,
 		fmt.Sprintf("theme: %s -> %s", before, after), reason)
 	return t, nil
@@ -510,6 +521,7 @@ func SetBranding(c echo.Context) error {
 		NavTextColor:     req.NavTextColor,
 		OnBrandTextColor: req.OnBrandTextColor,
 		HeaderLayout:     req.HeaderLayout,
+		LogoAvatar:       req.LogoAvatar,
 	}, req.Reason)
 	if err != nil {
 		return common.FailErr(c, err)

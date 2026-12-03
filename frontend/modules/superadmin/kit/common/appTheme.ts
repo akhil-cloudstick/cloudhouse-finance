@@ -236,6 +236,13 @@ function navOklchFor(primary: string, secondary: string | null | undefined): Okl
     : gamutFit({ l: 0.22, c: Math.min(primaryOklch.c * 0.65, 0.11), h: primaryOklch.h });
 }
 
+/** The sidebar colour a shop shows: its chosen secondary colour exactly as picked, else (Auto) the dark shade of
+ * its primary that the console's Branding preview shows, so the shop and the preview always match. */
+export function sidebarColorFor(primary: string, secondary: string | null | undefined): string {
+  if (secondary && /^#[0-9a-f]{6}$/i.test(secondary)) return secondary.toLowerCase();
+  return oklchToHex(navOklchFor(primary || DEFAULT_BRAND_COLOR, ""));
+}
+
 // Gradient stop: lighter than a dark ground, darker than a light one (lightening an already-light ground just clips to white).
 function nav2OklchFor(nav: Oklch): Oklch {
   return nav.l > 0.6

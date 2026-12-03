@@ -193,6 +193,10 @@ export function BusinessWizard({
   const logoScale = business?.logoScale || DEFAULT_LOGO_SCALE;
   const initialLogoDisplay = business?.logoDisplay || DEFAULT_LOGO_DISPLAY;
   const [logoDisplay, setLogoDisplay] = useState(initialLogoDisplay);
+  /* With no logo: the name's letters as a badge, or no badge (the Letters avatar
+   * switch). A business that never set it keeps the letters, as before. */
+  const initialLogoAvatar = business?.logoAvatar ?? true;
+  const [logoAvatar, setLogoAvatar] = useState(initialLogoAvatar);
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   /* Removing the saved logo is held until save, like every other edit here. */
@@ -386,6 +390,7 @@ export function BusinessWizard({
     navTextColor,
     onBrandTextColor,
     logoDisplay,
+    logoAvatar,
     fontFamily,
     fontScale,
     layout: headerLayout,
@@ -401,6 +406,7 @@ export function BusinessWizard({
     setNavTextColor(d.navTextColor);
     setOnBrandTextColor(d.onBrandTextColor);
     setLogoDisplay(d.logoDisplay);
+    setLogoAvatar(d.logoAvatar === true);
     setFontFamily(d.fontFamily);
     setFontScale(d.fontScale);
     setHeaderLayout(d.layout);
@@ -431,6 +437,7 @@ export function BusinessWizard({
         fontFamily !== initialFontFamily ||
         fontScale !== initialFontScale ||
         logoDisplay !== initialLogoDisplay ||
+        logoAvatar !== initialLogoAvatar ||
         navTextColor !== initialNavText ||
         onBrandTextColor !== initialOnBrandText ||
         layoutTouched),
@@ -459,7 +466,8 @@ export function BusinessWizard({
     fontFamily !== DEFAULT_FONT_FAMILY ||
     fontScale !== DEFAULT_FONT_SCALE ||
     logoScale !== DEFAULT_LOGO_SCALE ||
-    logoDisplay !== DEFAULT_LOGO_DISPLAY;
+    logoDisplay !== DEFAULT_LOGO_DISPLAY ||
+    !logoAvatar;
 
   async function submit() {
     setError(null);
@@ -504,6 +512,7 @@ export function BusinessWizard({
             fontScale,
             logoScale,
             logoDisplay,
+            logoAvatar,
             navTextColor,
             onBrandTextColor,
             headerLayout: layoutToSave,
@@ -543,6 +552,7 @@ export function BusinessWizard({
             fontScale,
             logoScale,
             logoDisplay,
+            logoAvatar,
             navTextColor,
             onBrandTextColor,
             headerLayout: layoutToSave,

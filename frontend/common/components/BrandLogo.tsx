@@ -46,7 +46,7 @@ export default function BrandLogo({ size = 46, className, scalable = true }: Pro
 	 * that, one business's broken logo would leave the flag stuck on and the
 	 * next business signed into the same tab would render the platform mark
 	 * even though its own logo is fine. */
-	const { logoUrl, legalName, name, loaded, cached, logoScale, logoDisplay, headerLayout } = useBranding();
+	const { logoUrl, legalName, name, loaded, cached, logoScale, logoDisplay, headerLayout, logoAvatar } = useBranding();
 	/* No platform fallback, by product rule: a business must never be shown a
 	 * brand that is not its own — not another tenant's and not the vendor's,
 	 * not even for the frames before its branding arrives. So an absent logo
@@ -126,9 +126,12 @@ export default function BrandLogo({ size = 46, className, scalable = true }: Pro
 	 * every later load replays the name and logo from cache before first paint
 	 * (see BrandingProvider's initialBranding), so it is not a visible state
 	 * for a returning user. */
-	if ((!src || failed) && (loaded || cached)) {
-		// No logo of its own (or it would not load): the default logo, once the business is known. Before that the
-		// neutral block below holds the slot, so the default never flashes in ahead of a logo that is still arriving.
+	/* No logo of its own (or it would not load), once the business is known: its name's letters when the
+	 * Branding step's Letters avatar is on (the badge below), no badge at all when it is off. A business whose
+	 * name is not known either keeps the default mark. Before that the neutral block below holds the slot, so
+	 * nothing flashes in ahead of a logo that is still arriving. */
+	if ((!src || failed) && (loaded || cached) && !logoAvatar) return null;
+	if ((!src || failed) && (loaded || cached) && !alt.trim()) {
 		return (
 			<span style={wrapperStyle} className={className}>
 				<img src={BRAND.markSrc} alt={alt} style={{ objectFit: "contain", width: "100%", height: "100%" }} />

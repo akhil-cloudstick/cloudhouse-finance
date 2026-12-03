@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { type HeaderLayout } from "@/common/config/headerLayout";
 import { logoBoxStyle } from "./BrandHeader";
+import { useBranding } from "@/common/providers/BrandingProvider";
 
 type HeaderLogoProps = {
 	layout: HeaderLayout;
@@ -22,6 +23,9 @@ export function HeaderLogo({
 	 * src so a replaced logo gets a fresh attempt. */
 	const [failedSrc, setFailedSrc] = useState<string | null>(null);
 	const failed = failedSrc === logoUrl;
+	// No logo and the Letters avatar switched off: no badge at all.
+	const { logoAvatar } = useBranding();
+	if ((!logoUrl || failed) && !logoAvatar) return null;
 	return (
 		<span
 			className="bh-logo"

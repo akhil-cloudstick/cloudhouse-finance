@@ -198,6 +198,8 @@ export type CachedBrandHeader = {
 	headerLayout: string;
 	shortNameSet: boolean;
 	logoDisplay: string;
+	/** The Letters avatar switch (absent in an older cache = on). */
+	logoAvatar: boolean;
 };
 
 export function cacheBrandHeader(slug: string | null, header: CachedBrandHeader): void {
@@ -218,6 +220,7 @@ export function readCachedBrandHeader(slug: string | null): CachedBrandHeader | 
 			headerLayout: typeof v.headerLayout === "string" ? v.headerLayout : "",
 			shortNameSet: v.shortNameSet === true,
 			logoDisplay: typeof v.logoDisplay === "string" ? v.logoDisplay : "",
+			logoAvatar: v.logoAvatar !== false,
 		};
 	} catch {
 		return null;

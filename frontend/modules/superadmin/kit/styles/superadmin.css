@@ -80,6 +80,58 @@
   font-family: system-ui, -apple-system, sans-serif;
 }
 
+/* Dark theme. A host app that switches to dark puts .dark on <html> (the ERP
+   does); the console then follows it: the same tokens, re-valued to the ERP
+   dark palette (background 240 20% 5%, card 240 20% 9%, border 240 15% 20%).
+   Hosts without a dark theme never set .dark, so nothing changes for them. */
+.dark .sa-vars,
+.dark.sa-vars {
+  color-scheme: dark;
+  --sa-brand: oklch(0.66 0.15 284);
+  --sa-brand-deep: oklch(0.58 0.15 284);
+  --sa-brand-pale: oklch(0.3 0.07 284);
+
+  --sa-ink: hsl(0 0% 95%);
+  --sa-muted: hsl(0 0% 68%);
+  --sa-bg: hsl(240 20% 5%);
+  --sa-card: hsl(240 20% 9%);
+  --sa-line: hsl(240 15% 20%);
+
+  --sa-green: oklch(0.76 0.15 150);
+  --sa-green-bg: oklch(0.3 0.06 150);
+  --sa-red: oklch(0.72 0.17 25);
+  --sa-red-bg: oklch(0.3 0.07 25);
+  --sa-amber: oklch(0.8 0.13 75);
+  --sa-amber-bg: oklch(0.32 0.06 70);
+  --sa-blue: oklch(0.75 0.12 255);
+  --sa-blue-bg: oklch(0.3 0.06 255);
+
+  --sa-side: hsl(240 20% 9%);
+  --sa-side-ink: hsl(0 0% 85%);
+  --sa-side-hover: hsl(240 15% 13%);
+  --sa-side-active-bg: oklch(0.3 0.06 284);
+
+  --sa-dark: oklch(0.36 0.03 265);
+  --sa-dark-hover: oklch(0.42 0.035 265);
+
+  --sa-shadow: 0 1px 2px oklch(0 0 0 / 30%), 0 1px 3px oklch(0 0 0 / 20%);
+  --sa-shadow-lg: 0 10px 30px oklch(0 0 0 / 45%), 0 2px 8px oklch(0 0 0 / 30%);
+  --sa-ring: 0 0 0 3px oklch(0.66 0.15 284 / 30%);
+  --sa-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a8a8b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+.dark .sa-vars :is(input, select, textarea):hover:not(:disabled),
+.dark .sa-vars .sa-select-btn:hover:not(:disabled) {
+  border-color: hsl(240 15% 32%);
+}
+.dark .sa-vars ::placeholder,
+.dark .sa-vars .sa-select-placeholder {
+  color: hsl(0 0% 50%);
+}
+.dark .sa-vars .sa-modal-backdrop,
+.dark.sa-vars .sa-modal-backdrop {
+  background: oklch(0 0 0 / 60%);
+}
+
 /* --- Sign in ---
 
    A centred card on a soft gradient, matching the CloudHouse sign-in design:

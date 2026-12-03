@@ -55,6 +55,8 @@ type Tenant struct {
 	FontScale              string         `json:"font_scale" gorm:"size:20"`
 	LogoScale              string         `json:"logo_scale" gorm:"size:20"`
 	LogoDisplay            string         `json:"logo_display" gorm:"size:20"`
+	// With no logo: the name's letters as a badge (true) or no badge (false). Migration 0089.
+	LogoAvatar             bool           `json:"logo_avatar" gorm:"not null;default:true"`
 	NavTextColor           string         `json:"nav_text_color" gorm:"size:9"`
 	OnBrandTextColor       string         `json:"on_brand_text_color" gorm:"size:9"`
 	HeaderLayout           string         `json:"header_layout" gorm:"type:text"`

@@ -55,6 +55,8 @@ export type Business = {
 	fontScale: string;
 	logoScale: string;
 	logoDisplay: string;
+	/* With no logo: the name's letters as a badge (true) or no badge (false). */
+	logoAvatar?: boolean;
 	/* Text on the sidebar ground / on primary-colour fills; empty = automatic. */
 	navTextColor?: string;
 	onBrandTextColor?: string;
@@ -213,6 +215,7 @@ export type ThemeInput = {
 	fontScale?: string;
 	logoScale?: string;
 	logoDisplay?: string;
+	logoAvatar?: boolean;
 	/* "" = automatic text colour. */
 	navTextColor?: string;
 	onBrandTextColor?: string;

@@ -17,6 +17,7 @@ type Public struct {
 	FontScale        string          `json:"font_scale"`
 	LogoScale        string          `json:"logo_scale"`
 	LogoDisplay      string          `json:"logo_display"`
+	LogoAvatar       bool            `json:"logo_avatar"`
 	NavTextColor     string          `json:"nav_text_color"`
 	OnBrandTextColor string          `json:"on_brand_text_color"`
 	HeaderLayout     json.RawMessage `json:"header_layout"`
