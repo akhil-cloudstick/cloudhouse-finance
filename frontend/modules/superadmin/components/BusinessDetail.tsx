@@ -11,6 +11,8 @@ import { SuperAdminIcon } from "@/modules/superadmin/kit/components/SuperAdminIc
 import { GrantChips } from "@/modules/superadmin/kit/components/GrantChips";
 import { DetailTabs } from "@/modules/superadmin/kit/components/DetailTabs";
 import { ActionMenu, type ActionItem } from "@/modules/superadmin/kit/components/ActionMenu";
+import { BackButton } from "@/modules/superadmin/kit/components/BackButton";
+import { ActivityTable } from "@/modules/superadmin/kit/components/ActivityTable";
 import { DetailIdentity } from "@/modules/superadmin/kit/components/DetailIdentity";
 import { DemoExpiryChip } from "@/modules/superadmin/kit/components/DemoControls";
 import { Stat } from "@/modules/superadmin/kit/components/Stat";
@@ -110,9 +112,7 @@ export function BusinessDetail({
 
   const placeToolbar = (bar: React.ReactNode) => (toolbarSlot ? createPortal(bar, toolbarSlot) : bar);
   const backButton = hideBack ? null : (
-    <button className="sa-btn" onClick={onBack}>
-      ← All businesses
-    </button>
+    <BackButton label="All businesses" onClick={onBack} />
   );
 
   if (error) {
@@ -143,31 +143,18 @@ export function BusinessDetail({
         {backButton}
         {!compact && (
           <DetailIdentity
-            mark={
-              b.logoUrl ? (
-                <img className="sa-detail-logo" src={b.logoUrl} alt="" />
-              ) : (
-                <span className="sa-detail-logo sa-biz-swatch" style={{ background: b.brandColor || DEFAULT_BRAND_COLOR }} />
-              )
-            }
+            logoUrl={b.logoUrl}
+            color={b.brandColor}
             name={b.name}
             code={b.code}
             status={b.status}
             signInUrl={signInLink(b)}
             onCopy={() => onCopyLink(b)}
             copied={copied === b.code}
-            chips={
-              demo?.isDemo ? (
-                <>
-                  <span className="sa-chip">Demo</span>
-                  <DemoExpiryChip expiresAt={demo.expiresAt} />
-                </>
-              ) : undefined
-            }
           />
         )}
         <span className="sa-foot-spacer" />
-        {compact && demo?.isDemo && (
+        {demo?.isDemo && (
           <>
             <span className="sa-chip">Demo</span>
             <DemoExpiryChip expiresAt={demo.expiresAt} />
@@ -330,24 +317,17 @@ export function BusinessDetail({
       )}
 
       {!compact && tab === "activity" && (
-      <section className="sa-panel">
-        <h3>Recent admin activity</h3>
-        {data.recentActivity.length === 0 ? (
-          <p className="sa-empty">Nothing recorded yet.</p>
-        ) : (
-          <ul className="sa-activity">
-            {data.recentActivity.map((a) => (
-              <li key={a.id}>
-                <span className="sa-activity-when">{new Date(a.createdAt).toLocaleString("en-IN")}</span>
-                <span>
-                  <b>{a.actorName}</b> — {a.detail}
-                  {a.reason && <span className="sa-biz-sub">Reason: {a.reason}</span>}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+        <ActivityTable
+          rows={data.recentActivity.map((a) => ({
+            id: a.id,
+            createdAt: a.createdAt,
+            actor: a.actorName,
+            action: a.action,
+            detail: a.detail,
+            reason: a.reason,
+          }))}
+          emptyText="No actions logged for this business yet."
+        />
       )}
 
       {editingExpiry && (

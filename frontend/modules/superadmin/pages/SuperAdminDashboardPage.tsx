@@ -296,6 +296,7 @@ export default function SuperAdminDashboardPage() {
             sits above the summary cards rather than under them. */}
         {tab === "businesses" && detailId !== null && <div ref={setDetailBar} className="sa-detail-bar" />}
 
+        {!(tab === "businesses" && detailId !== null) && (
         <div className="sa-cards">
           <div className="sa-card">
             <span className="sa-card-icon violet">
@@ -334,6 +335,7 @@ export default function SuperAdminDashboardPage() {
             </div>
           </div>
         </div>
+        )}
 
         <div className="sa-content">
           {loadError && <p className="sa-error">{loadError}</p>}

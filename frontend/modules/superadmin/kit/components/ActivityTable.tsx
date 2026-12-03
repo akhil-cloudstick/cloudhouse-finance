@@ -45,7 +45,7 @@ export function ActivityTable({ rows, showBusiness, emptyText }: { rows: Activit
               <tr key={r.id}>
                 <td>{new Date(r.createdAt).toLocaleString()}</td>
                 <td>{r.actor}</td>
-                <td>{r.action}</td>
+                <td>{r.action.replace(/_/g, " ")}</td>
                 {showBusiness && <td>{r.business || "—"}</td>}
                 <td>{r.detail}</td>
                 <td>

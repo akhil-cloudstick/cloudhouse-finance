@@ -2139,18 +2139,19 @@
   .sa-table-biz .sa-col-plan .sa-biz-sub::before { content: "· "; }
 }
 
-/* Business detail tabs (Overview / Activity log) */
+/* Business detail tabs — the same dark underline in every console, whatever the product's brand colour */
 .sa-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--sa-line); }
-.sa-tab { font: inherit; font-size: 13px; font-weight: 500; padding: 8px 16px; margin: 0 0 -1px; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--sa-muted); cursor: pointer; }
+.sa-tab { font: inherit; font-size: 14px; font-weight: 500; line-height: 20px; padding: 8px 16px; margin: 0 0 -1px; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--sa-muted); cursor: pointer; }
 .sa-tab:hover { color: var(--sa-ink); }
-.sa-tab.on { color: var(--sa-ink); border-bottom-color: var(--sa-brand); }
+.sa-tab.on { color: var(--sa-ink); border-bottom-color: var(--sa-ink); }
 
 /* Detail toolbar: identity row and the Actions drop-down */
-.sa-ident { display: flex; align-items: center; gap: 8px; min-width: 0; margin-left: 8px; }
-.sa-ident > .sa-ident-mark, .sa-ident > .sa-detail-logo { width: 28px; height: 28px; flex-shrink: 0; border-radius: 6px; object-fit: contain; }
+.sa-ident { display: flex; align-items: center; gap: 8px; min-width: 0; margin-left: 4px; }
+.sa-ident-mark { display: block; width: 28px; height: 28px; flex-shrink: 0; border-radius: 4px; object-fit: contain; }
 .sa-ident h2 { margin: 0; font-size: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sa-ident code { font-size: 12px; color: var(--sa-muted); }
-.sa-ident-ico { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 0; border-radius: 6px; background: none; color: var(--sa-muted); cursor: pointer; padding: 0; }
+.sa-ident-ico .sa-icon, .sa-ident-ico svg { width: 16px; height: 16px; }
+.sa-ident-ico { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border: 0; border-radius: 6px; background: none; color: var(--sa-muted); cursor: pointer; padding: 0; }
 .sa-ident-ico:hover { background: var(--sa-bg); color: var(--sa-ink); }
 .sa-ident-note { font-size: 12px; color: var(--sa-muted); }
 .sa-menu { position: relative; display: inline-block; }
@@ -2161,3 +2162,9 @@
 .sa-menu-item.danger { color: var(--sa-red); }
 .sa-menu-item.primary { color: var(--sa-brand); font-weight: 600; }
 .sa-menu-sep { height: 1px; margin: 4px 0; background: var(--sa-line); }
+.sa-back { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; font-size: 14px; line-height: 20px; }
+.sa-back svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+/* The business search box, the same wherever the list toolbar sits (a page toolbar or the ERP header slot). */
+.sa-search { font: inherit; font-size: 13.5px; padding: 9px 11px; min-width: 220px; border: 1px solid var(--sa-line); border-radius: var(--sa-radius-sm); background: var(--sa-card); color: var(--sa-ink); box-sizing: border-box; height: 36px; }
+.sa-search:focus { outline: none; border-color: var(--sa-brand); box-shadow: var(--sa-ring); }
