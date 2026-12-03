@@ -10,6 +10,9 @@ import { DEFAULT_BRAND_COLOR } from "@/modules/superadmin/kit/config/theme";
 import { SuperAdminIcon } from "@/modules/superadmin/kit/components/SuperAdminIcon";
 import { GrantChips } from "@/modules/superadmin/kit/components/GrantChips";
 import { DetailTabs } from "@/modules/superadmin/kit/components/DetailTabs";
+import { ActionMenu, type ActionItem } from "@/modules/superadmin/kit/components/ActionMenu";
+import { DetailIdentity } from "@/modules/superadmin/kit/components/DetailIdentity";
+import { DemoExpiryChip } from "@/modules/superadmin/kit/components/DemoControls";
 import { Stat } from "@/modules/superadmin/kit/components/Stat";
 import { SignInCodeLine } from "@/modules/superadmin/kit/components/SignInCodeLine";
 import { BrandSwatches } from "@/modules/superadmin/kit/components/BrandSwatches";
@@ -55,6 +58,8 @@ type BusinessDetailProps = {
      sign-in link) and no "recent activity" (the Activity log tab has it all).
      Every action stays. */
   compact?: boolean;
+  /* A demo business: its Extend / Convert actions sit in the Actions menu. */
+  demo?: { isDemo: boolean; expiresAt: string | null; onExtend: () => void; onConvert: () => void } | undefined;
 };
 
 export function BusinessDetail({
@@ -71,6 +76,7 @@ export function BusinessDetail({
   copied,
   hideBack,
   compact,
+  demo,
 }: BusinessDetailProps) {
   const [data, setData] = useState<BusinessOverview | null>(null);
   const [tab, setTab] = useState<"overview" | "activity">("overview");
@@ -135,25 +141,62 @@ export function BusinessDetail({
       {placeToolbar(
       <div className="sa-toolbar sa-detail-toolbar">
         {backButton}
+        {!compact && (
+          <DetailIdentity
+            mark={
+              b.logoUrl ? (
+                <img className="sa-detail-logo" src={b.logoUrl} alt="" />
+              ) : (
+                <span className="sa-detail-logo sa-biz-swatch" style={{ background: b.brandColor || DEFAULT_BRAND_COLOR }} />
+              )
+            }
+            name={b.name}
+            code={b.code}
+            status={b.status}
+            signInUrl={signInLink(b)}
+            onCopy={() => onCopyLink(b)}
+            copied={copied === b.code}
+            chips={
+              demo?.isDemo ? (
+                <>
+                  <span className="sa-chip">Demo</span>
+                  <DemoExpiryChip expiresAt={demo.expiresAt} />
+                </>
+              ) : undefined
+            }
+          />
+        )}
         <span className="sa-foot-spacer" />
+        {compact && demo?.isDemo && (
+          <>
+            <span className="sa-chip">Demo</span>
+            <DemoExpiryChip expiresAt={demo.expiresAt} />
+          </>
+        )}
         <button className="sa-btn primary" onClick={() => setLoggingInAs(true)}>
           Login as…
         </button>
         <button className="sa-btn" onClick={() => onEdit(b)}>
           Edit details
         </button>
-        <button className="sa-btn" onClick={() => onAct(b, "tier", u.branches)}>
-          Change plan
-        </button>
-        <button
-          className={`sa-btn${b.status === "suspended" ? " primary" : ""}`}
-          onClick={() => onAct(b, b.status === "suspended" ? "reactivate" : "suspend")}
-        >
-          {b.status === "suspended" ? "Reactivate" : "Suspend"}
-        </button>
-        <button className="sa-btn danger" onClick={() => onAct(b, "delete")}>
-          Delete
-        </button>
+        <ActionMenu
+          items={
+            [
+              { label: "Change plan", onClick: () => onAct(b, "tier", u.branches) },
+              ...(demo?.isDemo
+                ? [
+                    { label: "Extend demo", onClick: demo.onExtend },
+                    { label: "Convert to production", onClick: demo.onConvert, tone: "primary" as const },
+                  ]
+                : []),
+              {
+                label: b.status === "suspended" ? "Reactivate" : "Suspend",
+                onClick: () => onAct(b, b.status === "suspended" ? "reactivate" : "suspend"),
+              },
+              { label: "Delete", onClick: () => onAct(b, "delete"), tone: "danger" as const, divider: true },
+            ] satisfies ActionItem[]
+          }
+        />
       </div>,
       )}
 
@@ -169,41 +212,6 @@ export function BusinessDetail({
         />
       )}
 
-      {!compact && (
-      <section className="sa-panel sa-detail-head">
-        {b.logoUrl ? (
-          <img className="sa-detail-logo" src={b.logoUrl} alt="" />
-        ) : (
-          <span className="sa-detail-logo sa-biz-swatch" style={{ background: b.brandColor || DEFAULT_BRAND_COLOR }} />
-        )}
-        <div className="sa-detail-title">
-          <h2>{b.name}</h2>
-          <p>
-            <code>{b.code}</code> · <span className={`sa-chip ${b.status}`}>{b.status}</span> · created{" "}
-            {formatDate(b.createdAt)}
-          </p>
-          <div className="sa-signin-row">
-            <a className="sa-url" href={signInLink(b)} target="_blank" rel="noreferrer">
-              {signInLink(b).replace(/^https?:\/\//, "")}
-            </a>
-            <button type="button" className="sa-btn" onClick={() => onCopyLink(b)} title={signInLink(b)}>
-              <SuperAdminIcon name="copy" />
-              {copied === b.code ? "Copied" : "Copy sign-in link"}
-            </button>
-            <a
-              className="sa-btn"
-              href={signInLink(b)}
-              target="_blank"
-              rel="noreferrer"
-              title={`Open ${signInLink(b)} in a new tab`}
-            >
-              <SuperAdminIcon name="external" />
-              Open in new tab
-            </a>
-          </div>
-        </div>
-      </section>
-      )}
 
       {!compact && (
         <DetailTabs

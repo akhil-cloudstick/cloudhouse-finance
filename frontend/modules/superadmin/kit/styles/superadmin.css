@@ -2144,3 +2144,20 @@
 .sa-tab { font: inherit; font-size: 13px; font-weight: 500; padding: 8px 16px; margin: 0 0 -1px; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--sa-muted); cursor: pointer; }
 .sa-tab:hover { color: var(--sa-ink); }
 .sa-tab.on { color: var(--sa-ink); border-bottom-color: var(--sa-brand); }
+
+/* Detail toolbar: identity row and the Actions drop-down */
+.sa-ident { display: flex; align-items: center; gap: 8px; min-width: 0; margin-left: 8px; }
+.sa-ident > .sa-ident-mark, .sa-ident > .sa-detail-logo { width: 28px; height: 28px; flex-shrink: 0; border-radius: 6px; object-fit: contain; }
+.sa-ident h2 { margin: 0; font-size: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sa-ident code { font-size: 12px; color: var(--sa-muted); }
+.sa-ident-ico { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 0; border-radius: 6px; background: none; color: var(--sa-muted); cursor: pointer; padding: 0; }
+.sa-ident-ico:hover { background: var(--sa-bg); color: var(--sa-ink); }
+.sa-ident-note { font-size: 12px; color: var(--sa-muted); }
+.sa-menu { position: relative; display: inline-block; }
+.sa-menu-pop { position: absolute; right: 0; top: calc(100% + 4px); z-index: 40; min-width: 200px; padding: 4px; background: var(--sa-card); border: 1px solid var(--sa-line); border-radius: var(--sa-radius-sm); box-shadow: var(--sa-shadow-lg); }
+.sa-menu-item { display: block; width: 100%; text-align: left; font: inherit; font-size: 13px; padding: 8px 10px; border: 0; border-radius: 6px; background: none; color: var(--sa-ink); cursor: pointer; }
+.sa-menu-item:hover:not(:disabled) { background: var(--sa-bg); }
+.sa-menu-item:disabled { opacity: .5; cursor: not-allowed; }
+.sa-menu-item.danger { color: var(--sa-red); }
+.sa-menu-item.primary { color: var(--sa-brand); font-weight: 600; }
+.sa-menu-sep { height: 1px; margin: 4px 0; background: var(--sa-line); }

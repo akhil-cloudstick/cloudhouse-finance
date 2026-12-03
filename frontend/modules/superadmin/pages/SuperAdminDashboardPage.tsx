@@ -338,19 +338,6 @@ export default function SuperAdminDashboardPage() {
         <div className="sa-content">
           {loadError && <p className="sa-error">{loadError}</p>}
 
-          {tab === "businesses" && detailBusiness && isDemo(detailBusiness) && (
-            <div className="sa-settings-row" style={{ gap: 10, flexWrap: "wrap", marginBottom: 12 }}>
-              <span className="sa-chip">Demo</span>
-              <DemoExpiryChip expiresAt={detailBusiness.demo_expires_at ?? null} />
-              <span className="sa-foot-spacer" />
-              <button type="button" className="sa-btn" onClick={() => setExtending(detailBusiness)}>
-                Extend
-              </button>
-              <button type="button" className="sa-btn primary" onClick={() => setConverting(detailBusiness)}>
-                Convert to production
-              </button>
-            </div>
-          )}
           {tab === "businesses" && detailId !== null && tiers && (
             <BusinessDetail
               id={detailId}
@@ -367,6 +354,16 @@ export default function SuperAdminDashboardPage() {
               signInLink={businessSignInLink}
               onCopyLink={copySignInLink}
               copied={copiedCode}
+              demo={
+                detailBusiness
+                  ? {
+                      isDemo: isDemo(detailBusiness),
+                      expiresAt: detailBusiness.demo_expires_at ?? null,
+                      onExtend: () => setExtending(detailBusiness),
+                      onConvert: () => setConverting(detailBusiness),
+                    }
+                  : undefined
+              }
             />
           )}
 
