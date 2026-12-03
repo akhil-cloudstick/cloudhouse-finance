@@ -85,7 +85,7 @@
 /* Colour row: the tile IS the colour with "Aa" in its text colour. */
 .bs-color { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; }
 .bs-color + .bs-color { margin-top: 12px; }
-.bs-tile { width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; font: 700 15px var(--font-display), "Montserrat", sans-serif; cursor: pointer; border: 0; padding: 0; margin: 0; box-sizing: content-box; box-shadow: inset 0 0 0 1px oklch(0 0 0 / 8%); grid-row: span 2; }
+.bs-tile { width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; font: 700 15px "SaInter", "Inter", system-ui, sans-serif; cursor: pointer; border: 0; padding: 0; margin: 0; box-sizing: content-box; box-shadow: inset 0 0 0 1px oklch(0 0 0 / 8%); grid-row: span 2; }
 .bs-c-name { font-size: 12.5px; font-weight: 600; }
 .bs-c-name small { font-weight: 400; color: var(--sa-muted); font-size: 11px; margin-left: 4px; }
 .bs-c-vals { display: flex; align-items: center; gap: 8px; font: 500 11.5px ui-monospace, "SF Mono", Consolas, monospace; flex-wrap: wrap; }
