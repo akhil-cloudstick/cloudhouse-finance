@@ -175,6 +175,33 @@ export function setDevToolsPin(pin: string, reason: string): Promise<{ updated: 
 /* Note there is no `code` here. The sign-in code is part of the business's
  * identity — every staff member's /login/<code> bookmark depends on it — and
  * tenant.Tenant.Code documents it as immutable after creation. */
+/* Production / Demo. Extend adds days from today (or the current end date if later); convert makes it production.
+ * The new keys are snake_case: the API adapter (common/services/apiContract.ts) passes unknown keys through unchanged. */
+export function extendDemo(id: number, days: number, reason: string): Promise<Business> {
+	return request<Business>(`/superadmin/businesses/${id}/demo`, {
+		method: "PATCH",
+		body: JSON.stringify({ action: "extend", days, reason }),
+	});
+}
+
+export function convertDemo(id: number, input: { code: string; name: string; reason: string }): Promise<Business> {
+	return request<Business>(`/superadmin/businesses/${id}/demo`, {
+		method: "PATCH",
+		body: JSON.stringify({ action: "convert", ...input }),
+	});
+}
+
+export function getDemoSettings(): Promise<{ default_days: number }> {
+	return request<{ default_days: number }>("/superadmin/demo-settings");
+}
+
+export function setDemoSettings(defaultDays: number, reason: string): Promise<{ default_days: number }> {
+	return request<{ default_days: number }>("/superadmin/demo-settings", {
+		method: "PUT",
+		body: JSON.stringify({ default_days: defaultDays, reason }),
+	});
+}
+
 export function updateProfile(id: number, input: ProfileInput): Promise<Business> {
 	return request<Business>(`/superadmin/businesses/${id}/profile`, {
 		method: "PUT",

@@ -41,6 +41,8 @@ type createBusinessRequest struct {
 	Modules       []string `json:"modules"`
 	Languages     []string `json:"languages"`
 	SingleBranch  bool     `json:"single_branch"`
+	Mode          string   `json:"mode"`
+	DemoDays      int      `json:"demo_days"`
 	Reason        string   `json:"reason"`
 }
 
@@ -92,6 +94,8 @@ type CreateBusinessInput struct {
 	Languages     []string
 	Policy        string
 	SingleBranch  bool
+	Mode          string // "production" (default) or "demo"
+	DemoDays      int    // demo only; 0 = the platform default
 }
 
 func findSuperAdminUserByUsername(ctx context.Context, username string) (*models.SuperAdminUser, error) {
@@ -153,7 +157,33 @@ func createBusiness(ctx context.Context, actor *models.SuperAdminUser, in Create
 	if name == "" {
 		return nil, common.NewBadRequest("business name is required")
 	}
+	mode := strings.ToLower(strings.TrimSpace(in.Mode))
+	if mode == "" {
+		mode = commonModels.AccessModeProduction
+	}
+	if mode != commonModels.AccessModeProduction && mode != commonModels.AccessModeDemo {
+		return nil, common.NewBadRequest("mode must be production or demo")
+	}
+	var demoExpiresAt *time.Time
 	code := strings.ToLower(strings.TrimSpace(in.Code))
+	if mode == commonModels.AccessModeDemo {
+		days := in.DemoDays
+		if days == 0 {
+			days = demoDefaultDays(ctx)
+		}
+		if !commonModels.ValidDemoDays(days) {
+			return nil, common.NewBadRequest("demo_days must be between 1 and 365")
+		}
+		exp := time.Now().AddDate(0, 0, days)
+		demoExpiresAt = &exp
+		if code == "" {
+			generated, err := uniqueDemoCode(ctx)
+			if err != nil {
+				return nil, err
+			}
+			code = generated
+		}
+	}
 	if code == "" {
 		return nil, common.NewBadRequest("business code is required")
 	}
@@ -177,7 +207,8 @@ func createBusiness(ctx context.Context, actor *models.SuperAdminUser, in Create
 	var adminRoleName string
 	err := config.BaseDB.
 		WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		t := commonModels.Tenant{Name: name, Code: code, TierID: in.TierID, Status: commonModels.StatusActive}
+		t := commonModels.Tenant{Name: name, Code: code, TierID: in.TierID, Status: commonModels.StatusActive,
+			AccessMode: mode, DemoExpiresAt: demoExpiresAt}
 		if c := strings.TrimSpace(strings.ToLower(in.BrandColor)); c != "" {
 			if !brandColorPattern.MatchString(c) {
 				return common.NewBadRequest("brand colour must be a hex value like #6054bf")
@@ -285,7 +316,7 @@ func createBusiness(ctx context.Context, actor *models.SuperAdminUser, in Create
 		return nil, err
 	}
 	auditBusiness(ctx, actor, "create_business", &created.ID, created.Name,
-		fmt.Sprintf("code=%s tier=%s admin=%s", created.Code, created.Tier.Name, adminUsername), reason)
+		fmt.Sprintf("code=%s tier=%s admin=%s mode=%s", created.Code, created.Tier.Name, adminUsername, created.AccessMode), reason)
 	return &created, nil
 }
 
@@ -481,6 +512,8 @@ func CreateBusiness(c echo.Context) error {
 		Modules:       req.Modules,
 		Languages:     req.Languages,
 		SingleBranch:  req.SingleBranch,
+		Mode:          req.Mode,
+		DemoDays:      req.DemoDays,
 	}, req.Reason)
 	if err != nil {
 		return common.FailErr(c, err)

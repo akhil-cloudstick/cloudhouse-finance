@@ -89,6 +89,9 @@ func login(ctx context.Context, businessCode, identifier, password string) (stri
 	if !session.IsActive {
 		return "", nil, NewUnauthorized("Account is inactive")
 	}
+	if auth.TenantDemoBlocked(ctx, tenantID) {
+		return "", nil, NewForbidden(commonModels.DemoEndedMessage)
+	}
 	emp.IsSystem = session.IsSystem
 	token, err := auth.IssueToken(emp.ID, emp.Role, emp.RoleID, emp.TenantID, emp.BranchID, config.Env.JWTSecret, config.Env.JWTExpiry)
 	if err != nil {
