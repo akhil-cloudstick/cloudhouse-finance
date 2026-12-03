@@ -3,7 +3,7 @@
 # The runner can only call /usr/local/bin/gold-autodeploy, which rebuilds and restarts ONLY the site of the
 # branch that was pushed, keeps the live site running if the build fails, and rolls back if it is unhealthy.
 #
-#   push / merge to Develop        -> cloudhouse  (cloudhousefinance.com)
+#   push / merge to develop        -> cloudhouse  (cloudhousefinance.com)
 #   push / merge to ctfi-develop   -> ctfi        (ctfidev.cloudhousefinance.com)
 #   push / merge to ambika-develop -> ambika      (ambika.cloudhousefinance.com)
 #   schedule with SYNC_JOB=ctfi    -> copy ctfidev data into cloudhouse business "ctfi"
@@ -16,7 +16,7 @@ workflow:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "schedule" && $SYNC_JOB == "ctfi"'
     - if: '$CI_PIPELINE_SOURCE == "web" && $SYNC_JOB == "ctfi"'
-    - if: '$CI_COMMIT_BRANCH =~ /^(Develop|ctfi-develop|ambika-develop)$/ && $CI_PIPELINE_SOURCE =~ /^(push|web)$/'
+    - if: '$CI_COMMIT_BRANCH =~ /^(develop|ctfi-develop|ambika-develop)$/ && $CI_PIPELINE_SOURCE =~ /^(push|web)$/'
 
 sync-ctfi-data:
   stage: deploy
@@ -39,7 +39,7 @@ deploy-cloudhouse:
   variables: { PROJECT: cloudhouse }
   resource_group: cloudhouse
   rules:
-    - if: '$CI_COMMIT_BRANCH == "Develop" && $SYNC_JOB != "ctfi"'
+    - if: '$CI_COMMIT_BRANCH == "develop" && $SYNC_JOB != "ctfi"'
 
 deploy-ctfi:
   extends: .deploy
