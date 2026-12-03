@@ -8,7 +8,7 @@
  * the wrong bearer token to a superadmin request. */
 import { apiRawFetch } from "@/common/services/httpClient";
 import { readSuperAdminToken } from "@/modules/superadmin/services/superadminSession";
-import type { LoginResponse, Tier, Business, CreateBusinessInput, PaymentMode, SubscriptionPayment, BusinessOverview, RecordPaymentInput, AuditLogEntry, Catalogue, ProfileInput, ThemeInput, AdminLogin, LoginAsStaff, LoginAsStart, DesktopReleaseJob, DesktopReleaseHistoryEntry, TriggerDesktopReleaseInput } from "@/modules/superadmin/types/superadmin-types";
+import type { LoginResponse, Tier, TierPlanInput, TierDeleteResult, Business, CreateBusinessInput, PaymentMode, SubscriptionPayment, BusinessOverview, RecordPaymentInput, AuditLogEntry, Catalogue, ProfileInput, ThemeInput, AdminLogin, LoginAsStaff, LoginAsStart, DesktopReleaseJob, DesktopReleaseHistoryEntry, TriggerDesktopReleaseInput } from "@/modules/superadmin/types/superadmin-types";
 
 export class SuperAdminApiError extends Error {
 	status: number;
@@ -59,6 +59,33 @@ export function setTierPrice(id: number, priceInPaise: number, reason: string): 
 		method: "PUT",
 		body: JSON.stringify({ priceInPaise, reason }),
 	});
+}
+
+/* Plans shared with the CloudHouse ERP: create, edit, delete. The server saves the change and sends it to the ERP
+ * (retrying until the ERP answers), so these never fail because the ERP is down. The new keys are snake_case on the
+ * wire — the API adapter passes them through unchanged. None of these touch the Razorpay price (setTierPrice). */
+function tierPlanBody(input: TierPlanInput): string {
+	return JSON.stringify({
+		name: input.name,
+		branch_quota: input.branchQuota,
+		is_active: input.isActive,
+		license_price_paise: input.licensePricePaise,
+		amc_paise: input.amcPaise,
+		reason: input.reason,
+	});
+}
+
+export function createTierPlan(input: TierPlanInput): Promise<Tier> {
+	return request<Tier>("/superadmin/tiers", { method: "POST", body: tierPlanBody(input) });
+}
+
+export function updateTierPlan(id: number, input: TierPlanInput): Promise<Tier> {
+	return request<Tier>(`/superadmin/tiers/${id}`, { method: "PATCH", body: tierPlanBody(input) });
+}
+
+/* Deletes a plan no business uses; a plan a business is on is made inactive instead (deactivated: true). */
+export function deleteTierPlan(id: number, reason: string): Promise<TierDeleteResult> {
+	return request<TierDeleteResult>(`/superadmin/tiers/${id}`, { method: "DELETE", body: JSON.stringify({ reason }) });
 }
 
 export function listBusinesses(): Promise<Business[]> {

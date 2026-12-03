@@ -16,16 +16,35 @@ const (
 
 const UnlimitedBranches uint = 0
 
+// Plan sync states (migration 0090): "pending" while a local change waits in plan_sync_outbox to reach the ERP.
+const (
+	PlanSyncSynced  = "synced"
+	PlanSyncPending = "pending"
+)
+
 type Tier struct {
-	ID             uint      `json:"id" gorm:"primaryKey"`
-	Name           string    `json:"name" gorm:"uniqueIndex;not null;size:60"`
-	BranchQuota    uint      `json:"branch_quota" gorm:"not null;default:1"`
-	PriceInPaise   int64     `json:"price_in_paise" gorm:"not null;default:0"`
-	RazorpayPlanID string    `json:"-" gorm:"size:64"`
-	IsActive       bool      `json:"is_active" gorm:"not null;default:true"`
-	CreatedAt      time.Time `json:"created_at"`
-	UpdatedAt      time.Time `json:"updated_at"`
+	ID             uint   `json:"id" gorm:"primaryKey"`
+	Name           string `json:"name" gorm:"uniqueIndex;not null;size:60"`
+	BranchQuota    uint   `json:"branch_quota" gorm:"not null;default:1"`
+	PriceInPaise   int64  `json:"price_in_paise" gorm:"not null;default:0"`
+	RazorpayPlanID string `json:"-" gorm:"size:64"`
+	IsActive       bool   `json:"is_active" gorm:"not null;default:true"`
+	// The plan as the CloudHouse ERP sells it (migration 0090): licence price and AMC, both in paise. These are not
+	// the Razorpay subscription price above, which plan sync never reads or writes.
+	LicensePricePaise int64 `json:"license_price_paise" gorm:"column:license_price_paise;not null;default:0"`
+	AMCPaise          int64 `json:"amc_paise" gorm:"column:amc_paise;not null;default:0"`
+	// The ERP's id for this plan (software_product_variants.id); nil until the ERP has seen it.
+	ERPPlanID *int64 `json:"erp_plan_id" gorm:"column:erp_plan_id"`
+	// PlanSyncSynced or PlanSyncPending, and the last delivery error while pending. Written only by the plan sync code.
+	SyncState string    `json:"sync_state" gorm:"column:sync_state;size:10;not null;default:'synced'"`
+	SyncError string    `json:"sync_error" gorm:"column:sync_error;type:text;not null;default:''"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
 }
+
+// TierSyncColumns are the tier columns owned by the plan edit routes and the plan sync. SaveTier leaves them alone, so a
+// price change saved from a copy read earlier can never undo a plan edit or a sync result made in between.
+var TierSyncColumns = []string{"license_price_paise", "amc_paise", "erp_plan_id", "sync_state", "sync_error"}
 
 type Tenant struct {
 	ID                     uint           `json:"id" gorm:"primaryKey"`

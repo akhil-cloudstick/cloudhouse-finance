@@ -187,9 +187,11 @@ func branchUsage(ctx context.Context, tenantID uint) (*BranchUsage, error) {
 	return &BranchUsage{Plan: tier.Name, Quota: tier.BranchQuota, Used: used, Unlimited: TierIsUnlimited(tier)}, nil
 }
 
+// SaveTier writes a tier read earlier (the Razorpay price and plan id). The plan sync columns are left out: they are
+// written only by the plan edit routes and the plan sync, so this save can never undo one of those made in between.
 func SaveTier(ctx context.Context, t *commonModels.Tier) error {
 	return config.BaseDB.
-		WithContext(ctx).Save(t).Error
+		WithContext(ctx).Omit(commonModels.TierSyncColumns...).Save(t).Error
 }
 
 func FindTierByID(ctx context.Context, id uint) (*commonModels.Tier, error) {
