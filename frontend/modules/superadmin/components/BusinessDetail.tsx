@@ -9,6 +9,7 @@ import { type AdminLogin, type Business, type BusinessOverview, type Tier } from
 import { DEFAULT_BRAND_COLOR } from "@/modules/superadmin/kit/config/theme";
 import { SuperAdminIcon } from "@/modules/superadmin/kit/components/SuperAdminIcon";
 import { GrantChips } from "@/modules/superadmin/kit/components/GrantChips";
+import { DetailTabs } from "@/modules/superadmin/kit/components/DetailTabs";
 import { Stat } from "@/modules/superadmin/kit/components/Stat";
 import { SignInCodeLine } from "@/modules/superadmin/kit/components/SignInCodeLine";
 import { BrandSwatches } from "@/modules/superadmin/kit/components/BrandSwatches";
@@ -72,6 +73,7 @@ export function BusinessDetail({
   compact,
 }: BusinessDetailProps) {
   const [data, setData] = useState<BusinessOverview | null>(null);
+  const [tab, setTab] = useState<"overview" | "activity">("overview");
   const [error, setError] = useState<string | null>(null);
   const [admin, setAdmin] = useState<AdminLogin | null>(null);
   const [editingExpiry, setEditingExpiry] = useState(false);
@@ -203,6 +205,19 @@ export function BusinessDetail({
       </section>
       )}
 
+      {!compact && (
+        <DetailTabs
+          tabs={[
+            { id: "overview", label: "Overview" },
+            { id: "activity", label: "Activity log" },
+          ]}
+          active={tab}
+          onChange={(id) => setTab(id as "overview" | "activity")}
+        />
+      )}
+
+      {(compact || tab === "overview") && (
+      <>
       <section className="sa-cards sa-detail-stats">
         <Stat
           label="Branches"
@@ -303,7 +318,10 @@ export function BusinessDetail({
         </DesktopReleaseHistory>
       </section>
 
-      {!compact && (
+      </>
+      )}
+
+      {!compact && tab === "activity" && (
       <section className="sa-panel">
         <h3>Recent admin activity</h3>
         {data.recentActivity.length === 0 ? (

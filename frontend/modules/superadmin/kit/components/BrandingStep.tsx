@@ -261,34 +261,36 @@ export default function BrandingStep({ draft, onChange, savedLogoUrl, businessNa
   function pickLogo(file: File) {
     const url = URL.createObjectURL(file);
     const img = new Image();
-    img.onload = () => {
-      const wide = img.naturalWidth / img.naturalHeight > WIDE_LOGO_RATIO;
-      const d = draftRef.current;
-      const shown = headerItems(d.layout.tree);
-      let tree = d.layout.tree;
-      if (!shown.includes("logo")) tree = appendItem(tree, "logo");
-      // A wide logo leaves no room beside it, so text goes under it.
-      tree = presetLayoutTree(wide ? "stack" : "side", headerItems(tree));
-      onChange({
-        ...d,
-        logoFile: file,
-        logoPreview: url,
-        removeLogo: false,
-        layout: { ...d.layout, tree, logoShape: wide ? "wide" : "square", logoWidth: wide ? LOGO_WIDTH_WIDE : LOGO_WIDTH_SQUARE },
-      });
-    };
+    const loaded = new Promise<boolean>((resolve) => {
+      img.onload = () => resolve(true);
+      img.onerror = () => resolve(false);
+    });
     img.src = url;
-    /* Fill Primary/Secondary from the logo, but only a colour still at its
-     * untouched PLATFORM default — an existing business's saved colour is a
-     * deliberate choice and is never overwritten by a re-upload. */
-    void extractPaletteFromImage(file).then((p) => {
+    /* The logo and the colours taken from it land in ONE update. Two separate
+     * updates raced: the colour one spread a stale draft over the logo one, so
+     * the colours changed but the logo needed a second upload. */
+    void Promise.all([loaded, extractPaletteFromImage(file).catch(() => ({ colors: [] as string[] }))]).then(([ok, p]) => {
       setPalette(p.colors);
       const d = draftRef.current;
+      const next: BrandingDraft = { ...d };
+      if (ok) {
+        const wide = img.naturalWidth / img.naturalHeight > WIDE_LOGO_RATIO;
+        let tree = d.layout.tree;
+        if (!headerItems(tree).includes("logo")) tree = appendItem(tree, "logo");
+        // A wide logo leaves no room beside it, so text goes under it.
+        tree = presetLayoutTree(wide ? "stack" : "side", headerItems(tree));
+        next.logoFile = file;
+        next.logoPreview = url;
+        next.removeLogo = false;
+        next.layout = { ...d.layout, tree, logoShape: wide ? "wide" : "square", logoWidth: wide ? LOGO_WIDTH_WIDE : LOGO_WIDTH_SQUARE };
+      }
+      /* Fill Primary/Secondary from the logo, but only a colour still at its
+       * untouched PLATFORM default — an existing business's saved colour is a
+       * deliberate choice and is never overwritten by a re-upload. */
       const [first, second] = p.colors;
-      const patch: Partial<BrandingDraft> = {};
-      if (first && d.color === DEFAULT_BRAND_COLOR) patch.color = first;
-      if (second && !d.secondaryColor) patch.secondaryColor = second;
-      if (Object.keys(patch).length) onChange({ ...draftRef.current, ...patch });
+      if (first && d.color === DEFAULT_BRAND_COLOR) next.color = first;
+      if (second && !d.secondaryColor) next.secondaryColor = second;
+      onChange(next);
     });
   }
 
@@ -370,8 +372,8 @@ export default function BrandingStep({ draft, onChange, savedLogoUrl, businessNa
   const subText = classic ? lockup.bottom : draft.tagline;
 
   function renderItem(item: HeaderItem, content: ReactNode): ReactNode {
-    // No logo: the app draws nothing in its place, so neither does the preview.
-    if (item === "logo" && !logoUrl) return null;
+    // No logo: the letters badge when "Letters avatar" is on, otherwise nothing.
+    if (item === "logo" && !logoUrl && !draft.logoAvatar) return null;
     const l = draft.layout;
     let body = content;
     let size = "";
@@ -470,12 +472,12 @@ export default function BrandingStep({ draft, onChange, savedLogoUrl, businessNa
   if (!shown.includes("title")) hidden.push({ id: "title", label: "Title" });
   if (!shown.includes("sub")) hidden.push({ id: "sub", label: "Subtitle" });
   const preset = matchingPreset(draft.layout.tree);
-  const empty = shown.filter((i) => i !== "logo" || logoUrl).length === 0;
+  const empty = shown.filter((i) => i !== "logo" || logoUrl || draft.logoAvatar).length === 0;
 
   /* ---------- tab preview: the very icon the app will build ---------- */
   const monogram = classic
     ? undefined
-    : !logoUrl || draft.layout.logoShape === "wide"
+    : (!logoUrl && draft.logoAvatar) || (logoUrl && draft.layout.logoShape === "wide")
       ? monogramFor(draft.shortName, code, businessName) || undefined
       : undefined;
   const [favicon, setFavicon] = useState<string | null>(null);
@@ -740,7 +742,7 @@ export default function BrandingStep({ draft, onChange, savedLogoUrl, businessNa
             logoDisplay={draft.logoDisplay}
             title={titleText}
             subtitle={subText}
-            logoAlt={businessName}
+            logoAlt={draft.shortName || businessName}
             showEmpty
             renderItem={renderItem}
             className={`${drop?.target === "end" ? "bs-drop-end" : ""}${empty ? " bs-empty" : ""}`}
@@ -783,10 +785,6 @@ export default function BrandingStep({ draft, onChange, savedLogoUrl, businessNa
             </button>
           ))}
         </div>
-        <p className="bs-tip">
-          Drag ⠿ onto any side of another item. Drag the right edge to resize. Click text to type. × hides. Ctrl+Z
-          undoes, Ctrl+Shift+Z redoes.
-        </p>
       </div>
 
       {picker && (

@@ -78,6 +78,11 @@
   --sa-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b6b80' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
   font-family: system-ui, -apple-system, sans-serif;
+  /* One base for every host (ERP, POS, Finance): never inherited from the page. */
+  font-size: 16px;
+  font-weight: 400;
+  line-height: normal;
+  letter-spacing: normal;
 }
 
 /* Dark theme. A host app that switches to dark puts .dark on <html> (the ERP
@@ -2133,3 +2138,9 @@
   .sa-table-biz .sa-col-plan .sa-biz-sub { display: inline; margin-left: 4px; }
   .sa-table-biz .sa-col-plan .sa-biz-sub::before { content: "· "; }
 }
+
+/* Business detail tabs (Overview / Activity log) */
+.sa-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--sa-line); }
+.sa-tab { font: inherit; font-size: 13px; font-weight: 500; padding: 8px 16px; margin: 0 0 -1px; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--sa-muted); cursor: pointer; }
+.sa-tab:hover { color: var(--sa-ink); }
+.sa-tab.on { color: var(--sa-ink); border-bottom-color: var(--sa-brand); }

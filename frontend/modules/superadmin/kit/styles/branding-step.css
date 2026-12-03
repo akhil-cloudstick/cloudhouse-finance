@@ -61,6 +61,7 @@
 
 .bs-logo { display: flex; align-items: center; gap: 10px; }
 .bs-thumb {
+  box-sizing: content-box;
   width: 72px;
   height: 40px;
   border-radius: 7px;
@@ -84,11 +85,11 @@
 /* Colour row: the tile IS the colour with "Aa" in its text colour. */
 .bs-color { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; }
 .bs-color + .bs-color { margin-top: 12px; }
-.bs-tile { width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; font: 700 15px var(--font-display), "Montserrat", sans-serif; cursor: pointer; border: 0; box-shadow: inset 0 0 0 1px oklch(0 0 0 / 8%); grid-row: span 2; }
+.bs-tile { width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; font: 700 15px var(--font-display), "Montserrat", sans-serif; cursor: pointer; border: 0; padding: 0; margin: 0; box-sizing: content-box; box-shadow: inset 0 0 0 1px oklch(0 0 0 / 8%); grid-row: span 2; }
 .bs-c-name { font-size: 12.5px; font-weight: 600; }
 .bs-c-name small { font-weight: 400; color: var(--sa-muted); font-size: 11px; margin-left: 4px; }
 .bs-c-vals { display: flex; align-items: center; gap: 8px; font: 500 11.5px ui-monospace, "SF Mono", Consolas, monospace; flex-wrap: wrap; }
-.bs-c-vals button { font: inherit; display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px 2px 2px; border: 1px solid var(--sa-line); border-radius: 999px; background: var(--sa-card); color: var(--sa-ink); cursor: pointer; }
+.bs-c-vals button { font: inherit; display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px 2px 2px; border: 1px solid var(--sa-line); border-radius: 999px; background: var(--sa-card); color: var(--sa-ink); cursor: pointer; margin: 0; box-sizing: content-box; line-height: 1.4; }
 .bs-c-vals button:hover { border-color: var(--sa-brand); }
 .bs-c-vals i { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1px oklch(0 0 0 / 15%); display: inline-block; }
 .bs-c-vals em { font-style: normal; color: var(--sa-muted); font-family: inherit; font-size: 10.5px; }
@@ -103,7 +104,7 @@
 .bs-lay[aria-pressed="true"] { border-color: var(--sa-brand); background: var(--sa-brand-pale); color: var(--sa-brand-deep); font-weight: 600; box-shadow: 0 0 0 1px var(--sa-brand); }
 
 /* ---- colour popover: shade square + hue bar + hex, one window ---- */
-.bs-cp { position: absolute; z-index: 30; width: 232px; background: var(--sa-card); border: 1px solid var(--sa-line); border-radius: 12px; box-shadow: var(--sa-shadow-lg); padding: 12px; display: grid; gap: 10px; }
+.bs-cp { box-sizing: content-box; position: absolute; z-index: 30; width: 232px; background: var(--sa-card); border: 1px solid var(--sa-line); border-radius: 12px; box-shadow: var(--sa-shadow-lg); padding: 12px; display: grid; gap: 10px; }
 .bs-cp-h { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 600; }
 .bs-sv { position: relative; height: 120px; border-radius: 8px; cursor: crosshair; touch-action: none; }
 .bs-hue { position: relative; height: 12px; border-radius: 6px; cursor: pointer; touch-action: none; background: linear-gradient(90deg, #f00 0%, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00 100%); }
@@ -189,7 +190,7 @@
 .bs-blk:hover > .bs-tools, .bs-blk.sel > .bs-tools { display: flex; }
 .bs-tools button { width: 20px; height: 20px; border-radius: 5px; border: 0; background: var(--sa-brand); color: #fff; font: 600 12px/1 system-ui, sans-serif; cursor: pointer; display: grid; place-items: center; padding: 0; }
 .bs-tools .bs-grip { cursor: grab; }
-.bs-edge { position: absolute; top: 50%; right: -9px; width: 8px; height: 22px; transform: translateY(-50%); border-radius: 4px; background: var(--sa-card); border: 2px solid var(--sa-brand); cursor: ew-resize; display: none; touch-action: none; z-index: 3; }
+.bs-edge { box-sizing: content-box; position: absolute; top: 50%; right: -9px; width: 8px; height: 22px; transform: translateY(-50%); border-radius: 4px; background: var(--sa-card); border: 2px solid var(--sa-brand); cursor: ew-resize; display: none; touch-action: none; z-index: 3; }
 .bs-blk:hover > .bs-edge, .bs-blk.sel > .bs-edge, .bs-blk.resizing > .bs-edge { display: block; }
 .bs-size { position: absolute; bottom: -22px; left: 50%; transform: translateX(-50%); font-size: 10.5px; background: var(--sa-ink); color: #fff; padding: 1px 6px; border-radius: 4px; white-space: nowrap; font-variant-numeric: tabular-nums; z-index: 5; pointer-events: none; }
 .bs-blk .bh-logo img { pointer-events: none; }
@@ -217,7 +218,6 @@
 
 .bs-hidden { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 22px; font-size: 11px; color: var(--sa-muted); max-width: 248px; }
 .bs-add { font: inherit; font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px dashed var(--sa-brand); background: var(--sa-card); color: var(--sa-brand-deep); cursor: grab; }
-.bs-tip { font-size: 11px; color: var(--sa-muted); line-height: 1.5; margin: 0; max-width: 248px; }
 .bs-toast { position: absolute; z-index: 40; left: 50%; bottom: 16px; transform: translateX(-50%); background: var(--sa-ink); color: #fff; font-size: 12px; padding: 6px 12px; border-radius: 8px; pointer-events: none; opacity: 0; transition: opacity .15s; }
 .bs-toast.show { opacity: 1; }
 
