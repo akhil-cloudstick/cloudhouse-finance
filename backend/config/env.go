@@ -52,6 +52,12 @@ type Config struct {
 	ERPConsolePublicKey string
 	ERPConsoleAudience  string
 	ERPConsoleExpiry    time.Duration
+	// Plan sync with the CloudHouse ERP: a tier created, edited or deleted here is sent to
+	// {ERPSyncURL}/product-sync/{ERPSyncKind}/plans, signed with ERPSyncSecret. An empty URL or
+	// secret turns the sync off (nothing is queued).
+	ERPSyncURL    string
+	ERPSyncSecret string
+	ERPSyncKind   string
 }
 
 func LoadConfig() Config {
@@ -92,6 +98,9 @@ func LoadConfig() Config {
 		ERPConsolePublicKey:      getERPConsolePublicKey(),
 		ERPConsoleAudience:       getEnv("ERP_CONSOLE_AUDIENCE", "gold-finance"),
 		ERPConsoleExpiry:         parseERPConsoleExpiry(getEnv("ERP_CONSOLE_EXPIRY", "")),
+		ERPSyncURL:               strings.TrimRight(strings.TrimSpace(getEnv("ERP_SYNC_URL", "")), "/"),
+		ERPSyncSecret:            strings.TrimSpace(getEnv("ERP_SYNC_SECRET", "")),
+		ERPSyncKind:              strings.TrimSpace(getEnv("ERP_SYNC_KIND", "gold-finance")),
 	}
 }
 

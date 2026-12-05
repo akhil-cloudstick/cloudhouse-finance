@@ -29,6 +29,10 @@ func SuperAdminRoutes(e *echo.Echo) *echo.Echo {
 	e.DELETE(superAdminPath+"/users/:user_id/businesses/:id/payments/:payment_id/delete", superAdmin.DeleteBusinessPayment, auth.SuperAdmin()...)
 	e.GET(superAdminPath+"/users/:user_id/tiers", superAdmin.ListTiers, auth.SuperAdmin()...)
 	e.PATCH(superAdminPath+"/users/:user_id/tiers/:id/price", superAdmin.SetTierPrice, auth.SuperAdmin()...)
+	// Plans shared with the CloudHouse ERP (plan sync contract v1): create / edit / delete a tier.
+	e.POST(superAdminPath+"/users/:user_id/tiers", superAdmin.CreateTierPlan, auth.SuperAdmin()...)
+	e.PATCH(superAdminPath+"/users/:user_id/tiers/:id", superAdmin.UpdateTierPlan, auth.SuperAdmin()...)
+	e.DELETE(superAdminPath+"/users/:user_id/tiers/:id", superAdmin.DeleteTierPlan, auth.SuperAdmin()...)
 	e.GET(superAdminPath+"/users/:user_id/catalogue", superAdmin.GetCatalogue, auth.SuperAdmin()...)
 	e.PATCH(superAdminPath+"/users/:user_id/businesses/:id/profile", superAdmin.UpdateSuperAdminProfile, auth.SuperAdmin()...)
 	e.PATCH(superAdminPath+"/users/:user_id/businesses/:id/branding", superAdmin.SetBranding, auth.SuperAdmin()...)

@@ -7,7 +7,26 @@ export type Tier = {
 	branchQuota: number;
 	priceInPaise: number;
 	isActive: boolean;
+	/* The plan as the CloudHouse ERP sells it, kept in sync with the ERP's own plan (snake_case on purpose: the API
+	 * adapter passes these new keys through unchanged). Not the Razorpay price above, which only "Set price" changes. */
+	license_price_paise?: number;
+	amc_paise?: number;
+	/* The ERP's id for this plan; null until the ERP has seen it. */
+	erp_plan_id?: number | null;
+	/* "pending" while a change made here is waiting to reach the ERP; sync_error is the last delivery error. */
+	sync_state?: "synced" | "pending";
+	sync_error?: string;
 };
+/* A plan as the Plans tab's dialog creates or edits it. branchQuota 0 = unlimited branches. */
+export type TierPlanInput = {
+	name: string;
+	branchQuota: number;
+	isActive: boolean;
+	licensePricePaise: number;
+	amcPaise: number;
+	reason: string;
+};
+export type TierDeleteResult = { deleted: boolean; deactivated: boolean; tier?: Tier };
 export type Business = {
 	id: number;
 	name: string;

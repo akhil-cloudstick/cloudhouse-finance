@@ -2089,6 +2089,24 @@ const ROUTES: [string, string, string, string][] = [
  ],
  [
   "POST",
+  "/superadmin/tiers",
+  "POST",
+  "/superadmin/users/:user_id/tiers"
+ ],
+ [
+  "PATCH",
+  "/superadmin/tiers/:id",
+  "PATCH",
+  "/superadmin/users/:user_id/tiers/:id"
+ ],
+ [
+  "DELETE",
+  "/superadmin/tiers/:id",
+  "DELETE",
+  "/superadmin/users/:user_id/tiers/:id"
+ ],
+ [
+  "POST",
   "/superadmin/businesses/:id/suspend",
   "POST",
   "/superadmin/users/:user_id/businesses/:id/suspend"

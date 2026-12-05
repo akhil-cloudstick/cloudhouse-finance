@@ -12,6 +12,7 @@ import (
 	investment "cloudhouse/backend/modules/Investment/controllers"
 	loan "cloudhouse/backend/modules/Loan/controllers"
 	personalLoan "cloudhouse/backend/modules/PersonalLoan/controllers"
+	superAdmin "cloudhouse/backend/modules/SuperAdmin/controllers"
 )
 
 func StartCronJobs() {
@@ -21,6 +22,7 @@ func StartCronJobs() {
 	InvestmentCronJobs()
 	BillingCronJobs()
 	DashboardCronJobs()
+	PlanSyncCronJobs()
 	log.Println("Background jobs scheduled")
 }
 
@@ -66,6 +68,16 @@ func BillingCronJobs() {
 	c := cron.New()
 	c.AddFunc("@every 6h", func() {
 		billing.NotifyExpiringSubscriptions(context.Background())
+	})
+	c.Start()
+}
+
+// PlanSyncCronJobs retries plan changes not yet delivered to the CloudHouse ERP (plan_sync_outbox), every minute.
+// A slow ERP never stacks runs: a tick is skipped while the previous one is still delivering.
+func PlanSyncCronJobs() {
+	c := cron.New(cron.WithChain(cron.SkipIfStillRunning(cron.DiscardLogger)))
+	c.AddFunc("@every 1m", func() {
+		superAdmin.RunPlanSyncOutbox(context.Background())
 	})
 	c.Start()
 }

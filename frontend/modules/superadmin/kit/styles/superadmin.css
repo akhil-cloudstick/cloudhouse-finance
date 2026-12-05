@@ -22,6 +22,116 @@
 /* (The Gold app's html/body margin reset is not carried over: inside the ERP the
    console is embedded in the ERP's own page, which already has its reset.) */
 
+/* --- One font and one element base in every console ---------------------------
+
+   The console must look exactly the same in the ERP, the POS super admin and
+   the Finance super admin. Two things used to differ by host:
+
+   1. The font. The ERP page is Inter; the standalone consoles fell back to the
+      operating system's font. Inter now ships with the kit (fonts/), so every
+      console draws the same letters on every computer.
+   2. The element base. The ERP page runs Tailwind's base reset on every
+      element (border-box sizing, headings at the text size, buttons with no
+      padding or margin, images and icons as blocks...). The standalone consoles
+      had none (Finance) or rolled their own back (POS), so the very same rules
+      below drew different sizes. The block below is that same reset, word for
+      word, scoped to the standalone consoles' content areas: the page content,
+      the detail toolbar and the modals. Their sidebar, top bar and sign-in page
+      have no ERP counterpart and keep their own look. Zero specificity, like
+      the original, so every rule below still wins over it. */
+@font-face {
+  font-family: "SaInter";
+  src: url("../fonts/Inter-Variable-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop, :is(.sa-content, .sa-detail-bar, .sa-modal-backdrop) *),
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop, :is(.sa-content, .sa-detail-bar, .sa-modal-backdrop) *):before,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop, :is(.sa-content, .sa-detail-bar, .sa-modal-backdrop) *):after {box-sizing:border-box;border-width:0;border-style:solid}
+/* The ERP's slim scrollbars (its index.css), so a scrolling box keeps the same inner width. */
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop, :is(.sa-content, .sa-detail-bar, .sa-modal-backdrop) *) {scrollbar-width:thin;scrollbar-color:hsl(215.4 16.3% 46.9% / .35) transparent}
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) hr {height:0;color:inherit;border-top-width:1px}
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) abbr:where([title]) {-webkit-text-decoration:underline dotted;text-decoration:underline dotted}
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) h1,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) h2,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) h3,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) h4,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) h5,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) h6 {font-size:inherit;font-weight:inherit}
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) a {color:inherit;text-decoration:inherit}
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) b,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) strong {font-weight:bolder}
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) code,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) kbd,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) samp,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) pre {font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) small {font-size:80%}
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) sub,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) sup {font-size:75%;line-height:0;position:relative;vertical-align:baseline}
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) sub {bottom:-.25em}
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) sup {top:-.5em}
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) table {text-indent:0;border-color:inherit;border-collapse:collapse}
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) button,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) input,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) optgroup,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) select,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) textarea {font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) button,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) select {text-transform:none}
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) button,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) input:where([type=button]),
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) input:where([type=reset]),
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) input:where([type=submit]) {-webkit-appearance:button;background-color:transparent;background-image:none}
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) :-moz-focusring {outline:auto}
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) :-moz-ui-invalid {box-shadow:none}
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) progress {vertical-align:baseline}
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) ::-webkit-inner-spin-button,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) ::-webkit-outer-spin-button {height:auto}
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) [type=search] {-webkit-appearance:textfield;outline-offset:-2px}
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) ::-webkit-search-decoration {-webkit-appearance:none}
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) ::-webkit-file-upload-button {-webkit-appearance:button;font:inherit}
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) summary {display:list-item}
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) blockquote,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) dl,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) dd,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) h1,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) h2,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) h3,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) h4,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) h5,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) h6,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) hr,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) figure,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) p,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) pre {margin:0}
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) fieldset {margin:0;padding:0}
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) legend {padding:0}
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) ol,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) ul,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) menu {list-style:none;margin:0;padding:0}
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) dialog {padding:0}
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) textarea {resize:vertical}
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) input::-moz-placeholder,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) textarea::-moz-placeholder {opacity:1;color:#9ca3af}
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) input::placeholder,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) textarea::placeholder {opacity:1;color:#9ca3af}
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) button,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) [role=button] {cursor:pointer}
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) :disabled {cursor:default}
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) img,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) svg,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) video,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) canvas,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) audio,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) iframe,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) embed,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) object {display:block;vertical-align:middle}
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) img,
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) video {max-width:100%;height:auto}
+:where(.sa-content, .sa-detail-bar, .sa-modal-backdrop) [hidden]:where(:not([hidden=until-found])) {display:none}
+
 .sa-shell,
 .sa-login,
 .sa-vars {
@@ -77,7 +187,13 @@
      tenant app's own --select-caret token. */
   --sa-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b6b80' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
-  font-family: system-ui, -apple-system, sans-serif;
+  font-family: "SaInter", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  text-align: left;
+  /* One base for every host (ERP, POS, Finance): never inherited from the page. */
+  font-size: 16px;
+  font-weight: 400;
+  line-height: normal;
+  letter-spacing: normal;
 }
 
 /* Dark theme. A host app that switches to dark puts .dark on <html> (the ERP
@@ -459,7 +575,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 14px 24px;
+  padding: 14px 16px;
   flex-wrap: wrap;
   position: sticky;
   top: 0;
@@ -529,7 +645,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   gap: 14px;
-  padding: 20px 24px 0;
+  padding: 16px 16px 0;
 }
 .sa-card {
   display: flex;
@@ -582,7 +698,8 @@
 }
 
 .sa-content {
-  padding: 20px 24px 40px;
+  /* The ERP product page's frame: 16px on every side. */
+  padding: 16px 16px 40px;
 }
 
 /* --- Controls, themed BY ELEMENT ------------------------------------------
@@ -645,7 +762,8 @@
 .sa-login :is(input, select, textarea):hover:not(:disabled) {
   border-color: oklch(0.85 0.01 290);
 }
-.sa-shell :is(input, select, textarea, button):disabled,
+.sa-shell :is(input, select, textarea):disabled,
+.sa-shell button:disabled:where(:not(.sa-content *, .sa-detail-bar *, .sa-modal-backdrop *)),
 .sa-vars .sa-modal :is(input, select, textarea):not([data-erp]):disabled,
 .sa-login :is(input, select, textarea, button):disabled {
   background: var(--sa-bg);
@@ -833,7 +951,7 @@
 
 /* Every button gets the base treatment; .sa-btn/.primary/.danger below only
    adjust colour, so an unclassed <button> is still a themed button. */
-.sa-shell button,
+.sa-shell button:where(:not(.sa-content *, .sa-detail-bar *, .sa-modal-backdrop *)),
 .sa-login button {
   font: inherit;
   cursor: pointer;
@@ -1067,12 +1185,14 @@
   height: 20px;
   cursor: pointer;
 }
-.sa-toggle input {
+.sa-toggle input[type="checkbox"] {
   position: absolute;
   opacity: 0;
   width: 100%;
   height: 100%;
   margin: 0;
+  padding: 0;
+  font-size: 13px;
   cursor: pointer;
 }
 .sa-toggle-track {
@@ -1323,20 +1443,8 @@
    inside their own box rather than squashing — so what is left is the shell
    collapsing and the modals going full-bleed. */
 
-/* Very wide screens: cap the reading width. Left unbounded, the topbar's
-   title sits a metre from the user chip on an ultrawide and the tables
-   stretch their columns into unreadable bands. The cap is on what each row
-   holds (its side padding grows), not on the row itself: the topbar keeps its
-   white band and border edge to edge, and the business page's back/actions
-   bar lines up with the cards and content under it. */
-@media (min-width: 1700px) {
-  .sa-topbar,
-  .sa-detail-bar,
-  .sa-cards,
-  .sa-content {
-    padding-inline: max(24px, calc((100% - 1600px) / 2 + 24px));
-  }
-}
+/* (No centring on very wide screens: the ERP product page does not centre either,
+   so the console sits at the same place in all three.) */
 
 /* The toolbars over the lists wrap instead of pushing the page wider; the
    search box shrinks to fit and its buttons move to a second line when needed. */
@@ -1344,7 +1452,7 @@
   flex-wrap: wrap;
 }
 .sa-toolbar .sa-search {
-  flex: 1 1 220px;
+  flex: 0 0 auto;
   min-width: 0;
   max-width: 100%;
 }
@@ -1856,7 +1964,14 @@
 }
 /* Holds the detail toolbar above the summary cards; same gutters as .sa-cards. */
 .sa-detail-bar {
-  padding: 20px 24px 0;
+  padding: 16px 16px 0;
+}
+/* Detail page: toolbar to tabs and tabs to the first card, 12px each, as on the ERP page. */
+.sa-detail-bar + .sa-content {
+  padding-top: 12px;
+}
+.sa-detail > .sa-tabs {
+  margin-bottom: -4px;
 }
 .sa-detail-bar .sa-toolbar {
   margin-bottom: 0;
@@ -2011,7 +2126,7 @@
 /* ERP: a business's usage cards fill the container's width. As many as fit
    share a row equally; on a smaller screen the rest move to the next row
    instead of the cards shrinking. */
-.sa-vars .sa-cards.sa-detail-stats {
+:is(.sa-vars, .sa-shell) .sa-cards.sa-detail-stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 10px;
@@ -2020,11 +2135,11 @@
   margin: 0;
   padding: 0;
 }
-.sa-vars .sa-detail-stats .sa-card {
+:is(.sa-vars, .sa-shell) .sa-detail-stats .sa-card {
   padding: 10px 12px;
   min-width: 0;
 }
-.sa-vars .sa-detail-stats .sa-card-value {
+:is(.sa-vars, .sa-shell) .sa-detail-stats .sa-card-value {
   font-size: 18px;
 }
 
@@ -2133,3 +2248,33 @@
   .sa-table-biz .sa-col-plan .sa-biz-sub { display: inline; margin-left: 4px; }
   .sa-table-biz .sa-col-plan .sa-biz-sub::before { content: "· "; }
 }
+
+/* Business detail tabs — the same dark underline in every console, whatever the product's brand colour */
+.sa-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--sa-line); }
+.sa-tab { font: inherit; font-size: 14px; font-weight: 500; line-height: 20px; padding: 8px 16px; margin: 0 0 -1px; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--sa-muted); cursor: pointer; }
+.sa-tab:hover { color: var(--sa-ink); }
+.sa-tab.on { color: var(--sa-ink); border-bottom-color: var(--sa-ink); }
+
+/* Detail toolbar: identity row and the Actions drop-down */
+.sa-ident { display: flex; align-items: center; gap: 8px; min-width: 0; margin-left: 4px; }
+.sa-ident-mark { display: block; width: 28px; height: 28px; flex-shrink: 0; border-radius: 4px; object-fit: contain; }
+.sa-ident h2 { margin: 0; font-size: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sa-ident code { font-size: 12px; color: var(--sa-muted); }
+.sa-ident-ico .sa-icon, .sa-ident-ico svg { width: 16px; height: 16px; }
+.sa-ident-ico { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border: 0; border-radius: 6px; background: none; color: var(--sa-muted); cursor: pointer; padding: 0; }
+.sa-ident-ico:hover { background: var(--sa-bg); color: var(--sa-ink); }
+.sa-ident-note { font-size: 12px; color: var(--sa-muted); }
+.sa-menu { position: relative; display: inline-block; }
+.sa-menu-pop { position: absolute; right: 0; top: calc(100% + 4px); z-index: 40; min-width: 200px; padding: 4px; background: var(--sa-card); border: 1px solid var(--sa-line); border-radius: var(--sa-radius-sm); box-shadow: var(--sa-shadow-lg); }
+.sa-menu-item { display: block; width: 100%; text-align: left; font: inherit; font-size: 13px; padding: 8px 10px; border: 0; border-radius: 6px; background: none; color: var(--sa-ink); cursor: pointer; }
+.sa-menu-item:hover:not(:disabled) { background: var(--sa-bg); }
+.sa-menu-item:disabled { opacity: .5; cursor: not-allowed; }
+.sa-menu-item.danger { color: var(--sa-red); }
+.sa-menu-item.primary { color: var(--sa-brand); font-weight: 600; }
+.sa-menu-sep { height: 1px; margin: 4px 0; background: var(--sa-line); }
+.sa-back { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; font-size: 14px; line-height: 20px; }
+.sa-back svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+/* The business search box, the same wherever the list toolbar sits (a page toolbar or the ERP header slot). */
+input.sa-search { font: inherit; font-size: 13.5px; padding: 9px 11px; width: 220px; min-width: 220px; border: 1px solid var(--sa-line); border-radius: var(--sa-radius-sm); background: var(--sa-card); color: var(--sa-ink); box-sizing: border-box; height: 36px; }
+input.sa-search:focus { outline: none; border-color: var(--sa-brand); box-shadow: var(--sa-ring); }

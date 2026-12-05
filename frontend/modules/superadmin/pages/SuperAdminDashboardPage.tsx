@@ -19,6 +19,7 @@ import { ActivityTable } from "@/modules/superadmin/kit/components/ActivityTable
 import { BusinessActionModal } from "@/modules/superadmin/components/BusinessActionModal";
 import { DesktopReleaseModal } from "@/modules/superadmin/components/DesktopReleaseModal";
 import { TierPriceModal } from "@/modules/superadmin/components/TierPriceModal";
+import { TierDeleteModal, TierPlanModal } from "@/modules/superadmin/components/TierPlanModal";
 import { BusinessDetail } from "@/modules/superadmin/components/BusinessDetail";
 import { BusinessWizard } from "@/modules/superadmin/components/BusinessWizard";
 import { ConvertDemoDialog, DemoPeriodDialog, ExtendDemoDialog, isDemo, loadDefaultDays } from "@/modules/superadmin/components/DemoDialogs";
@@ -26,7 +27,7 @@ import { BusinessModeTabs, DemoExpiryChip, splitByMode } from "@/modules/superad
 import { generateDemoCode, type AccessMode } from "@/modules/superadmin/kit/common/demo";
 import { DevToolsPinModal, type DevToolsPinAdapter } from "@/modules/superadmin/kit/components/DevToolsPinModal";
 import type { IconName, StepId } from "@/modules/superadmin/types/dashboard-types";
-import { formatDate, quotaText, LANGUAGE_LABELS } from "@/modules/superadmin/utils/dashboardHelpers";
+import { formatDate, formatINR, quotaText, LANGUAGE_LABELS } from "@/modules/superadmin/utils/dashboardHelpers";
 
 // Gold Finance's DevTools PIN in the shared PIN window (the same settings as the ERP console).
 const GOLD_PIN: DevToolsPinAdapter = { load: getDevToolsPin, save: setDevToolsPin, pattern: /^\d{4,6}$/, rule: "4-6 digits", maxLength: 6, needsReason: true };
@@ -127,6 +128,9 @@ export default function SuperAdminDashboardPage() {
     null
   );
   const [pricingTier, setPricingTier] = useState<Tier | null>(null);
+  // The plan dialog: { tier: null } creates a plan, { tier } edits it. Plans are shared with the CloudHouse ERP.
+  const [planDialog, setPlanDialog] = useState<{ tier: Tier | null } | null>(null);
+  const [deletingTier, setDeletingTier] = useState<Tier | null>(null);
   const [devToolsPinOpen, setDevToolsPinOpen] = useState(false);
   const [rebuildingAll, setRebuildingAll] = useState(false);
   const [user, setUser] = useState<ReturnType<typeof readSuperAdminUser>>(null);
@@ -296,6 +300,7 @@ export default function SuperAdminDashboardPage() {
             sits above the summary cards rather than under them. */}
         {tab === "businesses" && detailId !== null && <div ref={setDetailBar} className="sa-detail-bar" />}
 
+        {!(tab === "businesses" && detailId !== null) && (
         <div className="sa-cards">
           <div className="sa-card">
             <span className="sa-card-icon violet">
@@ -334,23 +339,11 @@ export default function SuperAdminDashboardPage() {
             </div>
           </div>
         </div>
+        )}
 
         <div className="sa-content">
           {loadError && <p className="sa-error">{loadError}</p>}
 
-          {tab === "businesses" && detailBusiness && isDemo(detailBusiness) && (
-            <div className="sa-settings-row" style={{ gap: 10, flexWrap: "wrap", marginBottom: 12 }}>
-              <span className="sa-chip">Demo</span>
-              <DemoExpiryChip expiresAt={detailBusiness.demo_expires_at ?? null} />
-              <span className="sa-foot-spacer" />
-              <button type="button" className="sa-btn" onClick={() => setExtending(detailBusiness)}>
-                Extend
-              </button>
-              <button type="button" className="sa-btn primary" onClick={() => setConverting(detailBusiness)}>
-                Convert to production
-              </button>
-            </div>
-          )}
           {tab === "businesses" && detailId !== null && tiers && (
             <BusinessDetail
               id={detailId}
@@ -367,6 +360,16 @@ export default function SuperAdminDashboardPage() {
               signInLink={businessSignInLink}
               onCopyLink={copySignInLink}
               copied={copiedCode}
+              demo={
+                detailBusiness
+                  ? {
+                      isDemo: isDemo(detailBusiness),
+                      expiresAt: detailBusiness.demo_expires_at ?? null,
+                      onExtend: () => setExtending(detailBusiness),
+                      onConvert: () => setConverting(detailBusiness),
+                    }
+                  : undefined
+              }
             />
           )}
 
@@ -559,11 +562,18 @@ export default function SuperAdminDashboardPage() {
 
           {tab === "tiers" && (
             <div className="sa-table-wrap">
+              <div className="sa-toolbar">
+                <button className="sa-btn primary" onClick={() => setPlanDialog({ tier: null })}>
+                  + New plan
+                </button>
+              </div>
               <table className="sa-table">
                 <thead>
                   <tr>
                     <th>Name</th>
                     <th>Branch quota</th>
+                    <th>Licence price</th>
+                    <th>AMC</th>
                     <th>Monthly price</th>
                     <th>Active</th>
                     <th></th>
@@ -572,13 +582,31 @@ export default function SuperAdminDashboardPage() {
                 <tbody>
                   {(tiers ?? []).map((t) => (
                     <tr key={t.id}>
-                      <td>{t.name}</td>
+                      <td>
+                        {t.name}
+                        {/* A change made here that has not reached the ERP yet; the server keeps retrying it. */}
+                        {t.sync_state === "pending" && (
+                          <span className="sa-biz-sub">
+                            <span className="sa-chip grace" title={t.sync_error || "It is sent as soon as the ERP can be reached."}>
+                              Waiting to sync with the ERP
+                            </span>
+                          </span>
+                        )}
+                      </td>
                       <td>{quotaText(t.branchQuota)}</td>
+                      <td>{formatINR((t.license_price_paise ?? 0) / 100)}</td>
+                      <td>{formatINR((t.amc_paise ?? 0) / 100)}</td>
                       <td>{t.priceInPaise > 0 ? `₹${(t.priceInPaise / 100).toLocaleString("en-IN")}` : "Not billed"}</td>
                       <td>{t.isActive ? "Yes" : "No"}</td>
-                      <td>
+                      <td className="sa-actions">
+                        <button className="sa-btn" onClick={() => setPlanDialog({ tier: t })}>
+                          Edit
+                        </button>
                         <button className="sa-btn" onClick={() => setPricingTier(t)}>
                           Set price
+                        </button>
+                        <button className="sa-btn danger" onClick={() => setDeletingTier(t)}>
+                          Delete
                         </button>
                       </td>
                     </tr>
@@ -645,6 +673,8 @@ export default function SuperAdminDashboardPage() {
         />
       )}
       {pricingTier && <TierPriceModal tier={pricingTier} onClose={() => setPricingTier(null)} onDone={afterAction} />}
+      {planDialog && <TierPlanModal tier={planDialog.tier} onClose={() => setPlanDialog(null)} onDone={afterAction} />}
+      {deletingTier && <TierDeleteModal tier={deletingTier} onClose={() => setDeletingTier(null)} onDone={afterAction} />}
       {devToolsPinOpen && <DevToolsPinModal pin={GOLD_PIN} onClose={() => setDevToolsPinOpen(false)} />}
       {demoPeriodOpen && <DemoPeriodDialog onClose={() => setDemoPeriodOpen(false)} />}
       {extending && <ExtendDemoDialog business={extending} onClose={() => setExtending(null)} onDone={afterAction} />}

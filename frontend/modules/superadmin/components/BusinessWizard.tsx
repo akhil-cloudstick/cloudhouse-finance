@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { createBusiness, changeTier, updateProfile, setBranding, setModules, setLanguages, uploadLogo, clearLogo, uploadSignature, fetchSignatureUrl, clearSignature, getAdminLogin, updateAdminLogin, SuperAdminApiError } from "@/modules/superadmin/services/superadminService";
 import { type Business, type Tier, type Catalogue } from "@/modules/superadmin/types/superadmin-types";
 import { Select } from "@/modules/superadmin/kit/components/Select";
+import { resolveBrandColors } from "@/modules/superadmin/kit/common/appTheme";
 import { DEFAULT_BRAND_COLOR, DEFAULT_FONT_FAMILY, DEFAULT_FONT_SCALE, LOGO_SCALES, DEFAULT_LOGO_SCALE, DEFAULT_LOGO_DISPLAY } from "@/modules/superadmin/kit/config/theme";
 import BrandingStep, { type BrandingDraft } from "@/modules/superadmin/kit/components/BrandingStep";
 import { classicLayout, LAYOUT_PRESETS, LOGO_WIDTH_SQUARE, matchingPreset, parseHeaderLayout, serializeHeaderLayout, type HeaderLayout } from "@/modules/superadmin/kit/common/headerLayout";
@@ -996,10 +997,18 @@ export function BusinessWizard({
                   changed={changed.profile}
                 />
                 <ReviewRow label="Deployment URL" value={appUrl} changed={changed.profile} />
-                <ReviewRow label="Primary colour" value={color} changed={changed.theme} />
-                <ReviewRow label="Secondary colour" value={secondaryColor || "unset"} changed={changed.theme} />
-                <ReviewRow label="Text on primary" value={onBrandTextColor || "automatic"} changed={changed.theme} />
-                <ReviewRow label="Sidebar text" value={navTextColor || "automatic"} changed={changed.theme} />
+                {(() => {
+                  const rc = resolveBrandColors({ primary: color, secondary: secondaryColor, navText: navTextColor, onBrandText: onBrandTextColor });
+                  return (
+                    <>
+                      <ReviewRow label="Primary colour" value={color} swatch={rc.brand} changed={changed.theme} />
+                      <ReviewRow label="Secondary colour" value={secondaryColor || "automatic"} swatch={rc.nav} changed={changed.theme} />
+                      <ReviewRow label="Text on primary" value={onBrandTextColor || "automatic"} swatch={rc.onBrand} changed={changed.theme} />
+                      <ReviewRow label="Sidebar text" value={navTextColor || "automatic"} swatch={rc.navFg} changed={changed.theme} />
+                      <ReviewRow label="Letters avatar" value={logoAvatar ? "on" : "off"} changed={changed.theme} />
+                    </>
+                  );
+                })()}
                 <ReviewRow
                   label="Sidebar header"
                   value={
