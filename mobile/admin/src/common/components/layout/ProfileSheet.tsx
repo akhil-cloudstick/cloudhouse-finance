@@ -6,7 +6,7 @@ import { ThemeDropdown } from "@/common/components/ui/ThemeDropdown";
 import { useAuth } from "@/common/providers/AuthProvider";
 import { useTheme } from "@/common/theme/ThemeProvider";
 import { SWITCHABLE_BRANCHES_KEY, useBranchSwitch } from "@/common/hooks/use-branch-switch";
-import { getAppUpdate, openUpdateSheet, subscribeAppUpdate } from "@/common/utils/app-update";
+import { getAppUpdate, isStoreBuild, openUpdateSheet, subscribeAppUpdate } from "@/common/utils/app-update";
 
 type ProfileSheetProps = { visible: boolean; onClose: () => void };
 
@@ -67,16 +67,19 @@ export function ProfileSheet({ visible, onClose }: ProfileSheetProps) {
             />
           </View>
         ) : null}
-        {/* Close first and open the update sheet once this one has slid away, so the two never animate together. */}
-        <SheetListItem
-          icon="download"
-          title="App update"
-          sub={update.status === "install" && update.latestVersion ? `v${update.latestVersion} is available · you're on v${update.currentVersion}` : `Version ${update.currentVersion}`}
-          onPress={() => {
-            onClose();
-            setTimeout(openUpdateSheet, 300);
-          }}
-        />
+        {/* App Store / Play builds update through the store: no App update row there.
+            Close first and open the update sheet once this one has slid away, so the two never animate together. */}
+        {isStoreBuild ? null : (
+          <SheetListItem
+            icon="download"
+            title="App update"
+            sub={update.status === "install" && update.latestVersion ? `v${update.latestVersion} is available · you're on v${update.currentVersion}` : `Version ${update.currentVersion}`}
+            onPress={() => {
+              onClose();
+              setTimeout(openUpdateSheet, 300);
+            }}
+          />
+        )}
         <SheetListItem
           icon="logout"
           title="Sign out"

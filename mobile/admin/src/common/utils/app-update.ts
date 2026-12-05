@@ -1,4 +1,5 @@
 import * as Application from 'expo-application';
+import Constants from 'expo-constants';
 import { File, Paths } from 'expo-file-system';
 import * as IntentLauncher from 'expo-intent-launcher';
 import { Linking, Platform } from 'react-native';
@@ -42,6 +43,9 @@ const APK_MIME = 'application/vnd.android.package-archive';
 const FLAG_GRANT_READ_URI_PERMISSION = 1;
 
 // --- Helpers ---
+// App Store / Play builds (eas.json production, STORE_BUILD=true): the store delivers new versions, so the app never
+// checks, downloads an APK or opens TestFlight itself, and the App update entry is hidden.
+export const isStoreBuild = Constants.expoConfig?.extra?.storeBuild === true;
 const isDevApp = !!Application.applicationId?.endsWith(DEV_APP_ID_SUFFIX);
 const latestUrl = isDevApp ? `${RELEASES_URL}/${APP_KEY}-dev/latest-dev.json` : `${RELEASES_URL}/${APP_KEY}-latest/latest.json`;
 
@@ -115,7 +119,7 @@ export function getAppUpdate(): AppUpdateState {
 // when offline. Not silent: from the menu, shows "up to date" or the error.
 export async function checkForUpdate({ silent }: { silent: boolean }): Promise<void> {
   // Only native builds can install anything; nothing to check in a browser.
-  if (Platform.OS === 'web') return;
+  if (Platform.OS === 'web' || isStoreBuild) return;
   if (state.status === 'checking' || state.status === 'downloading' || state.status === 'ready') return;
   set({ status: 'checking', error: null });
   try {
@@ -170,6 +174,7 @@ export async function installApk(): Promise<void> {
 
 // From the app's own menu: opens the sheet and refreshes the status when nothing is in progress.
 export function openUpdateSheet(): void {
+  if (isStoreBuild) return;
   set({ isSheetOpen: true });
   if (state.status === 'idle' || state.status === 'upToDate' || state.status === 'error') {
     checkForUpdate({ silent: false });

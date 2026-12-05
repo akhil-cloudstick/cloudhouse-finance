@@ -44,6 +44,9 @@
       "autoIncrement": true,
       "android": {
         "buildType": "app-bundle"
+      },
+      "env": {
+        "STORE_BUILD": "true"
       }
     }
   },
