@@ -283,7 +283,8 @@ jobs:
   ios:
     needs: version
     if: inputs.platform == 'all' || inputs.platform == 'ios'
-    runs-on: macos-latest
+    # Apple requires apps built with the iOS 27 SDK (Xcode 27) from April 2027 (ITMS-90725): GitHub's Xcode 27 image.
+    runs-on: xcode-27
     name: iPhone (${{ inputs.app }}, ${{ inputs.profile }}) · v${{ needs.version.outputs.version }}
     defaults:
       run:
@@ -300,7 +301,7 @@ jobs:
       - name: Setup Xcode
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: latest-stable
+          xcode-version: '27'
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
