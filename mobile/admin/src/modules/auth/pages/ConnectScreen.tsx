@@ -3,7 +3,7 @@ import { ActivityIndicator, BackHandler, Image, Keyboard, Pressable, StyleSheet,
 import { useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/common/providers/AuthProvider";
-import { isValidConnectCode, normalizeConnectCode, parseConnectLoginToken, parseConnectQr } from "@/common/services/businessCode";
+import { isValidBusinessCode, isValidConnectCode, normalizeBusinessCode, normalizeConnectCode, parseConnectLoginToken, parseConnectQr } from "@/common/services/businessCode";
 import { redeemQrLogin } from "@/common/services/authService";
 import { fetchPublicBranding, redeemConnectCode, resolveLogoUrl } from "@/common/services/brandingService";
 import { ApiError } from "@/common/services/httpClient";
@@ -36,6 +36,9 @@ import { colors } from "@/common/theme/colors";
 //
 // A wrong or expired connect code is refused by the server (404) and the
 // user goes back to scan or type a fresh one.
+//
+// "Enter code manually" also takes the business's own code (its sign-in link's code, e.g. "demo"), which never
+// expires: a business can hand it out once, and App Review can sign in without a fresh code from the web.
 type Mode = "choose" | "scan" | "type" | "loading";
 
 export default function ConnectScreen() {
@@ -54,7 +57,7 @@ export default function ConnectScreen() {
   const from = useRef<Mode>("choose");
 
   const connect = useCallback(
-    async (connectCode: string, origin: Mode, loginToken?: string | null) => {
+    async (connectCode: string, origin: Mode, loginToken?: string | null, businessCode?: string) => {
       Keyboard.dismiss();
       const mine = ++attempt.current;
       from.current = origin;
@@ -62,7 +65,14 @@ export default function ConnectScreen() {
       setMode("loading");
       let code = "";
       try {
-        code = (await redeemConnectCode(connectCode)).businessCode;
+        try {
+          code = businessCode ?? (await redeemConnectCode(connectCode)).businessCode;
+        } catch (err) {
+          // A typed code that looks like a connect code but isn't one may still be a business code.
+          const typedBusiness = origin === "type" ? normalizeBusinessCode(connectCode) : "";
+          if (!(err instanceof ApiError && err.status === 404) || !isValidBusinessCode(typedBusiness)) throw err;
+          code = typedBusiness;
+        }
         if (mine !== attempt.current) return;
         setPending({ code, name: "", logo: null });
         const b = await fetchPublicBranding(code);
@@ -151,12 +161,19 @@ export default function ConnectScreen() {
 
   function submitTyped() {
     const code = normalizeConnectCode(typed);
-    if (!isValidConnectCode(code)) {
-      setTypeError("That code doesn't look right — it's the 6 letters and numbers shown under the QR code.");
+    if (isValidConnectCode(code)) {
+      setTypeError(null);
+      connect(code, "type");
+      return;
+    }
+    // Not a 6-character connect code: the business's own code, which never expires.
+    const business = normalizeBusinessCode(typed);
+    if (!isValidBusinessCode(business)) {
+      setTypeError("That code doesn't look right — type the 6-character code under the QR code, or your business code.");
       return;
     }
     setTypeError(null);
-    connect(code, "type");
+    connect("", "type", null, business);
   }
 
   if (mode === "type") {
@@ -164,18 +181,18 @@ export default function ConnectScreen() {
       <AuthShell
         eyebrow="Enter code"
         title={"Enter the\nconnect code."}
-        subtitle="It's the 6-character code shown under the QR code in your web dashboard."
+        subtitle="The 6-character code shown under the QR code in your web dashboard, or your business code."
         onBack={backToChoose}
       >
         <AuthField
-          label="Connect code"
+          label="Connect code or business code"
           icon="home"
-          placeholder="e.g. ABC 234"
+          placeholder="e.g. ABC 234 or demo"
           autoCapitalize="characters"
           autoCorrect={false}
-          maxLength={7}
+          maxLength={60}
           value={typed}
-          onChangeText={(v) => setTyped(v.toUpperCase())}
+          onChangeText={setTyped}
           onSubmitEditing={submitTyped}
           returnKeyType="go"
         />
@@ -245,7 +262,7 @@ export default function ConnectScreen() {
       subtitle="Connect this phone to your business once — after that it opens straight on sign in."
     >
       <ChoiceCard icon="scan" title="Scan QR code" sub="Use the QR from your web dashboard's header" onPress={() => setMode("scan")} />
-      <ChoiceCard icon="note" title="Enter code manually" sub="Type the 6-character code shown under the QR" onPress={() => setMode("type")} />
+      <ChoiceCard icon="note" title="Enter code manually" sub="Type the code under the QR, or your business code" onPress={() => setMode("type")} />
       <SecureNote />
     </AuthShell>
   );
