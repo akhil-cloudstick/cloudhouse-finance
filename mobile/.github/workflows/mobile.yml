@@ -106,6 +106,17 @@ jobs:
           echo "EAS_LOCAL_BUILD_WORKINGDIR=/mnt/eas/work" >> "$GITHUB_ENV"
           df -h /mnt
 
+      # A store build compiles native code for all four phone chip types and runs out of the runner's memory: the runner
+      # is then killed mid-build ("[ABORT] Received termination signal"). Extra swap on the large disk keeps it alive.
+      - name: Add swap memory
+        working-directory: /
+        run: |
+          sudo fallocate -l 12G /mnt/eas-swap
+          sudo chmod 600 /mnt/eas-swap
+          sudo mkswap /mnt/eas-swap
+          sudo swapon /mnt/eas-swap
+          free -h
+
       # Fails in seconds instead of after the ~25-minute build: creates and deletes a draft release with RELEASES_TOKEN.
       - name: Check the release token
         if: inputs.profile != 'production'

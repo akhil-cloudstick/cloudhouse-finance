@@ -58,6 +58,11 @@ type Config struct {
 	ERPSyncURL    string
 	ERPSyncSecret string
 	ERPSyncKind   string
+	// Extra username/password popup (HTTP Basic Auth, like .htaccess) in front of the
+	// superadmin.<BASE_DOMAIN> pages only. Either one empty turns it off. /api and
+	// /uploads are never behind it, so the ERP console, the apps and logos keep working.
+	SuperAdminGateUser     string
+	SuperAdminGatePassword string
 }
 
 func LoadConfig() Config {
@@ -101,6 +106,8 @@ func LoadConfig() Config {
 		ERPSyncURL:               strings.TrimRight(strings.TrimSpace(getEnv("ERP_SYNC_URL", "")), "/"),
 		ERPSyncSecret:            strings.TrimSpace(getEnv("ERP_SYNC_SECRET", "")),
 		ERPSyncKind:              strings.TrimSpace(getEnv("ERP_SYNC_KIND", "gold-finance")),
+		SuperAdminGateUser:       strings.TrimSpace(getEnv("SUPERADMIN_GATE_USER", "")),
+		SuperAdminGatePassword:   getEnv("SUPERADMIN_GATE_PASSWORD", ""),
 	}
 }
 

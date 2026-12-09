@@ -81,6 +81,10 @@ services:
       BASE_DOMAIN: cloudhousefinance.com
       # Hosts whose "/" shows the public landing page instead of the login redirect.
       LANDING_HOSTS: "cloudhousefinance.com,www.cloudhousefinance.com"
+      # Extra username/password popup (like .htaccess) in front of the superadmin.cloudhousefinance.com
+      # pages only; /api and /uploads stay open for the ERP console and the apps. Empty = off.
+      SUPERADMIN_GATE_USER: ""
+      SUPERADMIN_GATE_PASSWORD: ""
       JWT_SECRET: "aFTl+TbrYxhx3bI+BzJdvl4NduwE7q7M9ko4CT5l0yg="
       JWT_EXPIRY: 3d
       SETTINGS_ENCRYPTION_KEY: "6dUfHyEmi0/WvCfRhRUIEq7RZw95MgFNPhTLQDIRKBI="

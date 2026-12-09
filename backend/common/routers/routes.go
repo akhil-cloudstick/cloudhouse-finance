@@ -65,6 +65,6 @@ func InitRoutes(e *echo.Echo) *echo.Echo {
 	e.RouteNotFound("/api/v1/customers/:customer_id/*", echo.NotFoundHandler, auth.Customer()...)
 	e.RouteNotFound("/api/v1/superadmin/users/:user_id/*", echo.NotFoundHandler, auth.SuperAdmin()...)
 	webApp.RegisterWhatsAppProxy(e, config.Env.WhatsAppOrigin)
-	webApp.Register(e, config.Env.FrontendDir)
+	webApp.Register(e, config.Env.FrontendDir, config.Env.SuperAdminGateUser, config.Env.SuperAdminGatePassword)
 	return e
 }

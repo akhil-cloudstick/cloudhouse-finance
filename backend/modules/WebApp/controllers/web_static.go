@@ -3,6 +3,7 @@ package controllers
 import (
 	"cloudhouse/backend/auth"
 	common "cloudhouse/backend/common/controllers"
+	"crypto/subtle"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -238,12 +239,31 @@ func cleanSuperAdminURL(urlPath string) string {
 	return ""
 }
 
-func Register(router *echo.Echo, root string) {
+// The superadmin pages' extra login popup (HTTP Basic Auth). Off when either is empty.
+var gateUser, gatePassword string
+
+// superAdminGateOK reports whether the request may see a superadmin page: the gate is
+// off, or the browser sent the right gate username and password.
+func superAdminGateOK(r *http.Request) bool {
+	if gateUser == "" || gatePassword == "" {
+		return true
+	}
+	user, pass, ok := r.BasicAuth()
+	if !ok {
+		return false
+	}
+	userOK := subtle.ConstantTimeCompare([]byte(user), []byte(gateUser)) == 1
+	passOK := subtle.ConstantTimeCompare([]byte(pass), []byte(gatePassword)) == 1
+	return userOK && passOK
+}
+
+func Register(router *echo.Echo, root, superAdminGateUser, superAdminGatePassword string) {
 	abs, err := filepath.Abs(root)
 	if err != nil {
 		abs = root
 	}
 	webRoot = abs
+	gateUser, gatePassword = superAdminGateUser, superAdminGatePassword
 	router.RouteNotFound("/*", func(c echo.Context) error {
 		if c.Request().Method != http.MethodGet && c.Request().Method != http.MethodHead {
 			return c.JSON(http.StatusNotFound, echo.Map{"success": false, "error": "not found"})
@@ -255,6 +275,11 @@ func Register(router *echo.Echo, root string) {
 		urlPath := c.Request().URL.Path
 		switch {
 		case isSuperAdminHost(host):
+			// Extra login popup in front of the superadmin pages (API and uploads never come here).
+			if !superAdminGateOK(c.Request()) {
+				c.Response().Header().Set("WWW-Authenticate", `Basic realm="Super Admin", charset="UTF-8"`)
+				return c.String(http.StatusUnauthorized, "Login required")
+			}
 			// The subdomain already says "superadmin": send old /superadmin URLs to the clean ones.
 			if clean := cleanSuperAdminURL(urlPath); clean != "" {
 				if q := c.Request().URL.RawQuery; q != "" {
