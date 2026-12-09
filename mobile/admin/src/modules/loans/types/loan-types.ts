@@ -20,9 +20,9 @@ export type Ornament = {
   releasedAt?: string | null;
 };
 
-// Mirrors backend/internal/loan/service.go's LoanRiskRow — GET
+// Mirrors backend/modules/Loan/controllers/risk.go's LoanRiskRow — GET
 // /loans/risk-assessment. riskLevel is computed server-side (see
-// Service.ClassifyRisk): "Loss" (today's gold value < principal), "AtRisk"
+// ClassifyRisk): "Loss" (today's gold value < total owed), "AtRisk"
 // (covered but under the 10% safety margin), "Safe" (comfortably covered).
 export type LoanRiskLevel = "Safe" | "AtRisk" | "Loss";
 
@@ -33,6 +33,9 @@ export type LoanRiskRow = {
   customerName: string;
   status: string;
   principalAmount: number;
+  outstandingAmount?: number;
+  // Principal + interest + penal interest + fee still owed; the risk level compares the gold with this.
+  totalOwed?: number;
   totalNetWeight: number;
   currentGoldValue: number;
   riskLevel: LoanRiskLevel;
@@ -247,6 +250,11 @@ export type Loan = {
   totalPaid?: number;
   totalNetWeight?: number;
   totalGoldValue?: number;
+  // Today's valuation of an open loan (absent when closed or no gold rate is published yet): the gold at today's
+  // rate, the amount owed as a % of it, and the risk level. totalGoldValue stays the pledge-time value.
+  currentGoldValue?: number;
+  currentLtvPercent?: number;
+  riskLevel?: LoanRiskLevel;
   eligibleLoanAmount?: number;
   // Read-time derived flags (backend/internal/loan/model.go's IsDefaulted
   // etc. — gorm:"-", never a persisted `status` value). Filtering the

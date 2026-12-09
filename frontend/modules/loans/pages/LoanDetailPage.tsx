@@ -67,6 +67,7 @@ import { RejectRemarksModalContent } from "@/common/components/modals/RejectRema
 import { singleFlight } from "@/common/utils/singleFlight";
 import { useShowBranch } from "@/common/hooks/use-branch-switch";
 import { PageBar } from "@/modules/loans/components/PageBar";
+import { RISK_CHIP, RiskChip } from "@/modules/loans/components/RiskChip";
 
 // Payment Ledger rows per page.
 const LEDGER_PAGE_SIZE = 10;
@@ -1503,7 +1504,13 @@ export function LoanDetailPage({ id }: LoanDetailPageProps) {
 							<div className="i"><div className="k">Total Paid</div><div className="v">{fmt(l.totalPaid)}</div></div>
 							<div className="i"><div className="k">Scheme Rate</div><div className="v">{l.schemeRate}% p.a.</div></div>
 							<div className="i"><div className="k">LTV</div><div className="v">{l.schemeLtv}%</div></div>
-              
+							{/* The gold at today's published rate against what is owed now; the pledge-time value is in the ornaments table. */}
+							{l.currentGoldValue != null && <>
+								<div className="i"><div className="k">Gold Value Today</div><div className="v">{fmt(l.currentGoldValue)}</div></div>
+								<div className="i"><div className="k">LTV Today</div><div className="v" style={l.riskLevel && l.riskLevel !== "Safe" ? { color: `var(--${RISK_CHIP[l.riskLevel]})` } : undefined}>{l.currentLtv != null ? `${l.currentLtv}%` : "—"}</div></div>
+								{l.riskLevel && <div className="i"><div className="k">Gold Risk</div><div className="v"><RiskChip level={l.riskLevel} /></div></div>}
+							</>}
+
 							<div className="i"><div className="k">Penal Rate</div><div className="v">{l.schemePenal != null ? l.schemePenal + "% p.a." : "—"}</div></div>
 							<div className="i"><div className="k">Interest Method</div><div className="v">{l.schemeMethod}</div></div>
 						</div></div></div>

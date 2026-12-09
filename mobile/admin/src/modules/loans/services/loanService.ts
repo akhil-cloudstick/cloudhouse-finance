@@ -1,4 +1,4 @@
-import { apiRequestEnveloped as apiRequest } from "@/common/services/httpClient";
+import { apiRequestEnveloped as apiRequest, apiUrl, ApiError, sessionHeaders } from "@/common/services/httpClient";
 import { type LoanDraft, type SaveDraftInput, Loan, LoanApproval, LoanRequest, LoanRiskLevel, LoanRiskRow, LoanTopUp, type LoanRiskCounts, type CreateLoanInput, type OrnamentRequestInput, type SanctionStage, type UpdateLoanInput, type BondLang, type BondDeliverBy, type IndemnityBondEsignStart, type IndemnityBondEsignCheck, type LoanLedgerEntry } from "@/modules/loans/types/loan-types";
 import type { SplitAmounts } from "@/modules/investments/types/investment-types";
 
@@ -477,4 +477,27 @@ export function loanDisplayStatus(l: Loan): string {
   if (l.isOverdue) return (l.outstandingInterest ?? 0) > 0.01 || (l.outstandingPenalInterest ?? 0) > 0.01 ? "Overdue" : "Active";
   if (l.isDueSoon) return "Due Soon";
   return "Active";
+}
+
+// GET /loans/:id/pledge-slip?format=html — the same slip the web prints (the server picks the business's own
+// template: the TML Gold Deposit Receipt, or the KML/GML slip). Returns the template's <style> text and body
+// markup so the slip can be printed together with the packet label, as the web's fetchPledgeSlipParts does.
+export async function fetchPledgeSlipParts(loanId: number): Promise<{ style: string; body: string }> {
+  const res = await fetch(apiUrl(`/loans/${loanId}/pledge-slip?format=html`), { headers: await sessionHeaders() });
+  const text = await res.text();
+  if (!res.ok) {
+    let message = "";
+    let body: unknown = null;
+    try {
+      body = JSON.parse(text);
+      const b = body as { error?: string; message?: string };
+      if (typeof (b.error || b.message) === "string") message = (b.error || b.message) as string;
+    } catch {
+      // not JSON — keep the generic message
+    }
+    throw new ApiError(res.status, message, body);
+  }
+  const style = Array.from(text.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi), (m) => m[1]).join("\n");
+  const bodyMatch = /<body[^>]*>([\s\S]*)<\/body>/i.exec(text);
+  return { style, body: bodyMatch ? bodyMatch[1] : text };
 }

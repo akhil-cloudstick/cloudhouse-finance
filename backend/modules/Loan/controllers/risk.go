@@ -3,9 +3,11 @@ package controllers
 import (
 	"cloudhouse/backend/auth"
 	common "cloudhouse/backend/common/controllers"
+	commonModels "cloudhouse/backend/common/models"
 	"cloudhouse/backend/modules/Loan/models"
 	"context"
 	"fmt"
+	"math"
 	"net/http"
 	"slices"
 	"strings"
@@ -31,7 +33,9 @@ type LoanRiskRow struct {
 	Status            string    `json:"status"`
 	PrincipalAmount   float64   `json:"principal_amount"`
 	OutstandingAmount float64   `json:"outstanding_amount"`
-	TotalNetWeight    float64   `json:"total_net_weight"`
+	// TotalOwed is principal + interest + penal interest + fee still owed; the risk level compares the gold with it.
+	TotalOwed      float64 `json:"total_owed"`
+	TotalNetWeight float64 `json:"total_net_weight"`
 	CurrentGoldValue  float64   `json:"current_gold_value"`
 	RiskLevel         RiskLevel `json:"risk_level"`
 }
@@ -55,14 +59,57 @@ type RiskAssessmentResult struct {
 	HasMore bool
 }
 
-func ClassifyRisk(currentGoldValue, principalAmount float64) RiskLevel {
-	if currentGoldValue < principalAmount {
+// ClassifyRisk compares the gold's value at today's rate with what the customer owes (principal + interest +
+// penal interest + fee): below it is a Loss, within 10% above it is At Risk.
+func ClassifyRisk(currentGoldValue, owed float64) RiskLevel {
+	if currentGoldValue < owed {
 		return RiskLoss
 	}
-	if currentGoldValue < principalAmount*(1+0.10) {
+	if currentGoldValue < owed*(1+0.10) {
 		return RiskAtRisk
 	}
 	return RiskSafe
+}
+
+// currentGoldValue is the loan's unreleased ornaments at the given (today's) gold rate.
+func currentGoldValue(l *models.Loan, rate *commonModels.GoldRate) float64 {
+	var v float64
+	for _, o := range l.Ornaments {
+		if o.ReleasedAt != nil {
+			continue
+		}
+		r, err := rateForPurity(rate, o.Purity)
+		if err != nil {
+			continue
+		}
+		v += o.NetWeight * r
+	}
+	return math.Round(v*100) / 100
+}
+
+// applyTodayValuation sets the loan's value at today's rate, the owed amount as a percentage of it and the risk
+// level. Call it after enrichLoan (it needs TotalOutstandingBalance). A nil rate (none published) or a loan that is
+// not open leaves the fields empty.
+func applyTodayValuation(l *models.Loan, rate *commonModels.GoldRate) {
+	if rate == nil || l.ApprovalStage != models.ApprovalStageApproved || !riskStatusAllowed(l.Status) {
+		return
+	}
+	value := currentGoldValue(l, rate)
+	l.CurrentGoldValue = &value
+	if value > 0 {
+		ltv := math.Round(l.TotalOutstandingBalance/value*10000) / 100
+		l.CurrentLTVPercent = &ltv
+	}
+	l.RiskLevel = string(ClassifyRisk(value, l.TotalOutstandingBalance))
+}
+
+// latestRateOrNil is today's gold rate for valuation, or nil when none has been published yet.
+func latestRateOrNil(ctx context.Context) *commonModels.GoldRate {
+	rate, err := common.FindLatest(ctx)
+	if err != nil {
+		return nil
+	}
+	return rate
 }
 
 func listLoanRiskAssessment(ctx context.Context, f RiskAssessmentFilter) (*RiskAssessmentResult, error) {
@@ -86,22 +133,16 @@ func listLoanRiskAssessment(ctx context.Context, f RiskAssessmentFilter) (*RiskA
 	}
 	rows := make([]LoanRiskRow, 0, len(loans))
 	counts := map[RiskLevel]int{RiskLoss: 0, RiskAtRisk: 0, RiskSafe: 0}
-	for _, l := range loans {
-		var currentValue float64
-		for _, o := range l.Ornaments {
-			if o.ReleasedAt != nil {
-				continue
-			}
-			r, rErr := rateForPurity(rate, o.Purity)
-			if rErr != nil {
-				continue
-			}
-			currentValue += o.NetWeight * r
-		}
-		level := ClassifyRisk(currentValue, l.OutstandingAmount)
+	for i := range loans {
+		l := &loans[i]
+		// enrichLoan fills TotalOutstandingBalance (principal + interest + penal + fee), the amount the gold must cover.
+		enrichLoan(ctx, l)
+		currentValue := currentGoldValue(l, rate)
+		level := ClassifyRisk(currentValue, l.TotalOutstandingBalance)
 		// Search covers every column the table shows (loan, customer, status, the amounts, the weight, the risk level).
 		if f.Query != "" && !common.MatchesSearch(f.Query, l.LoanNumber, l.Customer.Name, l.Status, string(level),
 			fmt.Sprintf("%.2f", l.PrincipalAmount), fmt.Sprintf("%.2f", l.OutstandingAmount),
+			fmt.Sprintf("%.2f", l.TotalOutstandingBalance),
 			fmt.Sprintf("%.3f", l.TotalNetWeight), fmt.Sprintf("%.2f", currentValue)) {
 			continue
 		}
@@ -117,6 +158,7 @@ func listLoanRiskAssessment(ctx context.Context, f RiskAssessmentFilter) (*RiskA
 			Status:            l.Status,
 			PrincipalAmount:   l.PrincipalAmount,
 			OutstandingAmount: l.OutstandingAmount,
+			TotalOwed:         l.TotalOutstandingBalance,
 			TotalNetWeight:    l.TotalNetWeight,
 			CurrentGoldValue:  currentValue,
 			RiskLevel:         level,

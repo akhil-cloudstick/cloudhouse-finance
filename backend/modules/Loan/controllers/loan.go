@@ -519,8 +519,11 @@ func listLoans(ctx context.Context, f LoanFilter) ([]models.Loan, int64, error) 
 	if err != nil {
 		return nil, 0, err
 	}
+	// Today's gold rate, read once for the whole list, values each open loan at today's price.
+	rate := latestRateOrNil(ctx)
 	for i := range loans {
 		enrichLoan(ctx, &loans[i])
+		applyTodayValuation(&loans[i], rate)
 	}
 	if wantStatus != nil {
 		loans, total = pageKept(loans, limit, offset, func(l *models.Loan) bool { return wantStatus[effectiveStatus(l)] })
@@ -618,6 +621,7 @@ func accrueAndEnrich(ctx context.Context, rec *models.Loan) (*models.Loan, error
 		rec = saved
 	}
 	enrichLoan(ctx, rec)
+	applyTodayValuation(rec, latestRateOrNil(ctx))
 	return rec, nil
 }
 

@@ -188,6 +188,11 @@ export type BackendLoan = {
 	overallPhotoUrl?: string;
 	totalNetWeight: number;
 	totalGoldValue: number;
+	// Today's valuation of an open loan (absent when closed or no gold rate is published yet): the gold at today's rate,
+	// the amount owed as a % of it, and the risk level comparing the two. totalGoldValue stays the pledge-time value.
+	currentGoldValue?: number;
+	currentLtvPercent?: number;
+	riskLevel?: LoanRiskLevel;
 	eligibleLoanAmount: number;
 	principalAmount: number;
 	outstandingAmount: number;
@@ -348,6 +353,10 @@ export type LoanView = {
 	overallPhotoUrl: string;
 	totalNetWeight: number;
 	totalGoldValue: number;
+	// See the API type above: today's value, today's LTV and the risk level, for open loans only.
+	currentGoldValue?: number;
+	currentLtv?: number;
+	riskLevel?: LoanRiskLevel;
 	eligibleLoanAmount: number;
 	principal: number;
 	outstanding: number;
@@ -1008,8 +1017,9 @@ export type LoanRequestFilters = {
 	from?: string;
 	to?: string;
 };
-/* Gold-value risk assessment — mirrors backend/internal/loan/service.go's
- * LoanRiskRow exactly. Compares each open loan's principal against what its
+/* Gold-value risk assessment — mirrors backend/modules/Loan/controllers/risk.go's
+ * LoanRiskRow. Compares what each open loan owes (totalOwed: principal + interest +
+ * penal interest + fee) against what its
  * pledged gold would fetch sold TODAY (today's published rate × each
  * ornament's own purity/weight — a loan can carry mixed-purity ornaments),
  * not the value the loan was opened at. */
@@ -1022,6 +1032,8 @@ export type LoanRiskRow = {
 	status: string;
 	principalAmount: number;
 	outstandingAmount: number;
+	// Principal + interest + penal interest + fee still owed; the risk level compares the gold with this.
+	totalOwed?: number;
 	totalNetWeight: number;
 	currentGoldValue: number;
 	riskLevel: LoanRiskLevel;

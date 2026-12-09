@@ -9,7 +9,7 @@ import { presentFile } from "@/common/utils/presentFile";
 import { dmy, fmt, todayISO } from "@/common/utils/format";
 import { rupeesInWords } from "@/common/utils/numberToWords";
 import { Loan, LoanTopUp } from "@/modules/loans/types/loan-types";
-import { listTopUps } from "@/modules/loans/services/loanService";
+import { fetchPledgeSlipParts, listTopUps } from "@/modules/loans/services/loanService";
 import { listPackets } from "@/modules/packets/services/packetService";
 import { API_BASE_URL, apiUrl, API_ORIGIN, ApiError } from "@/common/services/httpClient";
 import { getToken } from "@/common/services/tokenStorage";
@@ -69,9 +69,14 @@ function fmtDate(d?: string | null) {
   return dmy(d);
 }
 
+// The slip comes from the backend, like the web's: the endpoint picks the business's own template (TML Gold
+// Deposit Receipt, KML/GML slip). Only when the server cannot be reached does the phone build its own slip.
 export async function printPledgeSlip(l: Loan) {
-  // TML businesses use the backend's TML slip (the endpoint picks the template).
-  if (printPolicy() === "tml") return printServerPdf(`/loans/${l.id}/pledge-slip`, `pledge-slip-${l.loanNumber}.pdf`);
+  try {
+    return await printServerPdf(`/loans/${l.id}/pledge-slip`, `pledge-slip-${l.loanNumber}.pdf`);
+  } catch (e) {
+    if (e instanceof ApiError) throw e;
+  }
   const topUps = await listTopUps(l.id).catch(() => [] as LoanTopUp[]);
   await printDoc(`Pledge Slip — ${l.loanNumber}`, pledgeSlipBody(l, topUps));
 }
@@ -125,19 +130,26 @@ function pledgeSlipBody(l: Loan, topUps: LoanTopUp[]): string {
 }
 
 // Slip first, then a dashed rule and the label at its real size centred below it, with a caption.
+// The slip is the server's (the same one the web prints); the phone-built slip is only the offline fallback.
 export async function printLabelAndSlipOnePage(l: Loan) {
-  const C = printColors();
-  const [label, topUps] = await Promise.all([
-    withPrintProgress(() => packetLabelParts(l)),
-    listTopUps(l.id).catch(() => [] as LoanTopUp[]),
-  ]);
+  const [label, slip] = await withPrintProgress(() =>
+    Promise.all([
+      packetLabelParts(l),
+      fetchPledgeSlipParts(l.id).catch(async (e) => {
+        if (e instanceof ApiError) throw e;
+        const topUps = await listTopUps(l.id).catch(() => [] as LoanTopUp[]);
+        return { style: `${docStyle()} body{margin:0 auto}`, body: pledgeSlipBody(l, topUps) };
+      }),
+    ])
+  );
+  // The server slip's own @page rule is dropped so this page's A4 margin is the only one.
+  const slipStyle = slip.style.replace(/@page[^{]*{[^}]*}/g, "");
   const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Label &amp; Slip — ${l.loanNumber}</title><style>
-    @page{size:A4;margin:12mm}
-    ${docStyle()}
-    body{margin:0 auto}
+    ${slipStyle}
+    @page{size:A4;margin:10mm}
     ${label.css}
   </style></head><body>
-    ${pledgeSlipBody(l, topUps)}
+    ${slip.body}
     <div style="margin-top:24px;padding-top:16px;border-top:1px dashed #ccc;text-align:center">
       <div style="display:inline-block">${label.html}</div>
     </div>

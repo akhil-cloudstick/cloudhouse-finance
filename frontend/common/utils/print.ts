@@ -234,7 +234,9 @@ export function openPrintWindow(title: string, body: string, onBlocked: (msg: st
     @page{size:A4;margin:0}
     @media print{
       .noprint{display:none}
-      body{margin:0 auto;padding:12mm 14mm;max-width:none;box-sizing:border-box;width:100%}
+      /* !important: an embedded server document (the TML Gold Deposit Receipt) sets body{margin:0;padding:0} for its own
+         PDF, which would otherwise remove this padding and print it edge to edge on a zero-margin page. */
+      body{margin:0 auto !important;padding:12mm 14mm !important;max-width:none;box-sizing:border-box;width:100%}
       tr{page-break-inside:avoid}
     }
   </style></head><body>${body}

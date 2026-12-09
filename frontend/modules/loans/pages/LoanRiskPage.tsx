@@ -12,23 +12,22 @@ import { listLoanRiskAssessmentPage, RISK_STATUSES, LOAN_RISK_PAGE_SIZE } from "
 import { type LoanRiskRow, type LoanRiskLevel, type LoanRiskCounts } from "@/modules/loans/types/loan-types";
 import { routeHref } from "@/common/services/appRoutes";
 import { TableSearch } from "@/common/components/ui/TableSearch";
+import { RISK_CHIP, RISK_LABEL, RiskChip } from "@/modules/loans/components/RiskChip";
 
-const RISK_CHIP: Record<LoanRiskLevel, string> = { Safe: "green", AtRisk: "amber", Loss: "red" };
-const RISK_LABEL: Record<LoanRiskLevel, string> = { Safe: "Safe", AtRisk: "At Risk", Loss: "Loss" };
 // All three levels, in the order the KPI tiles/filter pills display them.
 const RISK_LEVELS: LoanRiskLevel[] = ["Loss", "AtRisk", "Safe"];
 
-/* Gold-value risk assessment — compares each open loan's principal against
- * what its pledged gold would fetch sold TODAY (backend/internal/loan/
- * service.go's ListLoanRiskAssessment: today's published rate × each
- * ornament's own purity/weight), not the value the loan was opened at, so a
- * loan that looked fully covered at disbursement can still surface here if
- * the gold price has since fallen.
+/* Gold-value risk assessment — compares what each open loan owes (principal +
+ * interest + penal interest + fee) against what its pledged gold would fetch
+ * sold TODAY (backend/modules/Loan/controllers/risk.go's listLoanRiskAssessment:
+ * today's published rate × each ornament's own purity/weight), not the value
+ * the loan was opened at, so a loan that looked fully covered at disbursement
+ * can still surface here if the gold price has fallen or the interest has grown.
  *
- * Loss: today's gold value is below the principal outright — the gold,
- * sold today, would not even cover what's lent out.
+ * Loss: today's gold value is below what is owed — the gold, sold today,
+ * would not cover the loan; call the customer.
  * At Risk: covered today, but by less than the 10% safety margin
- * (RiskBufferPercent on the backend) — the cushion has eroded.
+ * (ClassifyRisk on the backend) — the cushion has eroded.
  * Safe: comfortably covered.
  *
  * Server-side paginated (8/page), with a loan-status filter, a risk-level
@@ -166,7 +165,7 @@ export function LoanRiskPage() {
               <tr>
                 <th>Loan / Customer</th>
                 <th>Status</th>
-                <th className="num">Outstanding Principal</th>
+                <th className="num" title="Principal + interest + penal interest + fee still owed">Total Owed</th>
                 <th className="num">Gold Weight</th>
                 <th className="num">Current Gold Value</th>
                 <th className="num">Margin</th>
@@ -179,7 +178,9 @@ export function LoanRiskPage() {
               ) : rows.length === 0 ? (
                 <tr><td colSpan={7} className="empty">No loans in this category.</td></tr>
               ) : rows.map((r) => {
-                const margin = r.currentGoldValue - r.outstandingAmount;
+                // An older server sends no totalOwed; fall back to the principal it compared against then.
+                const owed = r.totalOwed ?? r.outstandingAmount;
+                const margin = r.currentGoldValue - owed;
                 return (
                   <tr key={r.loanId}>
                     <td data-label="Loan / Customer">
@@ -187,13 +188,13 @@ export function LoanRiskPage() {
                       <div style={{ fontSize: 11.5, color: "var(--muted)" }}>{r.customerName}</div>
                     </td>
                     <td data-label="Status">{r.status}</td>
-                    <td className="num" data-label="Outstanding Principal">{fmt(r.outstandingAmount)}</td>
+                    <td className="num" data-label="Total Owed">{fmt(owed)}</td>
                     <td className="num" data-label="Gold Weight">{r.totalNetWeight.toFixed(2)} g</td>
                     <td className="num" data-label="Current Gold Value">{fmt(r.currentGoldValue)}</td>
                     <td className="num" data-label="Margin" style={{ color: margin >= 0 ? "var(--green)" : "var(--red)" }}>
                       {margin >= 0 ? "+" : "−"}{fmt(Math.abs(margin))}
                     </td>
-                    <td data-label="Risk"><span className={`chip ${RISK_CHIP[r.riskLevel]}`}>{RISK_LABEL[r.riskLevel]}</span></td>
+                    <td data-label="Risk"><RiskChip level={r.riskLevel} /></td>
                   </tr>
                 );
               })}

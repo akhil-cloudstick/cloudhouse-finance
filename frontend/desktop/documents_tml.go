@@ -42,6 +42,19 @@ td,th{border:1px solid #000;padding:4px 6px;vertical-align:top;text-align:left}
 .sigs{display:flex;justify-content:space-between;align-items:flex-end;margin-top:34px;font-weight:700}
 .sigs .mgr{text-align:center}
 .sigs .mgr .sig-img{max-height:40px;max-width:150px;display:block;margin:0 auto 2px}
+/* The web prints this receipt inside a shared print window whose general table, header and word-break rules
+   would add gaps between the receipt's tables, tint its headings and split words like "Rebate". These keep the
+   receipt as designed wherever it is embedded. */
+.top,.doc{max-width:100%}
+.top{gap:12px}
+.brandbox{min-width:0}
+.branch{flex-shrink:0;max-width:45%}
+.doc table{margin:0;table-layout:auto}
+.doc th{background:none;color:inherit;font-weight:700}
+.doc td,.doc th{font-size:11px;line-height:1.35;word-break:normal;overflow-wrap:normal;vertical-align:top}
+.doc .part>div,.sigs,.top div{word-break:normal;overflow-wrap:normal;line-height:1.35}
+/* One line per rate slab, so each slab's days, rebate and rate stay level across the three columns. */
+.doc td.slab{white-space:nowrap}
 `
 
 const docTmlStatementStyle = `
@@ -75,7 +88,9 @@ type docTmlSlipData struct {
 	InterestRate, MinimumDaysNote                    string
 	Slabs                                            []docTmlSlab
 	CustomerPhoto, OverallPhoto                      template.URL
-	Particulars, TotalWeight, StoneWeight, NetWeight string
+	// Particulars is one line per ornament: quantity and name only (no weights; those have their own columns).
+	Particulars                          []string
+	TotalWeight, StoneWeight, NetWeight string
 	Logo, QR                                         template.URL
 	InterestDue, InterestDueNote                     string
 	LenderSignature                                  template.HTML
@@ -143,7 +158,7 @@ func docTMLSlip(in docInput) (string, error) {
 		if o.ReleasedAt != nil && *o.ReleasedAt != "" {
 			continue
 		}
-		parts = append(parts, fmt.Sprintf("%d %s - Net wt=%sgm", max(o.Quantity, 1), o.Name, docWeight(o.NetWeight)))
+		parts = append(parts, fmt.Sprintf("%d %s", max(o.Quantity, 1), o.Name))
 		gross += o.GrossWeight
 		net += o.NetWeight
 		stone += o.DeductionWeight
@@ -170,7 +185,7 @@ func docTMLSlip(in docInput) (string, error) {
 		QR:              docQR(l.LoanNumber),
 		InterestDue:     docTmlDate(docTmlInterestDue(l)),
 		InterestDueNote: fmt.Sprintf("every 90 days from pledge date or last interest paid date, whichever is later but not exceeding Principal Due Date %s", docTmlDate(due)),
-		Particulars:     strings.Join(parts, ", "),
+		Particulars:     parts,
 		TotalWeight:     docWeight(gross), StoneWeight: docWeight(stone), NetWeight: docWeight(net),
 	}
 	return docRun(tmpl, d, "tml slip")

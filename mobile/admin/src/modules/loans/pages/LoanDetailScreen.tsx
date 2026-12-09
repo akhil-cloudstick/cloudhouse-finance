@@ -35,6 +35,7 @@ import { listPackets } from "@/modules/packets/services/packetService";
 import { getCashSummary } from "@/modules/cash/services/cashService";
 import { getAuction } from "@/modules/auctions/services/auctionService";
 import { dmy, inr } from "@/common/utils/format";
+import { RISK_LABEL, needsGoldCall, riskColor } from "@/modules/loans/utils/riskLevel";
 import { apiErr, invalidateLoan } from "@/common/components/loanSheetKit";
 import { CollectPaymentSheet } from "@/common/components/CollectPaymentSheet";
 import { UploadImage } from "@/common/components/BillSheet";
@@ -365,6 +366,14 @@ export default function LoanDetailScreen() {
     { k: "Total paid", v: inr(l.totalPaid ?? 0) },
     { k: "Scheme rate", v: l.scheme ? `${l.scheme.interestRate}% p.a.` : "—" },
     { k: "LTV", v: l.scheme ? `${l.schemeLtvPercent ?? l.scheme.ltvPercent}%` : "—" },
+    // The gold at today's published rate against what is owed now (open loans only; the pledge-time value is per ornament below).
+    ...(l.currentGoldValue != null
+      ? [
+          { k: "Gold value today", v: inr(l.currentGoldValue) },
+          { k: "LTV today", v: l.currentLtvPercent != null ? `${l.currentLtvPercent}%` : "—", color: needsGoldCall(l.riskLevel) ? riskColor(l.riskLevel) : undefined },
+          ...(l.riskLevel ? [{ k: "Gold risk", v: RISK_LABEL[l.riskLevel], color: riskColor(l.riskLevel) }] : []),
+        ]
+      : []),
     { k: "Gold weight", v: `${weight.toFixed(2)} g${purities.length === 1 ? ` · ${purities[0]}` : purities.length > 1 ? ` · ${ornaments.length} items` : ""}` },
   ];
   if ((l.accruedPenalInterest ?? 0) > 0) {

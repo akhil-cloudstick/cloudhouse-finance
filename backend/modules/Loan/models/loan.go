@@ -106,6 +106,12 @@ type Loan struct {
 	IsDueSoon                bool     `json:"is_due_soon" gorm:"-"`
 	IsOverdue                bool     `json:"is_overdue" gorm:"-"`
 	IsDefaulted              bool     `json:"is_defaulted" gorm:"-"`
+	// Today's valuation of an open loan: the unreleased ornaments at the latest published gold rate (TotalGoldValue
+	// stays the value at pledge time), the amount owed as a percentage of it, and the risk level that compares the two
+	// (Loss / AtRisk / Safe). Absent for closed loans or while no gold rate has been published.
+	CurrentGoldValue  *float64 `json:"current_gold_value,omitempty" gorm:"-"`
+	CurrentLTVPercent *float64 `json:"current_ltv_percent,omitempty" gorm:"-"`
+	RiskLevel         string   `json:"risk_level,omitempty" gorm:"-"`
 	// AuctionStage is the live auction case's stage while the loan is Auction Eligible (pre-sale), so the
 	// status shown follows Eligible -> Notice Issued -> Auction Scheduled.
 	AuctionStage               string             `json:"auction_stage,omitempty" gorm:"-"`

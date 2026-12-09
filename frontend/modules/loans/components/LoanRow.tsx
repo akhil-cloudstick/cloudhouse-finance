@@ -6,6 +6,7 @@ import type { LoanView } from "@/modules/loans/types/loan-types";
 import { navigate } from "@/common/services/appRoutes";
 import { loanDisplayStatus } from "@/modules/loans/services/loanService";
 import { useCanOpenRoute } from "@/common/hooks/use-can-open-route";
+import { RiskChip } from "@/modules/loans/components/RiskChip";
 
 /* Ported from legacy/app.js's `loanRow(l)` — the shared row-builder used by
  * both the Customer 360° loan history table and the Loans page. Now reads
@@ -38,7 +39,13 @@ export function LoanRow({ loan: l }: LoanRowProps) {
 			<td className="num" data-label="Principal">{fmt(l.principal)}</td>
 			<td className="num" data-label="Outstanding">{fmt(l.outstanding)}</td>
 			<td data-label="Pledge"><StatusChip status={l.bankPledgeStatus} /></td>
-			<td data-label="Status"><StatusChip status={displayStatus(l)} /></td>
+			<td data-label="Status">
+				<StatusChip status={displayStatus(l)} />
+				{/* Only the loans that need a call: gold at today's rate is below, or barely above, what is owed. */}
+				{(l.riskLevel === "Loss" || l.riskLevel === "AtRisk") && (
+					<span title="Gold value at today's rate compared with the amount owed" style={{ marginLeft: 4 }}><RiskChip level={l.riskLevel} /></span>
+				)}
+			</td>
 		</tr>
 	);
 }

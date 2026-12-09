@@ -29,7 +29,7 @@ func disbursementReport(ctx context.Context, f models.Filter) ([]models.Disburse
 		Where("l.opened_date >= ? AND l.opened_date < ?", from, to).
 		Where("l.approval_stage = ?", "Approved").
 		Where("l.deleted_at IS NULL").
-		Order("l.opened_date desc")
+		Order("l.opened_date asc, l.id asc")
 	if len(f.BranchIDs) > 0 {
 		q = q.Where("l.branch_id IN ?", f.BranchIDs)
 	}

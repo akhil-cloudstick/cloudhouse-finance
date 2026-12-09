@@ -12,7 +12,6 @@ import {
   emptyGroupedFilter,
   gfDate,
   gfValues,
-  type ChipTone,
   type GFSection,
   type GroupedFilterValue,
   openPage,
@@ -20,8 +19,9 @@ import {
 import { View } from "react-native";
 import { useServerList } from "@/common/hooks/use-server-list";
 import { listLoanRiskAssessmentPage, RISK_STATUSES } from "@/modules/loans/services/loanService";
-import { type LoanRiskCounts, type LoanRiskLevel, type LoanRiskRow } from "@/modules/loans/types/loan-types";
+import { type LoanRiskCounts, type LoanRiskRow } from "@/modules/loans/types/loan-types";
 import { inr } from "@/common/utils/format";
+import { RISK_LABEL, RISK_TONE } from "@/modules/loans/utils/riskLevel";
 
 // Loan Risk — not drawn in the prototype; built from its list language
 // (FlatHeader back, SummaryCard, GroupedFilter, SearchInput, server-paged
@@ -45,8 +45,6 @@ const FILTER_SECTIONS: GFSection[] = [
   { kind: "date", key: "opened", label: "Opened" },
 ];
 
-const RISK_TONE: Record<LoanRiskLevel, ChipTone> = { Safe: "active", AtRisk: "due", Loss: "overdue" };
-const RISK_LABEL: Record<LoanRiskLevel, string> = { Safe: "Safe", AtRisk: "At Risk", Loss: "Loss" };
 
 // status and riskLevel are comma-separated lists (the server accepts one or several).
 type Filters = { status?: string; riskLevel?: string; from?: string; to?: string };
@@ -110,14 +108,16 @@ export default function LoanRiskScreen() {
           </>
         }
         renderItem={(r, i) => {
-          const margin = r.currentGoldValue - r.principalAmount;
+          // What the gold must cover: principal + interest + penal + fee (the web's figure); an older server sends only principal.
+          const owed = r.totalOwed ?? r.outstandingAmount ?? r.principalAmount;
+          const margin = r.currentGoldValue - owed;
           return (
             <AccRow
               // iPad and bigger: the same columns as the web Loan Risk table.
               cells={[
                 { h: "Loan / Customer", v: r.loanNumber, sub: r.customerName, flex: 1.6 },
                 { h: "Status", v: r.status },
-                { h: "Outstanding Principal", v: inr(r.principalAmount), num: true },
+                { h: "Total Owed", v: inr(owed), num: true },
                 { h: "Gold Weight", v: `${Number(r.totalNetWeight ?? 0).toFixed(2)} g`, num: true },
                 { h: "Current Gold Value", v: inr(r.currentGoldValue), num: true },
                 { h: "Margin", v: `${margin >= 0 ? "+" : "−"}${inr(Math.abs(margin))}`, num: true, color: margin >= 0 ? C.green : C.red },
@@ -127,13 +127,13 @@ export default function LoanRiskScreen() {
               id={r.loanNumber}
               name={r.customerName}
               sub={r.status}
-              amount={inr(r.principalAmount)}
+              amount={inr(owed)}
               status={RISK_LABEL[r.riskLevel] ?? r.riskLevel}
               statusTone={RISK_TONE[r.riskLevel]}
               details={[
                 { k: "Gold weight", v: `${Number(r.totalNetWeight ?? 0).toFixed(2)} g` },
                 { k: "Gold value today", v: inr(r.currentGoldValue) },
-                { k: "Outstanding", v: inr(r.principalAmount) },
+                { k: "Total owed", v: inr(owed) },
                 { k: "Margin", v: `${margin >= 0 ? "+" : "−"}${inr(Math.abs(margin))}`, color: margin >= 0 ? C.green : C.red },
               ]}
               actions={[{ label: "View Loan", primary: true, onPress: () => openPage(`/loans/${r.loanId}`) }]}

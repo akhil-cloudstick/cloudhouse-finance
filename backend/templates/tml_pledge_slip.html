@@ -20,11 +20,11 @@
     <div style="flex:1">Interest Rate @{{.InterestRate}} % p.a.{{if gt (len .Slabs) 1}} Make early payments to avail lower interest rates as below{{end}}</div>
     <div style="width:130px"{{if and $.ShowImages (not $.CustomerPhoto)}} class="dp-hide"{{end}}><b>Customer Photo</b><div class="ph" style="margin-top:4px">{{with .CustomerPhoto}}<img src="{{.}}" alt="">{{else}}photo{{end}}</div></div>
     <div style="width:130px"{{if and $.ShowImages (not $.OverallPhoto)}} class="dp-hide"{{end}}><b>Ornaments Photo</b><div class="ph" style="margin-top:4px">{{with .OverallPhoto}}<img src="{{.}}" alt="">{{else}}photo{{end}}</div></div>
-    <div style="width:110px"><b>QR Code</b><div class="ph" style="margin-top:4px">{{with .QR}}<img src="{{.}}" alt="">{{else}}QR{{end}}</div></div>
+    <div style="width:130px"><b>QR Code</b><div class="ph" style="margin-top:4px">{{with .QR}}<img src="{{.}}" alt="">{{else}}QR{{end}}</div></div>
   </div>
   <table style="border-top:0">
     <tr><th>If interest is fully paid within:</th><th>Rebate</th><th>Rate of interest</th><th style="width:34%">Particulars</th><th>Weight (g)</th><th>Stone Weight / Others</th><th>Net Weight (approx)</th></tr>
-    <tr><td>{{range .Slabs}}{{.Within}}<br>{{end}}</td><td>{{range .Slabs}}{{.Rebate}}<br>{{end}}</td><td>{{range .Slabs}}{{.Rate}}<br>{{end}}</td><td>{{.Particulars}}</td><td>{{.TotalWeight}}</td><td>{{.StoneWeight}}</td><td>{{.NetWeight}}</td></tr>
+    <tr><td class="slab">{{range .Slabs}}{{.Within}}<br>{{end}}</td><td class="slab">{{range .Slabs}}{{.Rebate}}<br>{{end}}</td><td class="slab">{{range .Slabs}}{{.Rate}}<br>{{end}}</td><td>{{range $i, $p := .Particulars}}{{if $i}}<br>{{end}}{{$p}}{{end}}</td><td>{{.TotalWeight}}</td><td>{{.StoneWeight}}</td><td>{{.NetWeight}}</td></tr>
   </table>
 </div>
 

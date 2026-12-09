@@ -2,7 +2,8 @@ import React, { useEffect, useState } from "react";
 import { View } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { AccRow, C, FabMenu, FlatHeader, GroupedFilter, Screen, SearchFilterRow, ServerFlatList, gfValues, useShell } from "@/common/components/ui";
+import { AccRow, C, FabMenu, FlatHeader, GroupedFilter, Screen, SearchFilterRow, ServerFlatList, Txt, gfValues, useShell } from "@/common/components/ui";
+import { RISK_LABEL, needsGoldCall, riskColor } from "@/modules/loans/utils/riskLevel";
 import { LoanDraftsSheet } from "@/common/components/LoanDraftsSheet";
 import { useShowBranchFilter } from "@/common/hooks/use-branch-switch";
 import {
@@ -37,6 +38,10 @@ export function loanRowDetails(l: Loan) {
   // Shown on every loan, like web's list: what is still owed, and whether the gold is pledged to a bank.
   const common = [
     { k: "Outstanding", v: inr(l.totalOutstandingBalance ?? l.outstandingAmount ?? 0) },
+    // Gold at today's rate below, or barely above, what is owed: the loans that need a call.
+    ...(needsGoldCall(l.riskLevel)
+      ? [{ k: "Gold value today", v: `${inr(l.currentGoldValue ?? 0)} · ${RISK_LABEL[l.riskLevel]}`, color: riskColor(l.riskLevel) }]
+      : []),
     ...(l.bankPledgeStatus === "Bank Pledged" ? [{ k: "Pledge", v: "Bank Pledged" }] : []),
   ];
   if (status.includes("closed") || status.includes("released")) {
@@ -135,7 +140,15 @@ export default function LoansScreen() {
               ]}
               id={l.loanNumber}
               name={l.customer?.name ?? `Customer #${l.customerId}`}
-              sub={l.scheme?.name || undefined}
+              sub={
+                needsGoldCall(l.riskLevel) ? (
+                  <Txt style={{ fontSize: 12, fontWeight: "700", color: riskColor(l.riskLevel) }} numberOfLines={1}>
+                    {l.scheme?.name ? `${l.scheme.name} · ` : ""}Gold {RISK_LABEL[l.riskLevel]}
+                  </Txt>
+                ) : (
+                  l.scheme?.name || undefined
+                )
+              }
               amount={inr(l.principalAmount)}
               status={loanDisplayStatus(l)}
               details={loanRowDetails(l)}
