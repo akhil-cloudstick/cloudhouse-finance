@@ -21,6 +21,18 @@ Entry format:
 
 <!-- New entries go below this line, newest first. -->
 
+## 2026-12-09 — Optional username/password popup before the superadmin pages open
+- By: akhil · Commit: 9c5e901b (akhil_dev)
+- Files: backend/modules/WebApp/controllers/web_static.go, backend/modules/WebApp/controllers/web_static_test.go,
+  backend/common/routers/routes.go, backend/config/env.go, backend/.env.example, docker-compose.yml (no kit change)
+- API: none. `/api` and `/uploads` on the superadmin address never ask for it, so the ERP console and the apps are unaffected.
+- Migration: none
+- Notes: Server setting, not a console screen change. New env SUPERADMIN_GATE_USER and SUPERADMIN_GATE_PASSWORD put an
+  HTTP Basic Auth popup (like .htaccess) in front of the superadmin.<BASE_DOMAIN> pages only; either empty = off (the
+  default), so existing deployments look and work as before. Business addresses never see it. If the ERP serves its own
+  console pages, it can add the same gate on its side.
+- Ported to ERP: no
+
 ## 2026-12-03 — Plans tab: "+ New plan", Edit and Delete for plans shared with the ERP; "Waiting to sync with the ERP"
 - By: Claude (plan sync contract v1) · Commit: uncommitted (working tree on develop)
 - Files: backend/modules/SuperAdmin/controllers/tier_plans.go, backend/modules/SuperAdmin/controllers/plan_sync.go,
