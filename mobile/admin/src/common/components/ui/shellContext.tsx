@@ -713,19 +713,21 @@ export const s = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-around",
-    // Extra side padding so the first and last tabs sit clear of the rounded ends.
-    paddingHorizontal: 14,
+    // Side padding so the first and last tabs sit clear of the rounded ends.
+    paddingHorizontal: 8,
     ...shadow(6, 16, 0.16),
   },
-  tab: { alignItems: "center" },
+  // Five equal slots that share the bar's width (fixed 68-wide slots overflowed a 360-wide Android phone,
+  // pushing More past the right edge).
+  tab: { flex: 1, minWidth: 0, alignItems: "center" },
   // Icon + name stacked tightly inside one pill; the active highlight fills the whole pill.
-  tabIc: { width: 68, height: 54, alignItems: "center", justifyContent: "center", gap: 2 },
+  tabIc: { width: "100%", height: 54, alignItems: "center", justifyContent: "center", gap: 2 },
   tabPill: { width: 56, height: 30, borderRadius: 15, overflow: "hidden", alignItems: "center", justifyContent: "center" },
   tabIcActive: { backgroundColor: C.brandPale },
   tabIcOverlay: { alignItems: "center", justifyContent: "center" },
   tabLbl: { fontSize: 11.5, fontWeight: "600", color: C.muted },
   tabLblActive: { color: C.brandDeep },
-  tabFab: { top: -22 },
+  tabFab: { flex: 1, alignItems: "center", top: -22 },
   // Centre Loans button while Loans is the open tab: brighter fill, a soft
   // brand ring and glow, slightly larger.
   tabFabIcActive: {

@@ -225,10 +225,10 @@ export function PTabBar({ state: viewState, emitter, navigateToTab }: BottomTabB
                     <PIcon name={t.icon} color={C.brandDeep} />
                   </Animated.View>
                 </View>
-                <View>
-                  <Txt style={s.tabLbl}>{t.label}</Txt>
+                <View style={{ maxWidth: "100%" }}>
+                  <Txt style={[s.tabLbl, { textAlign: "center" }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{t.label}</Txt>
                   <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: tabLit[i] }]}>
-                    <Txt style={[s.tabLbl, s.tabLblActive]}>{t.label}</Txt>
+                    <Txt style={[s.tabLbl, s.tabLblActive, { textAlign: "center" }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{t.label}</Txt>
                   </Animated.View>
                 </View>
               </View>
@@ -241,7 +241,7 @@ export function PTabBar({ state: viewState, emitter, navigateToTab }: BottomTabB
               <View style={[s.tabPill, !isPrimary && s.tabIcActive]}>
                 <PIcon name="dots" color={!isPrimary ? C.brandDeep : C.muted} />
               </View>
-              <Txt style={[s.tabLbl, !isPrimary && s.tabLblActive]}>More</Txt>
+              <Txt style={[s.tabLbl, !isPrimary && s.tabLblActive]} numberOfLines={1}>More</Txt>
             </View>
           </Pressable>
         ) : null}
