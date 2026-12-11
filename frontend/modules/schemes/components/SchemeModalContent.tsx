@@ -65,7 +65,6 @@ const ACCRUAL_OPTIONS: { value: AccrualBasis; label: string }[] = [
 	{ value: "daily", label: "Daily" },
 	{ value: "monthly", label: "Monthly" },
 ];
-const STATUS_OPTIONS =[{ value: "1", label: "Active" }, { value: "0", label: "Inactive" }];
 const CHARGE_TYPE_OPTIONS: { value: ServiceChargeType; label: string }[] = [
 	{ value: "None", label: "No service charge" },
 	{ value: "Flat", label: "Flat amount (₹)" },
@@ -206,9 +205,9 @@ export function SchemeModalContent({ scheme: s, onSaved }: SchemeModalContentPro
 		}
 	}); }
 
-	const statusField = (
-		<div><label className="f">Status</label>
-			<Select options={STATUS_OPTIONS} value={active ? "1" : "0"} onChange={(v) => setActive(v === "1")} /></div>
+	const typeField = (
+		<div><label className="f">Scheme Type</label>
+			<Select options={eligibilityOptions} value={eligibility} onChange={(v) => { setEligibility(v as EligibilityMethod); clearFe("ltv"); clearFe("fixedRate"); }} /></div>
 	);
 	const accrualField = (
 		<div><label className="f">Accrual Method</label>
@@ -250,8 +249,14 @@ export function SchemeModalContent({ scheme: s, onSaved }: SchemeModalContentPro
 						row swaps between one rate and the rate ladder. */}
 				<div className="frow c2 scheme-frow">
 					<div className={fe.name ? "has-err" : undefined}><label className="f">Scheme Name *</label><input className="inp" placeholder="e.g. Swarna Premium" value={name} onChange={(e) => { setName(e.target.value); clearFe("name"); }} /><FieldError msg={fe.name} /></div>
-					{showBranch ? branchField : statusField}
+					{eligibilityOptions.length > 1 ? typeField : showBranch ? branchField : <div />}
 				</div>
+				{eligibilityOptions.length > 1 && showBranch && (
+					<div className="frow c2 scheme-frow">
+						{branchField}
+						<div />
+					</div>
+				)}
 				<div className="frow c2 scheme-frow">
 					<div className={fe.duration ? "has-err" : undefined}><label className="f">Loan Duration (months) *</label>
 						<input className="inp" inputMode="numeric" placeholder="e.g. 12" value={duration} onChange={(e) => { setDuration(cleanNum(e.target.value, false)); clearFe("duration"); }} /><FieldError msg={fe.duration} /></div>
@@ -261,13 +266,6 @@ export function SchemeModalContent({ scheme: s, onSaved }: SchemeModalContentPro
             ? <div className={fe.ltv ? "has-err" : undefined}><label className="f">LTV (%) *</label><input className="inp" inputMode="numeric" placeholder="e.g. 90" value={ltv} onChange={(e) => { setLtv(cleanNum(e.target.value, false)); clearFe("ltv"); }} /><FieldError msg={fe.ltv} /></div>
             : null}
 				</div>
-        {eligibilityOptions.length > 1 && (
-          <div className="frow c2 scheme-frow">
-            <div><label className="f">Scheme Type</label>
-              <Select options={eligibilityOptions} value={eligibility} onChange={(v) => { setEligibility(v as EligibilityMethod); clearFe("ltv"); clearFe("fixedRate"); }} /></div>
-            <div />
-          </div>
-        )}
         {isFixed ? (
           <p style={{ color: "var(--muted)", fontSize: 12.5, margin: "0 0 12px" }}>Eligible amount = fixed rate × net weight. It does not depend on the day's gold rate or the purity.</p>
         ) : (
@@ -372,13 +370,11 @@ export function SchemeModalContent({ scheme: s, onSaved }: SchemeModalContentPro
           </div>
           <FieldError msg={fe.extra} />
         </div>
-        {/* Status sits up beside the name when there's no branch field. */}
-        {showBranch && (
-          <div className="frow c2 scheme-frow">
-            {statusField}
-            <div />
-          </div>
-        )}
+        <label className="tgl" style={{ marginBottom: 12 }}>
+          <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} />
+          <span className="track" />
+          {active ? "Active" : "Inactive"}
+        </label>
         <div className="frow scheme-frow"><div><label className="f">Applicable Conditions</label>
           <NoteField value={cond} onChange={setCond} placeholder="e.g. Interest payable monthly; penal 24% p.a. after due" /></div></div>
         <div className="notice"><Icon name="shield" /> Scheme changes are restricted to authorized administrators and recorded in the audit trail.</div>
