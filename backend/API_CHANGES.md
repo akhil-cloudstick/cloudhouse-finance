@@ -1089,3 +1089,7 @@ A tier is one plan, and the CloudHouse ERP keeps the same plan. Creating, editin
 - Loan response: `scheme_eligibility_method`, `scheme_fixed_rate_per_gram`, `additional_charges_applied: [{label, type, value, mode, amount}]`, frozen when the loan is made. `eligible_loan_amount` for `fixed_amount` is `fixed_rate_per_gram x total_net_weight`.
 - Behaviour: creating a loan no longer returns 400 `publish today's gold rate first`; the latest published rate is used however old. It still returns 400 when no rate has ever been published.
 
+## Branding font weight and size (2026-12-11, migration 0092)
+- `font_scale` also accepts `large`. New `font_weight` (`regular` default | `medium` | `bold`) in `PUT .../businesses/:id/branding` and in the branding responses; leaving it out keeps the stored value.
+- Fixed-Amount loans no longer need a published gold rate or a known purity: ornaments are kept by weight and valued at 0; eligibility is `fixed_rate_per_gram x total_net_weight`.
+

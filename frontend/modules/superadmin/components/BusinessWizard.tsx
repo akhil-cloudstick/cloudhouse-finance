@@ -5,7 +5,7 @@ import { createBusiness, changeTier, updateProfile, setBranding, setModules, set
 import { type Business, type Tier, type Catalogue } from "@/modules/superadmin/types/superadmin-types";
 import { Select } from "@/modules/superadmin/kit/components/Select";
 import { resolveBrandColors } from "@/modules/superadmin/kit/common/appTheme";
-import { DEFAULT_BRAND_COLOR, DEFAULT_FONT_FAMILY, DEFAULT_FONT_SCALE, LOGO_SCALES, DEFAULT_LOGO_SCALE, DEFAULT_LOGO_DISPLAY } from "@/modules/superadmin/kit/config/theme";
+import { DEFAULT_BRAND_COLOR, DEFAULT_FONT_FAMILY, DEFAULT_FONT_SCALE, DEFAULT_FONT_WEIGHT, LOGO_SCALES, DEFAULT_LOGO_SCALE, DEFAULT_LOGO_DISPLAY } from "@/modules/superadmin/kit/config/theme";
 import BrandingStep, { type BrandingDraft } from "@/modules/superadmin/kit/components/BrandingStep";
 import { classicLayout, LAYOUT_PRESETS, LOGO_WIDTH_SQUARE, matchingPreset, parseHeaderLayout, serializeHeaderLayout, type HeaderLayout } from "@/modules/superadmin/kit/common/headerLayout";
 import { DemoDaysField } from "@/modules/superadmin/kit/components/DemoControls";
@@ -197,6 +197,8 @@ export function BusinessWizard({
   const [fontFamily, setFontFamily] = useState(initialFontFamily);
   const initialFontScale = business?.fontScale || DEFAULT_FONT_SCALE;
   const [fontScale, setFontScale] = useState(initialFontScale);
+  const initialFontWeight = business?.fontWeight || DEFAULT_FONT_WEIGHT;
+  const [fontWeight, setFontWeight] = useState(initialFontWeight);
   /* No longer edited here: the arranged header's logo width (dragged in the
    * Branding preview) replaced the size dropdown. Sent back unchanged so a
    * business still on the classic lockup keeps the size it had. */
@@ -407,6 +409,7 @@ export function BusinessWizard({
     logoAvatar,
     fontFamily,
     fontScale,
+    fontWeight,
     layout: headerLayout,
     shortName,
     tagline,
@@ -423,6 +426,7 @@ export function BusinessWizard({
     setLogoAvatar(d.logoAvatar === true);
     setFontFamily(d.fontFamily);
     setFontScale(d.fontScale);
+    setFontWeight(d.fontWeight ?? DEFAULT_FONT_WEIGHT);
     setHeaderLayout(d.layout);
     setShortName(d.shortName);
     if (d.tagline !== tagline) setTaglineTouched(true);
@@ -450,6 +454,7 @@ export function BusinessWizard({
         secondaryColor !== initialSecondary ||
         fontFamily !== initialFontFamily ||
         fontScale !== initialFontScale ||
+        fontWeight !== initialFontWeight ||
         logoDisplay !== initialLogoDisplay ||
         logoAvatar !== initialLogoAvatar ||
         navTextColor !== initialNavText ||
@@ -479,6 +484,7 @@ export function BusinessWizard({
     secondaryColor !== "" ||
     fontFamily !== DEFAULT_FONT_FAMILY ||
     fontScale !== DEFAULT_FONT_SCALE ||
+    fontWeight !== DEFAULT_FONT_WEIGHT ||
     logoScale !== DEFAULT_LOGO_SCALE ||
     logoDisplay !== DEFAULT_LOGO_DISPLAY ||
     !logoAvatar;
@@ -525,6 +531,7 @@ export function BusinessWizard({
             sidebarColor,
             fontFamily,
             fontScale,
+            fontWeight,
             logoScale,
             logoDisplay,
             logoAvatar,
@@ -565,6 +572,7 @@ export function BusinessWizard({
             sidebarColor,
             fontFamily,
             fontScale,
+            fontWeight,
             logoScale,
             logoDisplay,
             logoAvatar,

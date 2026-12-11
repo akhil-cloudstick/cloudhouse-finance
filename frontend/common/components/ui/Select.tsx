@@ -203,7 +203,7 @@ export function Select({
 					setOpen(false);
 				}}
 			>
-				<span style={{ color: selected ? "var(--nav)" : "var(--muted)", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+				<span style={{ color: selected ? "var(--ink)" : "var(--muted)", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
 					{selected ? selected.label : placeholder}
 				</span>
 				<svg

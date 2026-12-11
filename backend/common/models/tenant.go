@@ -77,6 +77,7 @@ type Tenant struct {
 	SidebarColor           string         `json:"sidebar_color" gorm:"size:9"`
 	FontFamily             string         `json:"font_family" gorm:"size:40"`
 	FontScale              string         `json:"font_scale" gorm:"size:20"`
+	FontWeight             string         `json:"font_weight" gorm:"size:20"`
 	LogoScale              string         `json:"logo_scale" gorm:"size:20"`
 	LogoDisplay            string         `json:"logo_display" gorm:"size:20"`
 	// With no logo: the name's letters as a badge (true) or no badge (false). Migration 0089.

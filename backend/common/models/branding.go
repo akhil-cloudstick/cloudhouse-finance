@@ -15,6 +15,7 @@ type Public struct {
 	SidebarColor     string          `json:"sidebar_color"`
 	FontFamily       string          `json:"font_family"`
 	FontScale        string          `json:"font_scale"`
+	FontWeight       string          `json:"font_weight"`
 	LogoScale        string          `json:"logo_scale"`
 	LogoDisplay      string          `json:"logo_display"`
 	LogoAvatar       bool            `json:"logo_avatar"`

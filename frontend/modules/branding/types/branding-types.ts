@@ -17,6 +17,7 @@ export type PublicBranding = {
 	sidebarColor: string;
 	fontFamily: string;
 	fontScale: string;
+	fontWeight?: string;
 	logoScale: string;
 	logoDisplay: string;
 	/** With no logo: the name's letters as a badge (true) or no badge (false). The API sends logo_avatar. */

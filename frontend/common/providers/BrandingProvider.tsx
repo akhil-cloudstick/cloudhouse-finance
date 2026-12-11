@@ -63,6 +63,7 @@ export type BrandingValue = {
 	sidebarColor: string;
 	fontFamily: string;
 	fontScale: string;
+	fontWeight?: string;
 	logoScale: string;
 	logoDisplay: string;
 	/** With no logo: the name's letters as a badge (true) or no badge (false). */
@@ -126,6 +127,7 @@ const FALLBACK: Omit<BrandingValue, "hasModule" | "hasLanguage" | "refresh" | "l
 	sidebarColor: "",
 	fontFamily: "",
 	fontScale: "",
+	fontWeight: "",
 	logoScale: "",
 	logoDisplay: "",
 	logoAvatar: true,
@@ -287,6 +289,7 @@ export function BrandingProvider({ children }: BrandingProviderProps) {
 					sidebarColor: b.sidebarColor || "",
 					fontFamily: b.fontFamily || "",
 					fontScale: b.fontScale || "",
+					fontWeight: b.fontWeight || "",
 					logoScale: b.logoScale || "",
 					logoDisplay: b.logoDisplay || "",
 					logoAvatar: (b.logoAvatar ?? b.logo_avatar) !== false,
@@ -307,6 +310,7 @@ export function BrandingProvider({ children }: BrandingProviderProps) {
 					secondary: next.secondaryColor,
 					fontFamily: next.fontFamily,
 					fontScale: next.fontScale,
+					fontWeight: next.fontWeight,
 					navText: next.navTextColor,
 					onBrandText: next.onBrandTextColor,
 				};
@@ -367,6 +371,7 @@ export function BrandingProvider({ children }: BrandingProviderProps) {
 				sidebarColor: pub.sidebarColor || "",
 				fontFamily: pub.fontFamily || "",
 				fontScale: pub.fontScale || "",
+				fontWeight: pub.fontWeight || "",
 				logoScale: pub.logoScale || "",
 				logoDisplay: pub.logoDisplay || "",
 				logoAvatar: (pub.logoAvatar ?? pub.logo_avatar) !== false,
@@ -382,6 +387,7 @@ export function BrandingProvider({ children }: BrandingProviderProps) {
 				secondary: pub.secondaryColor,
 				fontFamily: pub.fontFamily,
 				fontScale: pub.fontScale,
+				fontWeight: pub.fontWeight,
 				navText: pub.navTextColor,
 				onBrandText: pub.onBrandTextColor,
 			};

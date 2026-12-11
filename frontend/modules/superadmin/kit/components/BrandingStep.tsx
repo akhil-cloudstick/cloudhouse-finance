@@ -21,8 +21,10 @@ import {
   DEFAULT_BRAND_COLOR,
   DEFAULT_FONT_FAMILY,
   DEFAULT_FONT_SCALE,
+  DEFAULT_FONT_WEIGHT,
   FONT_FAMILIES,
   FONT_SCALES,
+  FONT_WEIGHTS,
   hexContrast,
   resolveBrandColors,
 } from "../common/appTheme";
@@ -69,6 +71,8 @@ export type BrandingDraft = {
   logoAvatar?: boolean;
   fontFamily: string;
   fontScale: string;
+  /** Body text weight: regular | medium | bold. Absent = regular. */
+  fontWeight?: string;
   layout: HeaderLayout;
   /** The short name and subtitle — Step 1's fields, also typed in the preview. */
   shortName: string;
@@ -676,6 +680,14 @@ export default function BrandingStep({ draft, onChange, savedLogoUrl, businessNa
               onChange={(v) => set({ fontScale: v })}
             />
           </div>
+          <div className="bs-line">
+            <span>Text weight</span>
+            <Seg
+              value={draft.fontWeight ?? DEFAULT_FONT_WEIGHT}
+              options={Object.keys(FONT_WEIGHTS).map((k) => [k, titleCase(k)] as [string, string])}
+              onChange={(v) => set({ fontWeight: v })}
+            />
+          </div>
         </section>
       </div>
 
@@ -690,6 +702,7 @@ export default function BrandingStep({ draft, onChange, savedLogoUrl, businessNa
              * business's font and text size, so the preview follows them too. */
             "--brand-font-family": (preview.fonts ?? FONT_FAMILIES)[draft.fontFamily] ?? (preview.fonts ?? FONT_FAMILIES)[preview.defaultFont ?? DEFAULT_FONT_FAMILY],
             "--brand-font-scale": String(FONT_SCALES[draft.fontScale] ?? FONT_SCALES[DEFAULT_FONT_SCALE]),
+            "--brand-font-weight": String(FONT_WEIGHTS[draft.fontWeight ?? DEFAULT_FONT_WEIGHT] ?? FONT_WEIGHTS[DEFAULT_FONT_WEIGHT]),
           } as CSSProperties
         }
       >

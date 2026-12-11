@@ -493,6 +493,8 @@ export function NewLoanPage({ customerId, editLoanNumber }: NewLoanPageProps = {
   // A Fixed-Amount scheme is limited too: its ceiling is a fixed rate per gram of net weight, whatever the gold is worth.
   const isFixedScheme = !!sch && sch.eligibilityMethod === "fixed_amount";
   const ltvBased = !sch || sch.ltvBased || isFixedScheme;
+  // A published rate stays in force until someone changes it, so any rate will do (not only today's); a Fixed-Amount scheme needs none at all.
+  const rateReady = isFixedScheme || !!rates;
   const eligible = sch && isFixedScheme ? sch.fixedRatePerGram * totalWeight : sch && ltvBased ? (totalGross * sch.ltv) / 100 : 0;
 	// Clear a stale manual override whenever the eligible amount it was based
 	// on changes (ornaments edited, scheme swapped, rates refreshed) — the
@@ -1011,8 +1013,8 @@ export function NewLoanPage({ customerId, editLoanNumber }: NewLoanPageProps = {
 			setPrincipalOverride(String(principal));
 			toast(`Loan amount rounded off to ${fmt(principal)}`);
 		}
-		if (!isTodaySet) {
-			toast("Today's gold rate must be set before creating a loan.");
+		if (!rateReady) {
+			toast("A gold rate must be set before creating a loan.");
 			setShakeRateBanner(false);
 			requestAnimationFrame(() => setShakeRateBanner(true));
 			return;
@@ -1114,7 +1116,7 @@ export function NewLoanPage({ customerId, editLoanNumber }: NewLoanPageProps = {
         ? <><h1>Edit Loan — {editLoanNumber}</h1><p>Correct the scheme, amount, ornaments and storage of this loan. The customer cannot be changed.</p></>
         : <><h1>New Gold Loan</h1><p>Select a verified customer, choose a scheme, and record pledged ornaments</p></>}</div></div>
 			<hr className="gold-rule" style={{ margin: "4px 0 18px" }} />
-      {!isTodaySet && !isEdit && (
+      {!rateReady && !isEdit && (
 				<div
 					className={`notice${shakeRateBanner ? " shake-attention" : ""}`}
 					style={{ borderColor: "var(--red)", marginBottom: 16, flexDirection: "column", alignItems: "stretch", gap: 10 }}
@@ -1496,7 +1498,7 @@ export function NewLoanPage({ customerId, editLoanNumber }: NewLoanPageProps = {
 						<button className="btn ghost" onClick={saveDraftNow} disabled={savingDraft}>
 							{savingDraft ? "Saving…" : draftId ? "Update Draft" : "Save Draft"}
 						</button>
-						<button className="btn" onClick={submitNewLoan} disabled={submitting || !isTodaySet} title={!isTodaySet ? "Today's gold rate must be set before creating a loan." : undefined}>
+						<button className="btn" onClick={submitNewLoan} disabled={submitting || !rateReady} title={!rateReady ? "A gold rate must be set before creating a loan." : undefined}>
 							<Icon name="check" /> {submitting ? "Submitting…" : "Submit for Approval"}
 						</button>
             </>)}
@@ -1507,7 +1509,7 @@ export function NewLoanPage({ customerId, editLoanNumber }: NewLoanPageProps = {
 					<div className="card gtop"><div className="hd"><h3>Valuation</h3></div>
 						<div className="bd" style={{ fontSize: 13.5 }}>
 							<div style={{ display: "flex", justifyContent: "space-between", padding: "5px 0" }}><span>Total net weight</span><b>{totalWeight.toFixed(3)} g</b></div>
-							<div style={{ display: "flex", justifyContent: "space-between", padding: "5px 0" }}><span>Gross gold value</span><b>{fmt(totalGross)}</b></div>
+							{!isFixedScheme && <div style={{ display: "flex", justifyContent: "space-between", padding: "5px 0" }}><span>Gross gold value</span><b>{fmt(totalGross)}</b></div>}
               {isFixedScheme && sch && (
 							<>
 							<div style={{ display: "flex", justifyContent: "space-between", padding: "5px 0" }}><span>Fixed rate per gram</span><b>{fmt(sch.fixedRatePerGram)}</b></div>

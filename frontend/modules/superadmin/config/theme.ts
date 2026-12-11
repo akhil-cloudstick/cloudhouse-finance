@@ -235,11 +235,19 @@ export const DEFAULT_FONT_FAMILY = "inter";
 
 /** Base font-size multiplier per scale preset, applied as --brand-font-scale. */
 export const FONT_SCALES: Record<string, number> = {
-	compact: 0.9375, // ~15px base if the page's default is 16px
+	compact: 0.9,
 	default: 1,
-	comfortable: 1.0625,
+	comfortable: 1.12,
+	large: 1.25,
 };
 export const DEFAULT_FONT_SCALE = "default";
+/** Body text weight per preset, applied as --brand-font-weight. */
+export const FONT_WEIGHTS: Record<string, number> = {
+	regular: 400,
+	medium: 500,
+	bold: 600,
+};
+export const DEFAULT_FONT_WEIGHT = "regular";
 
 /* --- Logo slot ---------------------------------------------------------------
  *
@@ -288,6 +296,7 @@ export type BrandTheme = {
 	secondary?: string | null;
 	fontFamily?: string | null;
 	fontScale?: string | null;
+	fontWeight?: string | null;
 };
 
 /**
@@ -395,6 +404,8 @@ export function applyBrandTheme(theme: string | null | undefined | BrandTheme): 
 	root.style.setProperty("--brand-font-family", fontFamily);
 	const fontScale = FONT_SCALES[t.fontScale || ""] ?? FONT_SCALES[DEFAULT_FONT_SCALE];
 	root.style.setProperty("--brand-font-scale", String(fontScale));
+	const fontWeight = FONT_WEIGHTS[t.fontWeight || ""] ?? FONT_WEIGHTS[DEFAULT_FONT_WEIGHT];
+	root.style.setProperty("--brand-font-weight", String(fontWeight));
 }
 
 /* applyFavicon swaps the browser tab icon to a business's own logo.

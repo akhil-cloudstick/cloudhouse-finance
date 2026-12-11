@@ -423,9 +423,10 @@ func SaveLoan(ctx context.Context, in CreateInput) (*models.Loan, error) {
 	if err != nil {
 		return nil, common.NewBadRequest("scheme does not exist")
 	}
-	rate, err := common.FindLatest(ctx)
+	fixedScheme := sch.EligibilityMethod == commonModels.EligibilityMethodFixedAmount
+	rate, err := latestRateFor(ctx, fixedScheme)
 	if err != nil {
-		return nil, common.NewBadRequest("no gold rate has been published yet")
+		return nil, err
 	}
 	// a published rate stays in force until someone changes it, so an older one is fine; `rate` is still used below
 	ornaments := make([]models.Ornament, 0, len(in.Ornaments))
@@ -441,7 +442,7 @@ func SaveLoan(ctx context.Context, in CreateInput) (*models.Loan, error) {
 		if o.Quantity <= 0 {
 			o.Quantity = 1
 		}
-		if err := valueOrnament(&o, rate); err != nil {
+		if err := valueOrnamentFor(&o, rate, fixedScheme); err != nil {
 			return nil, err
 		}
 		ornaments = append(ornaments, o)

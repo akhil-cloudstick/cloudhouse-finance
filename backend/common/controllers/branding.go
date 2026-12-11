@@ -25,6 +25,7 @@ func publicOf(t *commonModels.Tenant, logoURL string) commonModels.Public {
 		SidebarColor:     t.SidebarColor,
 		FontFamily:       t.FontFamily,
 		FontScale:        t.FontScale,
+		FontWeight:       t.FontWeight,
 		LogoScale:        t.LogoScale,
 		LogoDisplay:      t.LogoDisplay,
 		LogoAvatar:       t.LogoAvatar,
@@ -55,6 +56,9 @@ func publicOf(t *commonModels.Tenant, logoURL string) commonModels.Public {
 	if p.FontScale == "" {
 		p.FontScale = "default"
 	}
+	if p.FontWeight == "" {
+		p.FontWeight = "regular"
+	}
 	if p.LogoScale == "" {
 		p.LogoScale = "default"
 	}
@@ -67,7 +71,7 @@ func publicOf(t *commonModels.Tenant, logoURL string) commonModels.Public {
 func defaultPublic() commonModels.Public {
 	return commonModels.Public{
 		Name: "CloudHouse Finance", LegalName: "CloudHouse Finance", ShortName: "CloudHouse Finance", BrandColor: "#6054bf",
-		FontFamily: "inter", FontScale: "default",
+		FontFamily: "inter", FontScale: "default", FontWeight: "regular",
 		LogoScale: "default", LogoDisplay: "transparent", LogoAvatar: true,
 	}
 }

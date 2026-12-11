@@ -158,11 +158,19 @@ export const DEFAULT_FONT_FAMILY = "inter";
 
 /** Base font-size multiplier per scale preset, applied as --brand-font-scale. */
 export const FONT_SCALES: Record<string, number> = {
-  compact: 0.9375,
+  compact: 0.9,
   default: 1,
-  comfortable: 1.0625,
+  comfortable: 1.12,
+  large: 1.25,
 };
 export const DEFAULT_FONT_SCALE = "default";
+/** Body text weight per preset, applied as --brand-font-weight. */
+export const FONT_WEIGHTS: Record<string, number> = {
+  regular: 400,
+  medium: 500,
+  bold: 600,
+};
+export const DEFAULT_FONT_WEIGHT = "regular";
 
 // LogoScale/LogoDisplay presets must stay in sync with backend profile.go's knownLogoScales/knownLogoDisplays.
 // Range goes up to 1.7x: a real tenant needed an 80px logo against this app's 48px base slot, beyond the old 1.25 cap.
@@ -194,6 +202,7 @@ export type BrandTheme = {
   secondary?: string | null;
   fontFamily?: string | null;
   fontScale?: string | null;
+  fontWeight?: string | null;
   /** Text on the sidebar ground; empty = automatic (see autoTextColor). */
   navText?: string | null;
   /** Text on primary-colour fills; empty = automatic. */
@@ -335,6 +344,8 @@ export function applyBrandTheme(theme: string | null | undefined | BrandTheme): 
   root.style.setProperty("--brand-font-family", fontFamily);
   const fontScale = FONT_SCALES[t.fontScale || ""] ?? FONT_SCALES[DEFAULT_FONT_SCALE];
   root.style.setProperty("--brand-font-scale", String(fontScale));
+  const fontWeight = FONT_WEIGHTS[t.fontWeight || ""] ?? FONT_WEIGHTS[DEFAULT_FONT_WEIGHT];
+  root.style.setProperty("--brand-font-weight", String(fontWeight));
 }
 
 // Installs the tab icon and LATCHES it: a MutationObserver re-appends ours whenever something else inserts a later <link rel="icon">, since browsers use the last one in tree order. An empty href is a no-op, not a clear. Prefer applyBrandFavicon below (turns a raw logo into a tab-size-visible icon).

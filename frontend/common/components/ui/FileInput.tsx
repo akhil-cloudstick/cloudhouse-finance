@@ -38,7 +38,7 @@ export function FileInput({
 
 	const label = (
 		<>
-			<span className="fi-name" style={{ color: value ? "var(--nav)" : "var(--muted)" }}>
+			<span className="fi-name" style={{ color: value ? "var(--ink)" : "var(--muted)" }}>
 				{value ? value.name : placeholder}
 			</span>
 			<Icon name={camera ? "camera" : "doc"} className="fi-ic" />

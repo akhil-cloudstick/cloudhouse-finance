@@ -164,6 +164,7 @@ html {
 body {
   font-family: var(--brand-font-family), var(--font-sans), 'Inter', sans-serif;
   font-size: calc(1em * var(--brand-font-scale));
+  font-weight: var(--brand-font-weight, 400);
   color: var(--ink);
   background: var(--bg);
   min-height: var(--app-h);
@@ -432,6 +433,7 @@ h3,
   color: color-mix(in oklab, var(--nav-fg) 70%, transparent);
   text-decoration: none;
   font-size: calc(14px * var(--brand-font-scale));
+  font-weight: var(--brand-font-weight, 400);
   letter-spacing: .02em;
   border: 1px solid transparent;
   transition: background .15s, color .15s;

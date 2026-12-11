@@ -67,14 +67,47 @@ func valueOrnament(o *models.Ornament, gr *commonModels.GoldRate) error {
 	return nil
 }
 
+// A Fixed-Amount loan is limited by net weight alone, so it needs no gold rate and no purity: when there is no usable rate
+// the ornament is valued at zero and only its weights are kept. Every other loan is valued exactly as before.
+func valueOrnamentFor(o *models.Ornament, gr *commonModels.GoldRate, fixed bool) error {
+	if !fixed {
+		return valueOrnament(o, gr)
+	}
+	if o.GrossWeight <= 0 {
+		return common.NewBadRequest("gross weight must be greater than zero")
+	}
+	if gr != nil && valueOrnament(o, gr) == nil {
+		return nil
+	}
+	o.NetWeight = math.Round((o.GrossWeight-o.DeductionWeight)*1000) / 1000
+	if o.NetWeight < 0 {
+		o.NetWeight = 0
+	}
+	o.GoldValue = 0
+	return nil
+}
+
+// latestRateFor is the latest published rate; a Fixed-Amount loan carries on without one.
+func latestRateFor(ctx context.Context, fixed bool) (*commonModels.GoldRate, error) {
+	rate, err := common.FindLatest(ctx)
+	if err != nil {
+		if fixed {
+			return nil, nil
+		}
+		return nil, common.NewBadRequest("no gold rate has been published yet")
+	}
+	return rate, nil
+}
+
 func addOrnament(ctx context.Context, loanID uint, in AddOrnamentInput) (*models.Loan, error) {
 	l, err := findLoanByID(ctx, loanID)
 	if err != nil {
 		return nil, common.NewNotFound("loan not found")
 	}
-	rate, err := common.FindLatest(ctx)
+	fixed := l.SchemeEligibilityMethod == commonModels.EligibilityMethodFixedAmount
+	rate, err := latestRateFor(ctx, fixed)
 	if err != nil {
-		return nil, common.NewBadRequest("no gold rate has been published yet")
+		return nil, err
 	}
 	o := models.Ornament{
 		LoanID:          loanID,
@@ -88,7 +121,7 @@ func addOrnament(ctx context.Context, loanID uint, in AddOrnamentInput) (*models
 	if o.Quantity <= 0 {
 		o.Quantity = 1
 	}
-	if err := valueOrnament(&o, rate); err != nil {
+	if err := valueOrnamentFor(&o, rate, fixed); err != nil {
 		return nil, err
 	}
 	if err := insertOrnament(ctx, &o); err != nil {
@@ -145,9 +178,13 @@ func updateOrnament(ctx context.Context, ornamentID uint, in UpdateOrnamentInput
 	if err != nil {
 		return nil, common.NewNotFound("ornament not found")
 	}
-	rate, err := common.FindLatest(ctx)
+	fixed := false
+	if ol, lerr := findLoanByID(ctx, o.LoanID); lerr == nil {
+		fixed = ol.SchemeEligibilityMethod == commonModels.EligibilityMethodFixedAmount
+	}
+	rate, err := latestRateFor(ctx, fixed)
 	if err != nil {
-		return nil, common.NewBadRequest("no gold rate has been published yet")
+		return nil, err
 	}
 	prevPurity, prevNet, prevValue := o.Purity, o.NetWeight, o.GoldValue
 	o.Name = in.Name
@@ -159,7 +196,7 @@ func updateOrnament(ctx context.Context, ornamentID uint, in UpdateOrnamentInput
 	if o.Quantity <= 0 {
 		o.Quantity = 1
 	}
-	if err := valueOrnament(o, rate); err != nil {
+	if err := valueOrnamentFor(o, rate, fixed); err != nil {
 		return nil, err
 	}
 	// An ornament whose purity and net weight are unchanged keeps the value it was given when saved: re-valuing it at

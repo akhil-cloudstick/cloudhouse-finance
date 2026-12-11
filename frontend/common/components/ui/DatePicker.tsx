@@ -155,7 +155,7 @@ export function DatePicker({
 				disabled={disabled}
 				onClick={() => setOpen((o) => !o)}
 			>
-				<span style={{ color: value ? "var(--nav)" : "var(--muted)" }}>
+				<span style={{ color: value ? "var(--ink)" : "var(--muted)" }}>
 					{selected ? fmtDate(toISO(selected)) : placeholder}
 				</span>
 				<Icon name="cal" className="cal-ic" />

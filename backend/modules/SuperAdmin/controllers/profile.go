@@ -20,7 +20,8 @@ var brandColorPattern = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
 
 var (
 	knownFontFamilies = []string{"inter", "system", "lora", "poppins"}
-	knownFontScales   = []string{"compact", "default", "comfortable"}
+	knownFontScales   = []string{"compact", "default", "comfortable", "large"}
+	knownFontWeights  = []string{"regular", "medium", "bold"}
 	knownLogoScales   = []string{"small", "default", "large", "xlarge"}
 	knownLogoDisplays = []string{"transparent", "light-pad", "dark-pad"}
 )
@@ -43,6 +44,7 @@ type ThemeInput struct {
 	SidebarColor     string
 	FontFamily       string
 	FontScale        string
+	FontWeight       string
 	LogoScale        string
 	LogoDisplay      string
 	NavTextColor     string
@@ -81,6 +83,7 @@ type setBrandingRequest struct {
 	SidebarColor     string `json:"sidebar_color"`
 	FontFamily       string `json:"font_family"`
 	FontScale        string `json:"font_scale"`
+	FontWeight       string `json:"font_weight"`
 	LogoScale        string `json:"logo_scale"`
 	LogoDisplay      string `json:"logo_display"`
 	NavTextColor     string `json:"nav_text_color"`
@@ -166,6 +169,7 @@ func setTheme(ctx context.Context, actor *models.SuperAdminUser, id uint, in The
 	}
 	fontFamily := strings.TrimSpace(strings.ToLower(in.FontFamily))
 	fontScale := strings.TrimSpace(strings.ToLower(in.FontScale))
+	fontWeight := strings.TrimSpace(strings.ToLower(in.FontWeight))
 	logoScale := strings.TrimSpace(strings.ToLower(in.LogoScale))
 	logoDisplay := strings.TrimSpace(strings.ToLower(in.LogoDisplay))
 	if !oneOf(fontFamily, knownFontFamilies) {
@@ -173,6 +177,10 @@ func setTheme(ctx context.Context, actor *models.SuperAdminUser, id uint, in The
 	}
 	if !oneOf(fontScale, knownFontScales) {
 		return nil, common.NewBadRequest("unknown font scale")
+	}
+	// a caller that does not send a weight (the ERP console, older apps) keeps what the business has
+	if fontWeight != "" && !oneOf(fontWeight, knownFontWeights) {
+		return nil, common.NewBadRequest("unknown font weight")
 	}
 	if !oneOf(logoScale, knownLogoScales) {
 		return nil, common.NewBadRequest("unknown logo scale")
@@ -198,6 +206,9 @@ func setTheme(ctx context.Context, actor *models.SuperAdminUser, id uint, in The
 	t.SidebarColor = sidebar
 	t.FontFamily = fontFamily
 	t.FontScale = fontScale
+	if fontWeight != "" {
+		t.FontWeight = fontWeight
+	}
 	t.LogoScale = logoScale
 	t.LogoDisplay = logoDisplay
 	t.NavTextColor = navText
@@ -516,6 +527,7 @@ func SetBranding(c echo.Context) error {
 		SidebarColor:     req.SidebarColor,
 		FontFamily:       req.FontFamily,
 		FontScale:        req.FontScale,
+		FontWeight:       req.FontWeight,
 		LogoScale:        req.LogoScale,
 		LogoDisplay:      req.LogoDisplay,
 		NavTextColor:     req.NavTextColor,

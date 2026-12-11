@@ -21,6 +21,16 @@ Entry format:
 
 <!-- New entries go below this line, newest first. -->
 
+## 2026-12-11 — Branding: bigger Text size steps, new Text weight option; dropdown text no longer white on a white secondary colour
+- By: Claude · Commit: develop (typography)
+- Files: **kit** (kit/config/theme.ts, kit/common/appTheme.ts, kit/components/BrandingStep.tsx, kit/styles/branding-step.css — the ERP kit was edited first and copied here),
+  frontend/common/config/theme.ts, frontend/modules/superadmin/config/theme.ts, frontend/modules/superadmin/components/BusinessWizard.tsx,
+  frontend/common/providers/BrandingProvider.tsx, frontend/common/styles/app.css, frontend/common/components/ui/{Select,DatePicker,FileInput}.tsx
+- API: `font_scale` accepts `large` too (compact 0.9 / default 1 / comfortable 1.12 / large 1.25); new `font_weight` (`regular` | `medium` | `bold`) on the branding request and response; an omitted `font_weight` keeps the stored value
+- Migration: backend/migrations/0092_tenant_font_weight.sql (add-only)
+- Notes: the ERP kit already has the same files; the ERP gold BusinessWizard still needs the fontWeight state/payload (same as superadmin BusinessWizard). POS kit copy not updated yet.
+- Ported to ERP: no
+
 ## 2026-12-11 — New "Fixed-Amount Gold Schemes" module grant; Branding font size now scales the whole app; login panels get a matching border
 - By: Claude · Commit: develop (see git log, "fixed-amount schemes")
 - Files: backend/common/models/tenant_branding.go, frontend/modules/superadmin/utils/dashboardHelpers.ts,
