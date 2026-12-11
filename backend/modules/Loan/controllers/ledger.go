@@ -359,6 +359,11 @@ func buildLoanLedger(l *models.Loan, payments []models.LoanPayment, topUps []mod
 		if l.ServiceChargeAmount > 0 {
 			out = append(out, LoanLedgerEntry{Kind: "service-charge", Key: "service-charge", Date: ledgerDate(date), Amount: l.ServiceChargeAmount, Balance: ledgerBalance(first)})
 		}
+		for i, c := range l.AdditionalChargesApplied {
+			if c.Amount > 0 {
+				out = append(out, LoanLedgerEntry{Kind: "service-charge", Key: fmt.Sprintf("additional-charge-%d", i), Date: ledgerDate(date), Amount: c.Amount, Balance: ledgerBalance(first), Note: c.Label})
+			}
+		}
 	}
 	for _, src := range sources {
 		switch src.kind {
@@ -385,10 +390,10 @@ func buildLoanLedger(l *models.Loan, payments []models.LoanPayment, topUps []mod
 				}
 			}
 			// A repayment is shown the way it paid the loan down: one credit row per component (processing fee,
-				// penal interest, interest, principal), each in the mode it was paid by. Components are met from
-				// the modes in order: cash first, then UPI, then bank transfer, and a mode that was not used is
-				// skipped, so the next one covers that part.
-				if comps := ledgerPaymentComponents(p); comps != nil {
+			// penal interest, interest, principal), each in the mode it was paid by. Components are met from
+			// the modes in order: cash first, then UPI, then bank transfer, and a mode that was not used is
+			// skipped, so the next one covers that part.
+			if comps := ledgerPaymentComponents(p); comps != nil {
 				type modePart struct {
 					mode   string
 					amount float64

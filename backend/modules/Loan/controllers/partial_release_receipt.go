@@ -3,6 +3,7 @@ package controllers
 import (
 	"cloudhouse/backend/auth"
 	common "cloudhouse/backend/common/controllers"
+	commonModels "cloudhouse/backend/common/models"
 	"cloudhouse/backend/modules/Loan/models"
 	"context"
 	"fmt"
@@ -136,7 +137,7 @@ func partialReleaseReceiptDataForRequest(ctx context.Context, req *models.LoanRe
 		}
 	}
 	ltv := 0.0
-	if l.EligibleLoanAmount > 0 && l.SchemeLTVPercent > 0 && l.TotalGoldValue > 0 {
+	if l.EligibleLoanAmount > 0 && l.SchemeLTVPercent > 0 && l.SchemeEligibilityMethod != commonModels.EligibilityMethodFixedAmount && l.TotalGoldValue > 0 {
 		ltv = (l.PrincipalAmount / l.TotalGoldValue) * 100
 	}
 	legalName, addressLine, _, _ := lenderProfile(ctx)

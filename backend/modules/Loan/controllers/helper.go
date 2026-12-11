@@ -18,6 +18,8 @@ func init() {
 func refreshSchemeLTV(ctx context.Context, l *models.Loan) {
 	if sch, err := common.FindSchemeByID(ctx, l.SchemeID); err == nil {
 		l.SchemeLTVPercent = sch.LTVPercent
+		l.SchemeEligibilityMethod = sch.EligibilityMethod
+		l.SchemeFixedRatePerGram = sch.FixedRatePerGram
 	}
 }
 
@@ -26,6 +28,8 @@ func applySchemeSnapshot(l *models.Loan, sch *commonModels.Scheme) {
 	l.SchemeInterestRate = sch.InterestRate
 	l.SchemeDurationMonths = sch.DurationMonths
 	l.SchemeLTVPercent = sch.LTVPercent
+	l.SchemeEligibilityMethod = sch.EligibilityMethod
+	l.SchemeFixedRatePerGram = sch.FixedRatePerGram
 	l.SchemeInterestMethod = sch.InterestMethod
 	l.SchemePenalRate = sch.PenalRate
 	l.SchemeRateTiers = append([]commonModels.RateTier(nil), sch.RateTiers...)

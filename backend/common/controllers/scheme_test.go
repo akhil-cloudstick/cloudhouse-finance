@@ -63,11 +63,11 @@ func TestValidateTiers_RejectsNegativeMinimumOnSingleRate(t *testing.T) {
 
 func TestSchemeValidateRequiresRateForSingleRate(t *testing.T) {
 	in := SchemeCreateInput{InterestMethod: "Monthly simple interest", DurationMonths: 12, LTVPercent: 75}
-	if schemeValidate(in) == nil {
+	if schemeValidate(&in) == nil {
 		t.Error("a single-rate scheme without a rate should be rejected")
 	}
 	in.InterestRate = 12
-	if err := schemeValidate(in); err != nil {
+	if err := schemeValidate(&in); err != nil {
 		t.Errorf("valid single-rate scheme rejected: %v", err)
 	}
 }

@@ -799,7 +799,7 @@ func enrichLoan(ctx context.Context, l *models.Loan) {
 		l.AuctionStage = stage
 	}
 	l.ApprovalWarning = sanctionWarning(ctx, l)
-	if sch, err := common.FindSchemeByID(ctx, l.SchemeID); err == nil {
+	if sch, err := common.FindSchemeByID(ctx, l.SchemeID); err == nil && sch.EligibilityMethod != commonModels.EligibilityMethodFixedAmount {
 		v := sch.LTVPercent
 		l.CurrentSchemeLTVPercent = &v
 	}

@@ -3,6 +3,7 @@ package controllers
 import (
 	"cloudhouse/backend/auth"
 	common "cloudhouse/backend/common/controllers"
+	commonModels "cloudhouse/backend/common/models"
 	"cloudhouse/backend/config"
 	"cloudhouse/backend/modules/Loan/models"
 	packet "cloudhouse/backend/modules/Packet/controllers"
@@ -97,15 +98,20 @@ func releaseAmountNeeded(ctx context.Context, req *models.LoanRequest, branchID 
 	if !req.IsPartial {
 		return common.RoundMoney(max(l.TotalOutstandingBalance, 0)), nil
 	}
-	remainingGoldValue, err := partialReleaseRemainingGoldValue(ctx, req)
+	remainingGoldValue, remainingNet, err := partialReleaseRemainingGoldValue(ctx, req)
 	if err != nil {
 		return 0, err
 	}
-	return common.RoundMoney(max(partialReleaseDrift(l.TotalOutstandingBalance, remainingGoldValue, l.SchemeLTVPercent), 0)), nil
+	return common.RoundMoney(max(partialReleaseDrift(l, remainingGoldValue, remainingNet), 0)), nil
 }
 
-func partialReleaseDrift(outstandingBalance, remainingGoldValue, ltvPercent float64) float64 {
-	return outstandingBalance - (remainingGoldValue * ltvPercent / 100)
+// partialReleaseDrift is how far the balance sits above what the gold left behind may carry: that is its share of the
+// gold value for an LTV scheme, or its net weight times the fixed rate for a Fixed-Amount scheme.
+func partialReleaseDrift(l *models.Loan, remainingGoldValue, remainingNet float64) float64 {
+	if l.SchemeEligibilityMethod == commonModels.EligibilityMethodFixedAmount {
+		return l.TotalOutstandingBalance - (remainingNet * l.SchemeFixedRatePerGram)
+	}
+	return l.TotalOutstandingBalance - (remainingGoldValue * l.SchemeLTVPercent / 100)
 }
 
 func SaveReleaseRequest(ctx context.Context, loanID uint, in ReleaseRequestInput) (*models.LoanRequest, error) {
@@ -481,8 +487,8 @@ func ApproveReleaseRequest(ctx context.Context, requestID uint, branchID *uint, 
 		}
 		conditionAlreadyMet := false
 		if req.IsPartial {
-			remainingGoldValue, gvErr := partialReleaseRemainingGoldValue(ctx, req)
-			if gvErr == nil && partialReleaseDrift(l.TotalOutstandingBalance, remainingGoldValue, l.SchemeLTVPercent) <= 0.01 {
+			remainingGoldValue, remainingNet, gvErr := partialReleaseRemainingGoldValue(ctx, req)
+			if gvErr == nil && partialReleaseDrift(l, remainingGoldValue, remainingNet) <= 0.01 {
 				conditionAlreadyMet = true
 			}
 		} else if l.TotalOutstandingBalance <= 0.01 {
@@ -566,11 +572,11 @@ func advanceReleaseRequestStage(ctx context.Context, req *models.LoanRequest, ac
 		}
 		// A request whose payment already covered the amount needed isn't re-checked against the live balance.
 		if req.IsPartial && !req.QuoteMet {
-			remainingGoldValue, err := partialReleaseRemainingGoldValue(ctx, req)
+			remainingGoldValue, remainingNet, err := partialReleaseRemainingGoldValue(ctx, req)
 			if err != nil {
 				return nil, err
 			}
-			drift := partialReleaseDrift(l.TotalOutstandingBalance, remainingGoldValue, l.SchemeLTVPercent)
+			drift := partialReleaseDrift(l, remainingGoldValue, remainingNet)
 			if drift > 0.01 {
 				return nil, common.NewConflict("balance is above the collateral — record a top-up")
 			}
@@ -624,10 +630,10 @@ func advanceReleaseRequestStage(ctx context.Context, req *models.LoanRequest, ac
 	return findLoanRequestByID(ctx, req.ID)
 }
 
-func partialReleaseRemainingGoldValue(ctx context.Context, req *models.LoanRequest) (float64, error) {
+func partialReleaseRemainingGoldValue(ctx context.Context, req *models.LoanRequest) (float64, float64, error) {
 	all, err := findAllByLoanID(ctx, req.LoanID)
 	if err != nil {
-		return 0, err
+		return 0, 0, err
 	}
 	selected := make(map[uint]bool, len(req.OrnamentSelections))
 	for _, sel := range req.OrnamentSelections {
@@ -642,18 +648,19 @@ func partialReleaseRemainingGoldValue(ctx context.Context, req *models.LoanReque
 	}
 	locked, err := ornamentsInOpenRelease(ctx, req.LoanID, active, req.ID)
 	if err != nil {
-		return 0, err
+		return 0, 0, err
 	}
-	var remaining float64
+	var remaining, remainingNet float64
 	for _, o := range all {
 		if o.ReleasedAt != nil {
 			continue
 		}
 		if !selected[o.ID] && !locked[o.ID] {
 			remaining += o.GoldValue
+			remainingNet += o.NetWeight
 		}
 	}
-	return remaining, nil
+	return remaining, remainingNet, nil
 }
 
 func completeRelease(ctx context.Context, loanID uint, branchID *uint, employeeID uint) (*models.Loan, error) {

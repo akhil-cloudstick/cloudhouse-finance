@@ -179,6 +179,9 @@ export type BackendLoan = {
 	schemeInterestRate: number;
 	schemeLtvPercent: number;
   currentSchemeLtvPercent?: number;
+	schemeEligibilityMethod?: string;
+	schemeFixedRatePerGram?: number;
+	additionalChargesApplied?: AppliedCharge[] | null;
 	schemeInterestMethod: string;
 	schemePenalRate: number;
 	openedDate: string;
@@ -341,6 +344,10 @@ export type LoanView = {
 	schemeName: string;
 	schemeRate: number;
 	schemeLtv: number;
+	schemeEligibilityMethod?: string;
+	schemeFixedRatePerGram?: number;
+	// The scheme's named extra charges as worked out on this loan when it was made.
+	additionalChargesApplied: AppliedCharge[];
   // The scheme's LTV now, as the server will check an edit against it (schemeLtv is the one frozen on the loan).
   currentSchemeLtv?: number;
 	schemeMethod: string;
@@ -1118,3 +1125,6 @@ export type IndemnityBondPreviewInput = {
   openedDate?: string; // "YYYY-MM-DD"; sent as opened_date, blank date lines without it
 	ornaments: { name: string; purity?: string; grossWeight: number; netWeight: number; value: number }[];
 };
+
+/* One of a scheme's named extra charges as worked out on a loan, frozen when the loan was made. */
+export type AppliedCharge = { label: string; type: string; value: number; mode: "WithheldFromPayout" | "AddedToPrincipal"; amount: number };

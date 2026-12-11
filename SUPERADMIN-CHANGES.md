@@ -21,6 +21,18 @@ Entry format:
 
 <!-- New entries go below this line, newest first. -->
 
+## 2026-12-11 — New "Fixed-Amount Gold Schemes" module grant; Branding font size now scales the whole app; login panels get a matching border
+- By: Claude · Commit: develop (see git log, "fixed-amount schemes")
+- Files: backend/common/models/tenant_branding.go, frontend/modules/superadmin/utils/dashboardHelpers.ts,
+  frontend/modules/superadmin/components/BusinessWizard.tsx (MODULE_HINTS), frontend/common/styles/app.css, frontend/common/styles/login.css (no kit change)
+- API: new module key `fixed_amount_scheme` in `KnownModules` (`/superadmin/catalogue`, `SetModules`); schemes gain `eligibility_method`
+  (`ltv` | `fixed_amount`), `fixed_rate_per_gram`, `additional_charges[]`; loans gain `scheme_eligibility_method`,
+  `scheme_fixed_rate_per_gram`, `additional_charges_applied[]`. See backend/API_CHANGES.md.
+- Migration: backend/migrations/0091_fixed_amount_schemes.sql (add-only)
+- Notes: the ERP Gold Finance console already has the label and hint (ERP commit "label and hint for the fixed_amount_scheme module grant").
+  Font size (`fontScale`) was always saved correctly; it only scaled body text. Plain px font sizes in app.css now read `--brand-font-scale`.
+- Ported to ERP: yes
+
 ## 2026-12-09 — Optional username/password popup before the superadmin pages open
 - By: akhil · Commit: 9c5e901b (akhil_dev)
 - Files: backend/modules/WebApp/controllers/web_static.go, backend/modules/WebApp/controllers/web_static_test.go,

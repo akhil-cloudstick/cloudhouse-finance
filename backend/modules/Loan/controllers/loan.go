@@ -166,13 +166,13 @@ type LoanFilter struct {
 	// Set instead of BankPledgeStatus when more than one pledge status is picked.
 	BankPledgeStatuses []string
 	// Names of the banks an active pledge must be with (any of them) — the Bank Pledge page's bank filter.
-	PledgeBanks []string
-	DueToday           bool
-	OnlyDefaulted      bool
-	Servicing          string
-	AllAuctionCases    bool
-	Limit              int
-	Offset             int
+	PledgeBanks     []string
+	DueToday        bool
+	OnlyDefaulted   bool
+	Servicing       string
+	AllAuctionCases bool
+	Limit           int
+	Offset          int
 }
 
 func parseDate(s string) (time.Time, error) {
@@ -218,6 +218,44 @@ func computeServiceChargeAmount(chargeType string, chargeValue, principalAmount 
 // chargeOnLoanPrincipal is the service charge of a loan whose principal is already known. A percentage charge added
 // to the principal was worked out on the amount the customer asked for, so it is taken back out of the principal
 // (principal = amount + amount*pct/100); otherwise it is worked out on the principal itself.
+// applySchemeCharges works out the scheme's named extra charges on a loan's base principal. They are frozen on the loan,
+// so editing the scheme later never changes an existing loan. It returns the rows and the total that is added to the principal.
+func applySchemeCharges(charges []commonModels.SchemeCharge, principal float64) ([]commonModels.AppliedCharge, float64) {
+	if len(charges) == 0 {
+		return nil, 0
+	}
+	out := make([]commonModels.AppliedCharge, 0, len(charges))
+	var added float64
+	for _, c := range charges {
+		amt := common.RoundMoney(computeServiceChargeAmount(c.Type, c.Value, principal))
+		out = append(out, commonModels.AppliedCharge{Label: c.Label, Type: c.Type, Value: c.Value, Mode: c.Mode, Amount: amt})
+		if c.Mode == commonModels.ServiceChargeModeAddedToPrincipal {
+			added += amt
+		}
+	}
+	return out, added
+}
+
+// additionalChargesTotal is every named extra charge on the loan, collected either way.
+func additionalChargesTotal(l *models.Loan) float64 {
+	var t float64
+	for _, c := range l.AdditionalChargesApplied {
+		t += c.Amount
+	}
+	return common.RoundMoney(t)
+}
+
+// additionalChargesAdded is the part of them that sits inside the principal.
+func additionalChargesAdded(l *models.Loan) float64 {
+	var t float64
+	for _, c := range l.AdditionalChargesApplied {
+		if c.Mode == commonModels.ServiceChargeModeAddedToPrincipal {
+			t += c.Amount
+		}
+	}
+	return common.RoundMoney(t)
+}
+
 func chargeOnLoanPrincipal(mode, chargeType string, chargeValue, principal float64) float64 {
 	if mode == commonModels.ServiceChargeModeAddedToPrincipal && chargeType == commonModels.ServiceChargeTypePercent {
 		return principal * chargeValue / (100 + chargeValue)
@@ -332,7 +370,21 @@ func recalculateTotals(l *models.Loan, ornaments []models.Ornament) {
 	l.TotalNetWeight = totalNet
 	l.TotalGoldValue = totalValue
 	// A scheme that is not based on gold LTV has no eligible amount; the gold value is still kept for releases.
-	l.EligibleLoanAmount = totalValue * (l.SchemeLTVPercent / 100)
+	switch l.SchemeEligibilityMethod {
+	case commonModels.EligibilityMethodFixedAmount:
+		// a fixed rupee value per gram, independent of the gold rate and purity
+		l.EligibleLoanAmount = l.SchemeFixedRatePerGram * totalNet
+	default: // "ltv", and empty on loans made before this existed
+		l.EligibleLoanAmount = totalValue * (l.SchemeLTVPercent / 100)
+	}
+}
+
+// schemeCapped says whether the loan's scheme puts a ceiling on the amount at all.
+func schemeCapped(l *models.Loan) bool {
+	if l.SchemeEligibilityMethod == commonModels.EligibilityMethodFixedAmount {
+		return true
+	}
+	return l.SchemeLTVPercent > 0
 }
 
 func SaveLoan(ctx context.Context, in CreateInput) (*models.Loan, error) {
@@ -375,10 +427,7 @@ func SaveLoan(ctx context.Context, in CreateInput) (*models.Loan, error) {
 	if err != nil {
 		return nil, common.NewBadRequest("no gold rate has been published yet")
 	}
-	now := time.Now()
-	if rate.Date.Year() != now.Year() || rate.Date.YearDay() != now.YearDay() {
-		return nil, common.NewBadRequest("publish today's gold rate first")
-	}
+	// a published rate stays in force until someone changes it, so an older one is fine; `rate` is still used below
 	ornaments := make([]models.Ornament, 0, len(in.Ornaments))
 	for _, oi := range in.Ornaments {
 		o := models.Ornament{
@@ -435,8 +484,12 @@ func SaveLoan(ctx context.Context, in CreateInput) (*models.Loan, error) {
 	if rec.ServiceChargeMode == commonModels.ServiceChargeModeAddedToPrincipal && rec.ServiceChargeAmount > 0 {
 		finalPrincipal = common.RoundMoney(in.PrincipalAmount + rec.ServiceChargeAmount)
 	}
+	// the scheme's named extra charges, each withheld from the payout or added to the principal as the scheme says
+	var extraAdded float64
+	rec.AdditionalChargesApplied, extraAdded = applySchemeCharges(sch.AdditionalCharges, in.PrincipalAmount)
+	finalPrincipal = common.RoundMoney(finalPrincipal + extraAdded)
 	// a paisa of slack: the screen rounds the eligible amount to 2 decimals from its own float sum
-	if rec.SchemeLTVPercent > 0 && common.RoundMoney(in.PrincipalAmount) > common.RoundMoney(rec.EligibleLoanAmount)+0.01 {
+	if schemeCapped(rec) && common.RoundMoney(in.PrincipalAmount) > common.RoundMoney(rec.EligibleLoanAmount)+0.01 {
 		return nil, common.NewBadRequest("principal amount cannot exceed the eligible loan amount")
 	}
 	rec.EligibleLoanAmount = common.RoundMoney(rec.EligibleLoanAmount)
@@ -764,7 +817,8 @@ func updateLoanFields(ctx context.Context, loanID uint, in UpdateLoanInput) (*mo
 			capped = l.PrincipalAmount / (1 + l.ServiceChargeValue/100)
 		}
 	}
-	if l.SchemeLTVPercent > 0 && common.RoundMoney(capped) > common.RoundMoney(l.EligibleLoanAmount)+0.01 {
+	capped -= additionalChargesAdded(l)
+	if schemeCapped(l) && common.RoundMoney(capped) > common.RoundMoney(l.EligibleLoanAmount)+0.01 {
 		return nil, common.NewBadRequest(fmt.Sprintf("principal amount ₹%.2f cannot exceed the eligible loan amount ₹%.2f (based on scheme LTV)", capped, l.EligibleLoanAmount))
 	}
 	if in.SchemeID != nil || in.PrincipalAmount != nil || chargeMode != "" {
@@ -866,14 +920,14 @@ func disbursedLoanEdit(ctx context.Context, l *models.Loan, in UpdateLoanInput) 
 		}
 		newScheme = sch
 	}
-		ups, err := activeTopUpsInOrder(ctx, config.DB.WithContext(ctx), l.ID)
-		if err != nil {
-			return nil, err
-		}
-		var topUpSum float64
-		for _, t := range ups {
-			topUpSum = common.RoundMoney(topUpSum + t.Amount)
-		}
+	ups, err := activeTopUpsInOrder(ctx, config.DB.WithContext(ctx), l.ID)
+	if err != nil {
+		return nil, err
+	}
+	var topUpSum float64
+	for _, t := range ups {
+		topUpSum = common.RoundMoney(topUpSum + t.Amount)
+	}
 	edit := &EditDisbursementInput{CashAmount: in.CashAmount, UpiAmount: in.UpiAmount, BankTransferAmount: in.BankTransferAmount, BankID: in.BankID}
 	// the opening date of a paid-out loan is its disbursement date: moving it shifts the due date and redoes the interest
 	if in.OpenedDate != nil && dayOf(*in.OpenedDate) != dayOf(l.OpenedDate) {
@@ -1834,13 +1888,13 @@ func UpdateLoan(c echo.Context) error {
 	}
 	actorEmployeeID, actorRole, _ := auth.ActorFromContext(c)
 	rec, err := updateLoan(auth.RequestContext(c), loanID, UpdateLoanInput{
-		SchemeID:        req.SchemeID,
-		PrincipalAmount: req.PrincipalAmount,
+		SchemeID:          req.SchemeID,
+		PrincipalAmount:   req.PrincipalAmount,
 		ServiceChargeMode: req.ServiceChargeMode,
-		OpenedDate:      openedOn,
-		OverallPhotoURL: req.OverallPhotoURL,
-		AdditionalInfo:  req.AdditionalInfo,
-		CashAmount:      req.CashAmount, UpiAmount: req.UpiAmount, BankTransferAmount: req.BankTransferAmount, BankID: req.BankID,
+		OpenedDate:        openedOn,
+		OverallPhotoURL:   req.OverallPhotoURL,
+		AdditionalInfo:    req.AdditionalInfo,
+		CashAmount:        req.CashAmount, UpiAmount: req.UpiAmount, BankTransferAmount: req.BankTransferAmount, BankID: req.BankID,
 		BranchID: req.BranchID, LockerID: req.LockerID, AdjustFollowing: req.AdjustFollowing,
 		ReversePacket: req.ReversePacket, RestorePartial: req.RestorePartial,
 		ActorEmployeeID: actorEmployeeID,

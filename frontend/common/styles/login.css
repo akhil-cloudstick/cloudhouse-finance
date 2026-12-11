@@ -13,6 +13,9 @@
    tokens are simply inherited and there is now one palette, not two. */
 
 .login-page {
+  /* One neutral edge for both panels. It is taken from the text colour, not from the brand or secondary colour, so it
+     stays visible whether the business picked a light or a dark secondary. */
+  --login-edge: color-mix(in oklab, var(--ink) 22%, transparent);
   font-family: var(--brand-font-family), var(--font-sans), 'Inter', sans-serif;
   font-size: calc(1em * var(--brand-font-scale));
   color: var(--ink);
@@ -64,6 +67,7 @@
    * tenant-coloured field remains, matching the reference exactly. */
   background: linear-gradient(160deg, var(--nav-2) 0%, var(--nav) 100%);
   color: var(--nav-fg);
+  border: 1px solid var(--login-edge);
   border-radius: 14px 0 0 14px;
   padding: 48px 40px;
   display: flex;
@@ -188,6 +192,9 @@
 /* ── form card ──────────────────────────────────────────────── */
 .login-page .card {
   background: var(--card);
+  /* its own edge: the global .card rule's brand-tinted border must not leak in; the shared seam is drawn once, by the brand panel */
+  border: 1px solid var(--login-edge);
+  border-left-width: 0;
   border-radius: 0 14px 14px 0;
   padding: 48px 40px;
   display: flex;

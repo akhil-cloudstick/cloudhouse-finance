@@ -10,7 +10,7 @@ import { type BranchView } from "@/modules/branches/types/branch-types";
 import { useBranding } from "@/common/providers/BrandingProvider";
 import { useLockedBranchId, useShowBranch } from "@/common/hooks/use-branch-switch";
 import { createScheme, updateScheme } from "@/modules/schemes/services/schemeService";
-import { type AccrualBasis, type SchemeView, type ServiceChargeType } from "@/modules/schemes/types/scheme-types";
+import { type AccrualBasis, type EligibilityMethod, type SchemeView, type ServiceChargeMode, type ServiceChargeType } from "@/modules/schemes/types/scheme-types";
 import { NoteField } from "@/common/components/ui/NoteField";
 import { Select } from "@/common/components/ui/Select";
 import { FieldError, fieldForMessage } from "@/common/components/ui/FieldError";
@@ -39,6 +39,8 @@ function tiersIssue(tiers: TierDraft[]): { row: number | null; message: string }
 }
 // Server messages are put on the field they are about, by wording.
 const SERVER_FIELDS: Record<string, RegExp> = {
+	fixedRate: /fixed rate/i,
+	extra: /additional charge/i,
 	branch: /branch/i,
 	ltv: /ltv/i,
 	penal: /penal/i,
@@ -47,6 +49,17 @@ const SERVER_FIELDS: Record<string, RegExp> = {
 	rate: /rate|interest/i,
 	name: /name/i,
 };
+const ELIGIBILITY_OPTIONS: { value: EligibilityMethod; label: string }[] = [
+	{ value: "ltv", label: "LTV-Based" },
+	{ value: "fixed_amount", label: "Fixed-Amount" },
+];
+const EXTRA_TYPE_OPTIONS = [{ value: "Flat", label: "Flat (₹)" }, { value: "Percent", label: "Percent (%)" }];
+const EXTRA_MODE_OPTIONS: { value: ServiceChargeMode; label: string }[] = [
+	{ value: "WithheldFromPayout", label: "Withheld from payout" },
+	{ value: "AddedToPrincipal", label: "Added to principal" },
+];
+type ExtraDraft = { label: string; type: "Flat" | "Percent"; value: string; mode: ServiceChargeMode };
+const MAX_EXTRA_CHARGES = 20;
 const METHOD_OPTIONS = METHODS.map((m) => ({ value: m, label: m }));
 const ACCRUAL_OPTIONS: { value: AccrualBasis; label: string }[] = [
 	{ value: "daily", label: "Daily" },
@@ -77,6 +90,12 @@ export function SchemeModalContent({ scheme: s, onSaved }: SchemeModalContentPro
   // Off: loans on this scheme are not limited by the gold's value, so there is no LTV to enter.
   const [ltvBased, setLtvBased] = useState(s ? s.ltvBased : true);
 	const [method, setMethod] = useState(s?.method || METHODS[0]);
+	const [eligibility, setEligibility] = useState<EligibilityMethod>(s?.eligibilityMethod || "ltv");
+	const isFixed = eligibility === "fixed_amount";
+	const [fixedRate, setFixedRate] = useState(s && s.eligibilityMethod === "fixed_amount" ? String(s.fixedRatePerGram) : "");
+	const [extras, setExtras] = useState<ExtraDraft[]>(
+		(s?.additionalCharges || []).map((c) => ({ label: c.label, type: c.type, value: String(c.value), mode: c.mode }))
+	);
 	const [tiers, setTiers] = useState<TierDraft[]>(
 		s?.rateTiers?.length ? s.rateTiers.map((t, i, a) => ({ days: i === a.length - 1 ? "" : String(t.days), rate: String(t.rate) })) : EMPTY_TIERS
 	);
@@ -93,6 +112,9 @@ export function SchemeModalContent({ scheme: s, onSaved }: SchemeModalContentPro
 	const { singleBranch, hasModule } = useBranding();
 	// "Multiple interest" is a module the superadmin switches on per business;
 	// a scheme already on it keeps the option so it can still be edited.
+	// "Fixed-Amount" is a module the superadmin switches on per business; a scheme already on it keeps the option.
+	const eligibilityOptions = hasModule("fixed_amount_scheme") || s?.eligibilityMethod === "fixed_amount"
+		? ELIGIBILITY_OPTIONS : ELIGIBILITY_OPTIONS.filter((o) => o.value === "ltv");
 	const methodOptions = [
 		...(hasModule("multiple_interest") || s?.method === MULTIPLE_INTEREST
 			? METHOD_OPTIONS
@@ -143,19 +165,28 @@ export function SchemeModalContent({ scheme: s, onSaved }: SchemeModalContentPro
 		if (tIssue) { fail(tIssue.row === null ? "tiers" : `tier${tIssue.row}`, tIssue.message); return; }
 		if (!(r > 0)) errors["rate"] ??= "Please enter a valid interest rate.";
 		if (!(d > 0)) errors["duration"] ??= "Please enter a valid loan duration in months.";
-    if (ltvBased && !(l >= 1 && l <= 100)) errors["ltv"] ??= "LTV must be between 1 and 100%.";
+    if (isFixed && !(parseFloat(fixedRate) > 0)) errors["fixedRate"] ??= "Enter the fixed rate per gram, above 0.";
+    if (!isFixed && ltvBased && !(l >= 1 && l <= 100)) errors["ltv"] ??= "LTV must be between 1 and 100%.";
 		if (!(p >= 0 && p <= 60)) errors["penal"] ??= "Please enter penal charges between 0 and 60% per annum.";
 		if (!branchId) errors["branch"] ??= "Please select a branch.";
 		const cv = chargeType === "None" ? 0 : parseFloat(chargeValue);
 		if (chargeType !== "None" && !(cv >= 0 && (chargeType !== "Percent" || cv <= 100))) errors["charge"] ??= chargeType === "Percent" ? "Percentage charge must be between 0 and 100." : "Please enter a valid flat charge amount.";
+		for (let i = 0; i < extras.length; i++) {
+			const x = extras[i];
+			const v = parseFloat(x.value);
+			if (!x.label.trim()) { errors["extra"] ??= `Extra charge ${i + 1}: enter a name.`; break; }
+			if (!(v >= 0) || (x.type === "Percent" && v > 100)) { errors["extra"] ??= `Extra charge ${i + 1}: enter a valid ${x.type === "Percent" ? "percentage (0 to 100)" : "amount"}.`; break; }
+		}
 		if (Object.keys(errors).length) { setErr(""); setFe(errors); return; }
 
 		const rateTiers = isMultiple
 			? tiers.map((t, i) => ({ days: i === tiers.length - 1 ? 0 : parseInt(t.days, 10), rate: parseFloat(t.rate) }))
 			: [];
 		const input = {
-      name: n, rate: r, rateTiers, minimumDays: parseInt(minDays, 10) || 0, durationMonths: d, ltv: ltvBased ? l : 0, ltvBased, penal: p, accrualBasis, method, cond: cond.trim(), active, branchId: branchId as number,
+      name: n, rate: r, rateTiers, minimumDays: parseInt(minDays, 10) || 0, durationMonths: d, ltv: !isFixed && ltvBased ? l : 0, ltvBased: isFixed ? false : ltvBased, penal: p, accrualBasis, method, cond: cond.trim(), active, branchId: branchId as number,
 			serviceChargeType: chargeType, serviceChargeValue: cv,
+			eligibilityMethod: eligibility, fixedRatePerGram: isFixed ? parseFloat(fixedRate) : 0,
+			additionalCharges: extras.map((x) => ({ label: x.label.trim(), type: x.type, value: parseFloat(x.value), mode: x.mode })),
 		};
 		setSaving(true);
 		setErr("");
@@ -224,15 +255,28 @@ export function SchemeModalContent({ scheme: s, onSaved }: SchemeModalContentPro
 				<div className="frow c2 scheme-frow">
 					<div className={fe.duration ? "has-err" : undefined}><label className="f">Loan Duration (months) *</label>
 						<input className="inp" inputMode="numeric" placeholder="e.g. 12" value={duration} onChange={(e) => { setDuration(cleanNum(e.target.value, false)); clearFe("duration"); }} /><FieldError msg={fe.duration} /></div>
-          {ltvBased
+          {isFixed
+            ? <div className={fe.fixedRate ? "has-err" : undefined}><label className="f">Fixed Rate per gram (₹) *</label><input className="inp" inputMode="decimal" placeholder="e.g. 4375" value={fixedRate} onChange={(e) => { setFixedRate(cleanNum(e.target.value, true)); clearFe("fixedRate"); }} /><FieldError msg={fe.fixedRate} /></div>
+            : ltvBased
             ? <div className={fe.ltv ? "has-err" : undefined}><label className="f">LTV (%) *</label><input className="inp" inputMode="numeric" placeholder="e.g. 90" value={ltv} onChange={(e) => { setLtv(cleanNum(e.target.value, false)); clearFe("ltv"); }} /><FieldError msg={fe.ltv} /></div>
             : null}
 				</div>
+        {eligibilityOptions.length > 1 && (
+          <div className="frow c2 scheme-frow">
+            <div><label className="f">Scheme Type</label>
+              <Select options={eligibilityOptions} value={eligibility} onChange={(v) => { setEligibility(v as EligibilityMethod); clearFe("ltv"); clearFe("fixedRate"); }} /></div>
+            <div />
+          </div>
+        )}
+        {isFixed ? (
+          <p style={{ color: "var(--muted)", fontSize: 12.5, margin: "0 0 12px" }}>Eligible amount = fixed rate × net weight. It does not depend on the day's gold rate or the purity.</p>
+        ) : (
         <label className="tgl">
           <input type="checkbox" checked={ltvBased} onChange={(e) => { setLtvBased(e.target.checked); clearFe("ltv"); }} />
           <span className="track" />
           Loan amount is limited by gold LTV
         </label>
+        )}
         <div className="scheme-sec">Interest</div>
         <div className="frow c2 scheme-frow">
           <div><label className="f">Calculation Method</label>
@@ -301,6 +345,32 @@ export function SchemeModalContent({ scheme: s, onSaved }: SchemeModalContentPro
                 value={chargeValue} onChange={(e) => { setChargeValue(cleanNum(e.target.value, true)); clearFe("charge"); }}
               /><FieldError msg={fe.charge} /></div>
           )}
+        </div>
+        <div className={fe.extra ? "has-err scheme-frow" : "scheme-frow"} style={{ marginBottom: 12 }}>
+          <label className="f">Additional charges</label>
+          {extras.length > 0 && (
+            <div style={{ border: "1px solid var(--line)", borderRadius: 10 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr 0.8fr 1.4fr 28px", gap: 10, padding: "8px 12px", fontSize: 11.5, color: "var(--muted)", borderBottom: "1px solid var(--line)" }}>
+                <span>Name</span><span>Type</span><span>Value</span><span>Collected</span><span />
+              </div>
+              {extras.map((x, i) => {
+                const patch = (p: Partial<ExtraDraft>) => { setExtras((cur) => cur.map((y, j) => (j === i ? { ...y, ...p } : y))); clearFe("extra"); };
+                return (
+                  <div key={i} style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr 0.8fr 1.4fr 28px", gap: 10, alignItems: "center", padding: "8px 12px", borderTop: i ? "1px dashed var(--line)" : undefined }}>
+                    <input className="inp" placeholder="e.g. Appraisal Fee" maxLength={60} value={x.label} onChange={(e) => patch({ label: e.target.value })} />
+                    <Select options={EXTRA_TYPE_OPTIONS} value={x.type} onChange={(v) => patch({ type: v as "Flat" | "Percent" })} />
+                    <input className="inp" inputMode="decimal" placeholder={x.type === "Flat" ? "500" : "1"} value={x.value} onChange={(e) => patch({ value: cleanNum(e.target.value, true) })} />
+                    <Select options={EXTRA_MODE_OPTIONS} value={x.mode} onChange={(v) => patch({ mode: v as ServiceChargeMode })} />
+                    <button type="button" className="btn plain sm" aria-label={`Remove charge ${i + 1}`} onClick={() => { setExtras((cur) => cur.filter((_, j) => j !== i)); clearFe("extra"); }}>✕</button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+          <div style={{ marginTop: extras.length ? 8 : 0 }}>
+            <button type="button" className="btn ghost sm" disabled={extras.length >= MAX_EXTRA_CHARGES} onClick={() => setExtras((cur) => [...cur, { label: "", type: "Flat", value: "", mode: "WithheldFromPayout" }])}>+ Add charge</button>
+          </div>
+          <FieldError msg={fe.extra} />
         </div>
         {/* Status sits up beside the name when there's no branch field. */}
         {showBranch && (

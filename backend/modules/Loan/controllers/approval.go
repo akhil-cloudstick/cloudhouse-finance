@@ -154,7 +154,7 @@ func SaveLoanApproval(ctx context.Context, loanID uint, in ApprovalInput) (*mode
 			l.SanctionedAmount = l.PrincipalAmount
 			// The customer is paid the principal less the service charge, whether the charge is withheld
 			// from the payout or added to the principal (the loan then carries the charge).
-			l.DisbursedAmount = common.RoundMoney(l.PrincipalAmount - l.ServiceChargeAmount)
+			l.DisbursedAmount = common.RoundMoney(l.PrincipalAmount - l.ServiceChargeAmount - additionalChargesTotal(l))
 			l.DisbursementDate = &disbursedOn
 			startAccrualAtDisbursement(l, now)
 		}

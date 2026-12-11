@@ -363,7 +363,7 @@ export function NewLoanPage({ customerId, editLoanNumber }: NewLoanPageProps = {
         // The loan runs on the terms frozen onto it, so those (not the scheme's current ones) drive the figures here.
         setSchemeObj({
           id: ln.schemeId, code: "", name: ln.schemeName, rate: ln.schemeRate, rateTiers: [], minimumDays: 0, durationMonths: 0,
-          ltv: ln.currentSchemeLtv ?? ln.schemeLtv, ltvBased: (ln.currentSchemeLtv ?? ln.schemeLtv) > 0, method: ln.schemeMethod, penal: ln.schemePenal, accrualBasis: "daily", cond: "",
+          ltv: ln.currentSchemeLtv ?? ln.schemeLtv, ltvBased: (ln.currentSchemeLtv ?? ln.schemeLtv) > 0, eligibilityMethod: ln.schemeEligibilityMethod === "fixed_amount" ? "fixed_amount" : "ltv", fixedRatePerGram: ln.schemeFixedRatePerGram ?? 0, additionalCharges: [], method: ln.schemeMethod, penal: ln.schemePenal, accrualBasis: "daily", cond: "",
           active: true, branchId: ln.branchId, branchName: ln.branchName,
           serviceChargeType: ln.serviceChargeType || "None", serviceChargeValue: ln.serviceChargeValue ?? 0,
           serviceChargeMode: added ? "AddedToPrincipal" : "WithheldFromPayout",
@@ -490,8 +490,10 @@ export function NewLoanPage({ customerId, editLoanNumber }: NewLoanPageProps = {
 	const totalGross = rowVals.reduce((s, v) => s + v, 0);
   // A scheme that is not based on gold LTV has no eligible amount and no cap: staff enter any amount, and the gold
   // value is still stored with the loan for releases.
-  const ltvBased = !sch || sch.ltvBased;
-  const eligible = sch && ltvBased ? (totalGross * sch.ltv) / 100 : 0;
+  // A Fixed-Amount scheme is limited too: its ceiling is a fixed rate per gram of net weight, whatever the gold is worth.
+  const isFixedScheme = !!sch && sch.eligibilityMethod === "fixed_amount";
+  const ltvBased = !sch || sch.ltvBased || isFixedScheme;
+  const eligible = sch && isFixedScheme ? sch.fixedRatePerGram * totalWeight : sch && ltvBased ? (totalGross * sch.ltv) / 100 : 0;
 	// Clear a stale manual override whenever the eligible amount it was based
 	// on changes (ornaments edited, scheme swapped, rates refreshed) — the
 	// field falls back to showing the new eligible amount as a placeholder
@@ -535,8 +537,15 @@ export function NewLoanPage({ customerId, editLoanNumber }: NewLoanPageProps = {
   const hasCharge = !!sch && sch.serviceChargeType !== "None";
   const chargeAmount = !sch || sch.serviceChargeType === "None" ? 0 : sch.serviceChargeType === "Flat" ? sch.serviceChargeValue : roundRupee((principal * sch.serviceChargeValue) / 100);
   const chargeWithheld = chargeMode === "WithheldFromPayout";
-  const principalTotal = hasCharge && !chargeWithheld ? principal + chargeAmount : principal;
-  const payout = hasCharge && chargeWithheld ? principal - chargeAmount : principal;
+  // The scheme's named extra charges: a loan being edited keeps the ones frozen on it; a new loan works them out from the scheme.
+  const extrasFor = (amt: number) => editLoan
+    ? (editLoan.additionalChargesApplied || []).map((c) => ({ label: c.label, mode: c.mode, amount: c.amount, pct: c.type === "Percent" ? c.value : undefined }))
+    : (sch?.additionalCharges || []).map((c) => ({ label: c.label, mode: c.mode, amount: Math.round((c.type === "Flat" ? c.value : (amt * c.value) / 100) * 100) / 100, pct: c.type === "Percent" ? c.value : undefined }));
+  const extraRows = extrasFor(principal);
+  const extraAdded = extraRows.filter((x) => x.mode === "AddedToPrincipal").reduce((s, x) => s + x.amount, 0);
+  const extraWithheld = extraRows.filter((x) => x.mode !== "AddedToPrincipal").reduce((s, x) => s + x.amount, 0);
+  const principalTotal = (hasCharge && !chargeWithheld ? principal + chargeAmount : principal) + extraAdded;
+  const payout = (hasCharge && chargeWithheld ? principal - chargeAmount : principal) - extraWithheld;
   const loanMode = editLoan?.serviceChargeMode === "AddedToPrincipal" ? "AddedToPrincipal" : "WithheldFromPayout";
   const schemeChanged = !!editLoan && schemeId !== editLoan.schemeId;
   const modeChanged = !!editLoan && hasCharge && chargeMode !== loanMode;
@@ -900,7 +909,7 @@ export function NewLoanPage({ customerId, editLoanNumber }: NewLoanPageProps = {
     if (!(principal > 0)) { toast("Please enter a valid loan amount"); return; }
     // The amount typed is compared with the eligible amount here, before anything is saved.
     if (ltvBased && roundRupee(+principalOverride || 0) > maxPrincipalEntry) { toast(`Amount cannot exceed the eligible loan amount (${fmt(maxPrincipalEntry)}).`); return; }
-    if (hasCharge && payout <= 0) { toast("The service charge must be less than the amount."); return; }
+    if ((hasCharge || extraRows.length > 0) && payout <= 0) { toast("The service charge must be less than the amount."); return; }
     if (!openedDate) { toast("Please select the loan date"); return; }
     if (openedDate > localISO(new Date())) { toast("Loan date cannot be in the future"); return; }
     const branchChanged = branchId !== "" && Number(branchId) !== ln.branchId;
@@ -1499,7 +1508,14 @@ export function NewLoanPage({ customerId, editLoanNumber }: NewLoanPageProps = {
 						<div className="bd" style={{ fontSize: 13.5 }}>
 							<div style={{ display: "flex", justifyContent: "space-between", padding: "5px 0" }}><span>Total net weight</span><b>{totalWeight.toFixed(3)} g</b></div>
 							<div style={{ display: "flex", justifyContent: "space-between", padding: "5px 0" }}><span>Gross gold value</span><b>{fmt(totalGross)}</b></div>
-              {ltvBased && (
+              {isFixedScheme && sch && (
+							<>
+							<div style={{ display: "flex", justifyContent: "space-between", padding: "5px 0" }}><span>Fixed rate per gram</span><b>{fmt(sch.fixedRatePerGram)}</b></div>
+							<div style={{ display: "flex", justifyContent: "space-between", padding: "5px 0" }}>
+								<span>Eligible amount</span><b>{fmt(eligible)}</b></div>
+							</>
+              )}
+              {ltvBased && !isFixedScheme && (
                 <>
 							<div style={{ display: "flex", justifyContent: "space-between", padding: "5px 0" }}><span>Scheme LTV</span><b>{sch ? sch.ltv + "%" : "—"}</b></div>
 							<div style={{ display: "flex", justifyContent: "space-between", padding: "5px 0" }}>
@@ -1515,8 +1531,11 @@ export function NewLoanPage({ customerId, editLoanNumber }: NewLoanPageProps = {
 								const withheld = chargeMode === "WithheldFromPayout";
 								// AddedToPrincipal: the charge rides on top of the amount the
 								// customer receives; WithheldFromPayout: it comes off it.
-								const loanPrincipal = hasCharge && !withheld ? amount + charge : amount;
-								const disbursed = hasCharge && withheld ? Math.max(0, amount - charge) : amount;
+								const extras = extrasFor(amount);
+								const extraAddedHere = extras.filter((x) => x.mode === "AddedToPrincipal").reduce((s, x) => s + x.amount, 0);
+								const extraWithheldHere = extras.filter((x) => x.mode !== "AddedToPrincipal").reduce((s, x) => s + x.amount, 0);
+								const loanPrincipal = (hasCharge && !withheld ? amount + charge : amount) + extraAddedHere;
+								const disbursed = Math.max(0, (hasCharge && withheld ? amount - charge : amount) - extraWithheldHere);
 								const row = { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, padding: "5px 0" } as const;
 								return (
 									<>
@@ -1547,6 +1566,12 @@ export function NewLoanPage({ customerId, editLoanNumber }: NewLoanPageProps = {
 												</div>
 											</>
 										)}
+										{extras.map((x, i) => (
+											<div style={row} key={`extra-${i}`}>
+												<span>{x.label}{x.pct !== undefined ? ` (${x.pct}%)` : ""}</span>
+												<b style={{ color: x.mode === "AddedToPrincipal" ? "var(--green)" : "var(--red)" }}>{x.mode === "AddedToPrincipal" ? "+" : "−"}{fmt(x.amount)}</b>
+											</div>
+										))}
 										<div style={{ ...row, borderTop: "1px dashed var(--line)", marginTop: 8, paddingTop: 10 }}>
 											<label htmlFor="loan-amount-input">Amount (₹)</label>
 											<input

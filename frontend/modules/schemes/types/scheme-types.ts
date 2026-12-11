@@ -4,6 +4,11 @@
  * scheme's tenure is a real field now — no more start/end date window. */
 export type ServiceChargeType = "None" | "Flat" | "Percent";
 export type ServiceChargeMode = "WithheldFromPayout" | "AddedToPrincipal";
+/* How a scheme limits the loan: "ltv" is a share of the gold value; "fixed_amount" is a fixed rupee value per gram of
+ * net weight, whatever the gold rate or purity. */
+export type EligibilityMethod = "ltv" | "fixed_amount";
+/* One named extra charge on a scheme, typed freely by the admin. */
+export type SchemeCharge = { label: string; type: "Flat" | "Percent"; value: number; mode: ServiceChargeMode };
 /* One step of a "Multiple interest" ladder: the rate applies while interest
  * has been unpaid for up to `days` days. The last step has days 0 (thereafter). */
 export type RateTier = { days: number; rate: number };
@@ -38,6 +43,9 @@ export type BackendScheme = {
 	serviceChargeType?: ServiceChargeType;
 	serviceChargeValue?: number;
 	serviceChargeMode?: ServiceChargeMode;
+	eligibilityMethod?: EligibilityMethod;
+	fixedRatePerGram?: number;
+	additionalCharges?: SchemeCharge[] | null;
 };
 /* Shape the Schemes UI renders — closer to how a scheme is described on
  * screen (a tenure in months rather than a start/end validity window). */
@@ -61,6 +69,9 @@ export type SchemeView = {
 	serviceChargeType: ServiceChargeType;
 	serviceChargeValue: number;
 	serviceChargeMode: ServiceChargeMode;
+	eligibilityMethod: EligibilityMethod;
+	fixedRatePerGram: number;
+	additionalCharges: SchemeCharge[];
 };
 export type SchemeFormInput = {
 	name: string;
@@ -80,6 +91,9 @@ export type SchemeFormInput = {
 	serviceChargeValue: number;
 	/** Legacy — chosen per loan now; the scheme form no longer sends it. */
 	serviceChargeMode?: ServiceChargeMode;
+	eligibilityMethod: EligibilityMethod;
+	fixedRatePerGram: number;
+	additionalCharges: SchemeCharge[];
 };
 export type SchemeStatementFilters = {
 	from?: string; // YYYY-MM-DD

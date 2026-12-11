@@ -16,22 +16,25 @@ import (
 )
 
 type schemeRequest struct {
-	Name               string                  `json:"name" binding:"required"`
-	BranchID           uint                    `json:"branch_id"`
-	InterestRate       float64                 `json:"interest_rate"`
-	DurationMonths     int                     `json:"duration_months" binding:"required"`
-	LTVBased           *bool                   `json:"ltv_based"`
-	LTVPercent         float64                 `json:"ltv_percent"`
-	InterestMethod     string                  `json:"interest_method"`
-	PenalRate          float64                 `json:"penal_rate"`
-	AccrualBasis       string                  `json:"accrual_basis"`
-	Conditions         string                  `json:"conditions"`
-	IsActive           bool                    `json:"is_active"`
-	RateTiers          []commonModels.RateTier `json:"rate_tiers"`
-	MinimumDays        int                     `json:"minimum_days"`
-	ServiceChargeType  string                  `json:"service_charge_type"`
-	ServiceChargeValue float64                 `json:"service_charge_value"`
-	ServiceChargeMode  string                  `json:"service_charge_mode"`
+	Name               string                      `json:"name" binding:"required"`
+	BranchID           uint                        `json:"branch_id"`
+	InterestRate       float64                     `json:"interest_rate"`
+	DurationMonths     int                         `json:"duration_months" binding:"required"`
+	LTVBased           *bool                       `json:"ltv_based"`
+	LTVPercent         float64                     `json:"ltv_percent"`
+	InterestMethod     string                      `json:"interest_method"`
+	PenalRate          float64                     `json:"penal_rate"`
+	AccrualBasis       string                      `json:"accrual_basis"`
+	Conditions         string                      `json:"conditions"`
+	IsActive           bool                        `json:"is_active"`
+	RateTiers          []commonModels.RateTier     `json:"rate_tiers"`
+	MinimumDays        int                         `json:"minimum_days"`
+	ServiceChargeType  string                      `json:"service_charge_type"`
+	ServiceChargeValue float64                     `json:"service_charge_value"`
+	ServiceChargeMode  string                      `json:"service_charge_mode"`
+	EligibilityMethod  string                      `json:"eligibility_method"`
+	FixedRatePerGram   float64                     `json:"fixed_rate_per_gram"`
+	AdditionalCharges  []commonModels.SchemeCharge `json:"additional_charges"`
 }
 
 type calculateRequest struct {
@@ -56,6 +59,9 @@ type SchemeCreateInput struct {
 	ServiceChargeType  string
 	ServiceChargeValue float64
 	ServiceChargeMode  string
+	EligibilityMethod  string
+	FixedRatePerGram   float64
+	AdditionalCharges  []commonModels.SchemeCharge
 }
 
 type SchemeUpdateInput = SchemeCreateInput
@@ -86,6 +92,9 @@ func (req schemeRequest) toInput() SchemeCreateInput {
 		ServiceChargeType:  req.ServiceChargeType,
 		ServiceChargeValue: req.ServiceChargeValue,
 		ServiceChargeMode:  req.ServiceChargeMode,
+		EligibilityMethod:  req.EligibilityMethod,
+		FixedRatePerGram:   req.FixedRatePerGram,
+		AdditionalCharges:  req.AdditionalCharges,
 	}
 }
 
@@ -275,16 +284,97 @@ func checkMultipleInterest(ctx context.Context, method, current string) error {
 	return nil
 }
 
+// isFixedAmount: the scheme's limit is a fixed rupee value per gram, not a share of the gold value.
+func isFixedAmount(in SchemeCreateInput) bool {
+	return in.EligibilityMethod == commonModels.EligibilityMethodFixedAmount
+}
+
+func eligibilityMethodOrDefault(in SchemeCreateInput) string {
+	if isFixedAmount(in) {
+		return commonModels.EligibilityMethodFixedAmount
+	}
+	return commonModels.EligibilityMethodLTV
+}
+
+// checkFixedAmount gates the Fixed-Amount type the way checkMultipleInterest gates Multiple interest: a business needs
+// the module, unless the scheme already uses it.
+func checkFixedAmount(ctx context.Context, method, current string) error {
+	if method != commonModels.EligibilityMethodFixedAmount || current == commonModels.EligibilityMethodFixedAmount {
+		return nil
+	}
+	tenantID, ok := config.TenantFromContext(ctx)
+	if !ok || tenantID == 0 {
+		return NewForbidden("fixed-amount schemes are not enabled for your business")
+	}
+	enabled, err := HasModule(ctx, tenantID, commonModels.ModuleFixedAmountScheme)
+	if err != nil {
+		return err
+	}
+	if !enabled {
+		return NewForbidden("fixed-amount schemes are not enabled for your business")
+	}
+	return nil
+}
+
+// validateAdditionalCharges checks the free-form extra charges and trims their labels.
+func validateAdditionalCharges(in *SchemeCreateInput) error {
+	if len(in.AdditionalCharges) > 20 {
+		return NewBadRequest("a scheme can have at most 20 additional charges")
+	}
+	for i := range in.AdditionalCharges {
+		c := &in.AdditionalCharges[i]
+		c.Label = strings.TrimSpace(c.Label)
+		if c.Label == "" || utf8.RuneCountInString(c.Label) > 60 {
+			return NewBadRequest("each additional charge needs a name of up to 60 characters")
+		}
+		switch c.Type {
+		case commonModels.ServiceChargeTypeFlat:
+			if c.Value < 0 {
+				return NewBadRequest("additional charge value is not valid")
+			}
+		case commonModels.ServiceChargeTypePercent:
+			if c.Value < 0 || c.Value > 100 {
+				return NewBadRequest("additional charge value is not valid")
+			}
+		default:
+			return NewBadRequest("additional charge type must be Flat or Percent")
+		}
+		switch c.Mode {
+		case commonModels.ServiceChargeModeWithheldFromPayout, commonModels.ServiceChargeModeAddedToPrincipal:
+		default:
+			return NewBadRequest("additional charge must be withheld from the payout or added to the principal")
+		}
+	}
+	return nil
+}
+
 // schemeLTV is 0 for a scheme that is not based on gold LTV.
 func schemeLTV(in SchemeCreateInput) float64 {
-	if !in.LTVBased {
+	if !in.LTVBased || isFixedAmount(in) {
 		return 0
 	}
 	return in.LTVPercent
 }
 
-func schemeValidate(in SchemeCreateInput) error {
-	if err := validateTiers(in); err != nil {
+func schemeValidate(in *SchemeCreateInput) error {
+	if err := validateTiers(*in); err != nil {
+		return err
+	}
+	switch in.EligibilityMethod {
+	case "", commonModels.EligibilityMethodLTV:
+		in.EligibilityMethod = commonModels.EligibilityMethodLTV
+		in.FixedRatePerGram = 0
+	case commonModels.EligibilityMethodFixedAmount:
+		if in.FixedRatePerGram <= 0 || in.FixedRatePerGram > 100000000 {
+			return NewBadRequest("fixed rate per gram must be greater than zero")
+		}
+		// the LTV share does not apply to this type
+		in.LTVBased = false
+		in.LTVPercent = 0
+	default:
+		return NewBadRequest("scheme type must be LTV-Based or Fixed-Amount")
+	}
+	if err := validateAdditionalCharges(in); err != nil {
 		return err
 	}
 	if utf8.RuneCountInString(in.Conditions) > 150 {
@@ -326,10 +416,13 @@ func checkSchemeBranch(ctx context.Context, id uint) error {
 }
 
 func SaveScheme(ctx context.Context, in SchemeCreateInput) (*commonModels.Scheme, error) {
-	if err := schemeValidate(in); err != nil {
+	if err := schemeValidate(&in); err != nil {
 		return nil, err
 	}
 	if err := checkMultipleInterest(ctx, in.InterestMethod, ""); err != nil {
+		return nil, err
+	}
+	if err := checkFixedAmount(ctx, in.EligibilityMethod, ""); err != nil {
 		return nil, err
 	}
 	normalizeTiers(&in)
@@ -366,6 +459,9 @@ func SaveScheme(ctx context.Context, in SchemeCreateInput) (*commonModels.Scheme
 		ServiceChargeType:  chargeType,
 		ServiceChargeValue: in.ServiceChargeValue,
 		ServiceChargeMode:  in.ServiceChargeMode,
+		EligibilityMethod:  eligibilityMethodOrDefault(in),
+		FixedRatePerGram:   in.FixedRatePerGram,
+		AdditionalCharges:  in.AdditionalCharges,
 	}
 	// a scheme queued on a PC keeps the id that PC gave it
 	if entry, queued := config.SyncEntryFromContext(ctx); queued {
@@ -401,7 +497,7 @@ func getScheme(ctx context.Context, id uint, branchID *uint) (*commonModels.Sche
 }
 
 func updateScheme(ctx context.Context, id uint, in SchemeUpdateInput, branchID *uint) (*commonModels.Scheme, error) {
-	if err := schemeValidate(in); err != nil {
+	if err := schemeValidate(&in); err != nil {
 		return nil, err
 	}
 	normalizeTiers(&in)
@@ -419,6 +515,9 @@ func updateScheme(ctx context.Context, id uint, in SchemeUpdateInput, branchID *
 		return nil, NewNotFound("scheme not found")
 	}
 	if err := checkMultipleInterest(ctx, in.InterestMethod, rec.InterestMethod); err != nil {
+		return nil, err
+	}
+	if err := checkFixedAmount(ctx, in.EligibilityMethod, rec.EligibilityMethod); err != nil {
 		return nil, err
 	}
 	chargeType := in.ServiceChargeType
@@ -440,6 +539,9 @@ func updateScheme(ctx context.Context, id uint, in SchemeUpdateInput, branchID *
 	rec.IsActive = in.IsActive
 	rec.ServiceChargeType = chargeType
 	rec.ServiceChargeValue = in.ServiceChargeValue
+	rec.EligibilityMethod = eligibilityMethodOrDefault(in)
+	rec.FixedRatePerGram = in.FixedRatePerGram
+	rec.AdditionalCharges = in.AdditionalCharges
 	// Legacy column: the collection method is chosen per loan now, so an update that omits it keeps the stored value.
 	if in.ServiceChargeMode == commonModels.ServiceChargeModeWithheldFromPayout || in.ServiceChargeMode == commonModels.ServiceChargeModeAddedToPrincipal {
 		rec.ServiceChargeMode = in.ServiceChargeMode

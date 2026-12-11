@@ -26,6 +26,8 @@ function planLabelFor(tiers: Tier[], id: number): string {
 }
 const MODULE_HINTS: Record<string, string> = {
   settings: "The Settings page (integration API keys).",
+  fixed_amount_scheme:
+    "Lets this business create Fixed-Amount schemes: loan eligibility is a fixed ₹ per gram set by the business, independent of the day's gold rate and purity. Existing LTV-based schemes are unchanged.",
   branches: "The Branch Management page. Branches themselves keep working either way — only administering them is hidden.",
   whatsapp:
     "Settings > Integrations > WhatsApp: lets this business link its own WhatsApp number (QR or phone number) so messages go out from it. Without it the business keeps using the shared server number.",

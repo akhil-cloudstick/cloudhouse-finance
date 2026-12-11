@@ -147,6 +147,9 @@ export function toView(l: BackendLoan): LoanView {
     schemeName: l.scheme?.name || "—",
     schemeRate: l.schemeInterestRate || 0,
     schemeLtv: l.schemeLtvPercent || 0,
+    schemeEligibilityMethod: l.schemeEligibilityMethod,
+    schemeFixedRatePerGram: l.schemeFixedRatePerGram || 0,
+    additionalChargesApplied: l.additionalChargesApplied || [],
     currentSchemeLtv: l.currentSchemeLtvPercent,
     schemeMethod: l.schemeInterestMethod || "—",
     schemePenal: l.schemePenalRate || 0,
@@ -1882,8 +1885,11 @@ async function planReleaseDecision(req: RequestView, loan: BackendLoan | undefin
     let met = false;
     if (loan) {
       if (req.isPartial) {
-        const remaining = (loan.ornaments ?? []).filter((o) => !(o as { releasedAt?: string }).releasedAt && !req.ornamentIds.includes(o.id)).reduce((s, o) => s + o.goldValue, 0);
-        met = (loan.totalOutstandingBalance ?? 0) - (remaining * (loan.schemeLtvPercent ?? 0)) / 100 <= 0.01;
+        const left = (loan.ornaments ?? []).filter((o) => !(o as { releasedAt?: string }).releasedAt && !req.ornamentIds.includes(o.id));
+        const remaining = left.reduce((s, o) => s + o.goldValue, 0);
+        const remainingNet = left.reduce((s, o) => s + (o.netWeight ?? 0), 0);
+        const limit = loan.schemeEligibilityMethod === "fixed_amount" ? remainingNet * (loan.schemeFixedRatePerGram ?? 0) : (remaining * (loan.schemeLtvPercent ?? 0)) / 100;
+        met = (loan.totalOutstandingBalance ?? 0) - limit <= 0.01;
       } else {
         met = (loan.totalOutstandingBalance ?? 0) <= 0.01;
       }

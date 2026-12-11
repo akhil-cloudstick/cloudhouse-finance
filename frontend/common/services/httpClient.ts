@@ -137,7 +137,8 @@ async function networkFetch(url: string, init?: RequestInit): Promise<Response> 
 }
 
 // Paths that are always the network's business, never answered from this PC's copy: the sync itself, sign-in and uploads.
-const NETWORK_ONLY_PATH = /\/(sync|auth|uploads|devices)(\/|\?|$)/;
+// branding is read from the server first (a change made in the super admin shows at once); the kept copy only answers when offline
+const NETWORK_ONLY_PATH = /\/(sync|auth|uploads|devices|branding)(\/|\?|$)/;
 
 /* What this PC already holds for a read: the last kept answer, else the PC's own copy of the business (with the changes
  * still waiting to be sent applied). null when it has nothing. */

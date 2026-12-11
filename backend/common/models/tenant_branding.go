@@ -14,6 +14,8 @@ const (
 	ModuleWhatsApp      = "whatsapp"
 	// Gates the "Multiple interest" scheme method (a rate ladder by days unpaid).
 	ModuleMultipleInterest = "multiple_interest"
+	// Gates the "Fixed-Amount" scheme type: eligibility is a fixed rupee value per gram set by the business.
+	ModuleFixedAmountScheme = "fixed_amount_scheme"
 	// Prints the customer photo and ornament photos on the business's documents (bond, slip,
 	// release, statement…), only where an image exists and never adding a page.
 	ModulePrintImages = "print_images"
@@ -30,7 +32,7 @@ const (
 	ModuleQuickDayBook = "quick_day_book"
 )
 
-var KnownModules = []string{ModuleSettings, ModuleBranches, "demo_reset", ModulePersonalLoans, ModuleInvestments, ModuleWhatsApp, ModuleMultipleInterest, ModulePrintImages, ModuleQuickPay, ModuleQuickExtension, ModuleQuickRelease, ModuleQuickDayBook}
+var KnownModules = []string{ModuleSettings, ModuleBranches, "demo_reset", ModulePersonalLoans, ModuleInvestments, ModuleWhatsApp, ModuleMultipleInterest, ModuleFixedAmountScheme, ModulePrintImages, ModuleQuickPay, ModuleQuickExtension, ModuleQuickRelease, ModuleQuickDayBook}
 
 const (
 	LangEnglish = "en"

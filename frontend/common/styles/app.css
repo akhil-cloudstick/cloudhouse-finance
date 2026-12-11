@@ -253,7 +253,7 @@ h3,
   color: var(--ink);
   border: 1px solid var(--line);
   box-shadow: 0 12px 32px oklch(0.18 0.02 285 / 0.18);
-  font-size: 14px;
+  font-size: calc(14px * var(--brand-font-scale));
   font-weight: 500;
 }
 .print-progress-spinner {
@@ -412,7 +412,7 @@ h3,
 }
 
 .nav .grp {
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--brand-font-scale));
   letter-spacing: .3em;
   text-transform: uppercase;
   /* --nav-label, not a flat white-at-alpha — see theme.ts's derivation for
@@ -431,7 +431,7 @@ h3,
   border-radius: 6px;
   color: color-mix(in oklab, var(--nav-fg) 70%, transparent);
   text-decoration: none;
-  font-size: 14px;
+  font-size: calc(14px * var(--brand-font-scale));
   letter-spacing: .02em;
   border: 1px solid transparent;
   transition: background .15s, color .15s;
@@ -472,7 +472,7 @@ h3,
 
 .nav a .pill {
   margin-left: auto;
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--brand-font-scale));
   background: color-mix(in oklab, var(--nav-fg) 14%, transparent);
   color: var(--nav-fg);
   border-radius: 9px;
@@ -487,7 +487,7 @@ h3,
   flex-shrink: 0;
   padding: 13px 20px 15px;
   border-top: 1px solid color-mix(in oklab, var(--nav-fg) 8%, transparent);
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--brand-font-scale));
   letter-spacing: .16em;
   color: color-mix(in oklab, var(--nav-fg) 50%, transparent);
   white-space: nowrap;
@@ -542,7 +542,7 @@ h3,
 }
 
 .top .crumb {
-  font-size: 13px;
+  font-size: calc(13px * var(--brand-font-scale));
   color: var(--muted);
   letter-spacing: .04em;
   /* Never shrink all the way to 0 — the bold page name inside is what
@@ -598,7 +598,7 @@ h3,
 .gsearch input {
   width: 100%;
   font: inherit;
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--brand-font-scale));
   color: var(--nav-ink);
   background: #fff;
   border: 1px solid var(--line);
@@ -619,7 +619,7 @@ h3,
   top: 50%;
   transform: translateY(-50%);
   font-family: inherit;
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--brand-font-scale));
   color: var(--muted);
   border: 1px solid var(--line);
   border-radius: 4px;
@@ -657,7 +657,7 @@ h3,
   display: none;
   border: 0;
   background: none;
-  font-size: 20px;
+  font-size: calc(20px * var(--brand-font-scale));
   line-height: 1;
   color: var(--muted);
   cursor: pointer;
@@ -676,7 +676,7 @@ h3,
   transform: translateY(-50%);
   border: 0;
   background: none;
-  font-size: 20px;
+  font-size: calc(20px * var(--brand-font-scale));
   line-height: 1;
   color: var(--muted);
   cursor: pointer;
@@ -758,7 +758,7 @@ h3,
   border: none;
   border-radius: 8px;
   padding: 9px 12px;
-  font-size: 13px;
+  font-size: calc(13px * var(--brand-font-scale));
   text-align: left;
   cursor: pointer;
   transition: background .15s, color .15s;
@@ -779,7 +779,7 @@ h3,
   border-radius: 999px;
   background: var(--brand-deep, var(--nav));
   color: #fff;
-  font-size: 10px;
+  font-size: calc(10px * var(--brand-font-scale));
   font-weight: 700;
   line-height: 1;
   /* .btn's letter-spacing would add space after the digit and push it off-center. */
@@ -788,7 +788,7 @@ h3,
 }
 
 .gs-results .gs-grp {
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--brand-font-scale));
   letter-spacing: .24em;
   text-transform: uppercase;
   color: var(--muted);
@@ -864,7 +864,7 @@ h3,
 }
 
 .gs-results a .tx b {
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--brand-font-scale));
   color: var(--nav-ink);
   font-weight: 500;
   display: block;
@@ -874,7 +874,7 @@ h3,
 }
 
 .gs-results a .tx small {
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--brand-font-scale));
   color: var(--muted);
   display: block;
   white-space: nowrap;
@@ -908,7 +908,7 @@ h3,
   padding: 10px 12px;
   text-align: center;
   color: var(--muted);
-  font-size: 13px
+  font-size: calc(13px * var(--brand-font-scale))
 }
 
 /* SearchableSelect's onCreateNew row (e.g. "+ Add new customer" in the
@@ -1000,7 +1000,7 @@ h3,
   border-radius: 7px;
   text-decoration: none;
   color: var(--ink);
-  font-size: 13px;
+  font-size: calc(13px * var(--brand-font-scale));
 }
 
 .docs-dd-menu a:hover {
@@ -1092,7 +1092,7 @@ h3,
   align-items: center;
   gap: 10px;
   margin: 4px 0 16px;
-  font-size: 13px;
+  font-size: calc(13px * var(--brand-font-scale));
   cursor: pointer
 }
 
@@ -1220,7 +1220,7 @@ h3,
   border: 1px solid var(--line);
   background: var(--card);
   color: var(--muted);
-  font-size: 14px;
+  font-size: calc(14px * var(--brand-font-scale));
   cursor: pointer;
   padding: 0;
 }
@@ -1259,7 +1259,7 @@ button.fi-trigger {
 .cam-wait {
   position: absolute;
   color: #ddd;
-  font-size: 13px
+  font-size: calc(13px * var(--brand-font-scale))
 }
 
 /* ── themed date picker (common/components/ui/DatePicker.tsx) ───────────────────── */
@@ -1400,7 +1400,7 @@ button.fi-trigger {
   margin: 2px 0 10px;
   padding-bottom: 8px;
   border-bottom: 1px solid var(--line);
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--brand-font-scale));
   font-weight: 600;
   letter-spacing: .12em;
   text-transform: uppercase;
@@ -1408,7 +1408,7 @@ button.fi-trigger {
 }
 
 .repledge-modal-bd .rp-sec-meta {
-  font-size: 12px;
+  font-size: calc(12px * var(--brand-font-scale));
   font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
@@ -1455,7 +1455,7 @@ button.fi-trigger {
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--card);
-  font-size: 13px;
+  font-size: calc(13px * var(--brand-font-scale));
   transition: border-color .15s, background .15s, box-shadow .15s
 }
 
@@ -1472,7 +1472,7 @@ button.fi-trigger {
 .repledge-modal-bd .rp-opt-d {
   display: block;
   margin-top: 3px;
-  font-size: 12px;
+  font-size: calc(12px * var(--brand-font-scale));
   line-height: 1.45;
   color: var(--muted)
 }
@@ -1493,7 +1493,7 @@ button.fi-trigger {
   margin: 6px 0 12px;
   padding-bottom: 8px;
   border-bottom: 1px solid var(--line);
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--brand-font-scale));
   font-weight: 600;
   letter-spacing: .12em;
   text-transform: uppercase;
@@ -1501,7 +1501,7 @@ button.fi-trigger {
 }
 
 .pl-modal .pl-sec-h span {
-  font-size: 11px;
+  font-size: calc(11px * var(--brand-font-scale));
   font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
@@ -1524,7 +1524,7 @@ button.fi-trigger {
   border-radius: 6px;
   background: transparent;
   font: inherit;
-  font-size: 13px;
+  font-size: calc(13px * var(--brand-font-scale));
   color: var(--muted);
   cursor: pointer;
   transition: background .15s, color .15s, box-shadow .15s
@@ -1548,7 +1548,7 @@ button.fi-trigger {
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--card);
-  font-size: 13px;
+  font-size: calc(13px * var(--brand-font-scale));
   transition: border-color .15s, background .15s
 }
 
@@ -1588,27 +1588,27 @@ button.fi-trigger {
 .pl-modal .pl-sum span {
   display: block;
   margin-bottom: 3px;
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--brand-font-scale));
   letter-spacing: .1em;
   text-transform: uppercase;
   color: var(--muted)
 }
 
 .pl-modal .pl-sum b {
-  font-size: 15px;
+  font-size: calc(15px * var(--brand-font-scale));
   font-weight: 600;
   color: var(--ink)
 }
 
 .pl-modal .pl-sum small {
   margin-left: 4px;
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--brand-font-scale));
   color: var(--muted)
 }
 
 .pl-modal .pl-bal {
   margin-top: 10px;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--brand-font-scale));
   color: var(--muted)
 }
 
@@ -1651,7 +1651,7 @@ button.fi-trigger {
 .hd .cash-filter-row .btn.ghost.sm {
   height: 31px;
   padding: 0 10px;
-  font-size: 10px;
+  font-size: calc(10px * var(--brand-font-scale));
   letter-spacing: .08em;
 }
 
@@ -1765,14 +1765,14 @@ button.fi-trigger {
 }
 
 .dp-hd b {
-  font-size: 13px;
+  font-size: calc(13px * var(--brand-font-scale));
   color: var(--nav-ink)
 }
 
 .dp-title {
   border: 0;
   background: transparent;
-  font-size: 13px;
+  font-size: calc(13px * var(--brand-font-scale));
   font-weight: 600;
   color: var(--nav-ink);
   cursor: pointer;
@@ -1802,7 +1802,7 @@ button.fi-trigger {
   border: 1px solid transparent;
   background: transparent;
   border-radius: 6px;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--brand-font-scale));
   color: var(--ink);
   cursor: pointer
 }
@@ -1834,7 +1834,7 @@ button.fi-trigger {
   border: 1px solid var(--line);
   background: #fff;
   color: var(--brand-deep);
-  font-size: 15px;
+  font-size: calc(15px * var(--brand-font-scale));
   line-height: 1;
   cursor: pointer;
   display: grid;
@@ -1854,7 +1854,7 @@ button.fi-trigger {
 
 .dp-dow {
   margin-bottom: 4px;
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--brand-font-scale));
   letter-spacing: .06em;
   color: var(--muted)
 }
@@ -1864,7 +1864,7 @@ button.fi-trigger {
   border: 0;
   background: transparent;
   border-radius: 6px;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--brand-font-scale));
   color: var(--ink);
   cursor: pointer
 }
@@ -1906,7 +1906,7 @@ button.fi-trigger {
   border: 1px solid var(--line);
   border-radius: 20px;
   padding: 5px 14px 5px 9px;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--brand-font-scale));
   color: var(--ink);
   white-space: nowrap;
 }
@@ -1943,7 +1943,7 @@ button.fi-trigger {
 
 .set-nav-h {
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--brand-font-scale));
   letter-spacing: .08em;
   text-transform: uppercase;
   padding: 0 10px 4px;
@@ -1954,7 +1954,7 @@ button.fi-trigger {
   align-items: center;
   gap: 8px;
   font: inherit;
-  font-size: 13px;
+  font-size: calc(13px * var(--brand-font-scale));
   color: var(--ink);
   text-align: left;
   background: none;
@@ -2009,13 +2009,13 @@ button.fi-trigger {
 .set-sub {
   margin: 0 0 14px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: calc(13px * var(--brand-font-scale));
 }
 
 .set-chip {
   background: var(--green-bg);
   color: var(--green);
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--brand-font-scale));
   font-weight: 600;
   border-radius: 999px;
   padding: 2px 10px;
@@ -2032,7 +2032,7 @@ button.fi-trigger {
 
 .set-head h4 {
   margin: 0;
-  font-size: 16px;
+  font-size: calc(16px * var(--brand-font-scale));
 }
 
 .set-link {
@@ -2079,7 +2079,7 @@ button.fi-trigger {
 }
 
 .set-visual-ok b {
-  font-size: 17px;
+  font-size: calc(17px * var(--brand-font-scale));
   color: var(--ink);
 }
 
@@ -2095,7 +2095,7 @@ button.fi-trigger {
   padding: 18px;
   text-align: center;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--brand-font-scale));
 }
 
 .set-ph svg {
@@ -2122,16 +2122,16 @@ button.fi-trigger {
   gap: 10px;
   height: 100%;
   color: var(--muted);
-  font-size: 13px;
+  font-size: calc(13px * var(--brand-font-scale));
 }
 
 .set-ph small {
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--brand-font-scale));
   opacity: .8;
 }
 
 .set-code {
-  font-size: 28px;
+  font-size: calc(28px * var(--brand-font-scale));
   font-weight: 700;
   letter-spacing: .1em;
   color: var(--brand-deep);
@@ -2141,7 +2141,7 @@ button.fi-trigger {
 .set-steps {
   margin: 0;
   padding-left: 18px;
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--brand-font-scale));
   line-height: 1.9;
   color: var(--ink);
 }
@@ -2150,7 +2150,7 @@ button.fi-trigger {
   list-style: none;
   margin: 0 0 14px;
   padding: 0;
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--brand-font-scale));
   line-height: 2;
 }
 
@@ -2167,7 +2167,7 @@ button.fi-trigger {
 .set-note {
   margin: 0 0 12px;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--brand-font-scale));
 }
 
 .set-meta {
@@ -2176,7 +2176,7 @@ button.fi-trigger {
   gap: 12px;
   margin-top: 14px;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--brand-font-scale));
 }
 
 .set-alt {
@@ -2186,7 +2186,7 @@ button.fi-trigger {
   border: 0;
   background: none;
   font: inherit;
-  font-size: 13px;
+  font-size: calc(13px * var(--brand-font-scale));
   font-weight: 600;
   color: var(--brand-deep);
   cursor: pointer;
@@ -2242,7 +2242,7 @@ button.fi-trigger {
   border-radius: 7px;
   background: none;
   font: inherit;
-  font-size: 13px;
+  font-size: calc(13px * var(--brand-font-scale));
   color: var(--ink);
   text-align: left;
   cursor: pointer;
@@ -2263,13 +2263,13 @@ button.fi-trigger {
 .ccp-empty {
   padding: 10px;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--brand-font-scale));
 }
 
 .set-err {
   margin: 8px 0 0;
   color: var(--red);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--brand-font-scale));
 }
 
 .set-msg {
@@ -2278,7 +2278,7 @@ button.fi-trigger {
   align-items: flex-start;
   gap: 10px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: calc(13px * var(--brand-font-scale));
 }
 
 @media (max-width: 640px) {
@@ -2318,7 +2318,7 @@ button.fi-trigger {
   align-items: center;
   gap: 9px;
   font: inherit;
-  font-size: 13px;
+  font-size: calc(13px * var(--brand-font-scale));
   color: inherit;
   text-align: left;
   background: none;
@@ -2350,7 +2350,7 @@ button.fi-trigger {
   display: grid;
   place-content: center;
   font-weight: 600;
-  font-size: 13px;
+  font-size: calc(13px * var(--brand-font-scale));
   box-shadow: 0 0 0 2px #fff, 0 0 0 3px color-mix(in oklab, var(--brand) 40%, transparent);
   transition: box-shadow .15s;
 }
@@ -2362,7 +2362,7 @@ button.fi-trigger {
 .top .user .nm small {
   display: block;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--brand-font-scale));
   letter-spacing: .08em;
   text-transform: uppercase
 }
@@ -2374,7 +2374,7 @@ button.fi-trigger {
   max-width: 180px;
   margin-top: 2px;
   color: var(--brand);
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--brand-font-scale));
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
@@ -2418,14 +2418,14 @@ button.fi-trigger {
   background: var(--card);
   border: 1px solid var(--border);
   box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
-  font-size: 13px;
+  font-size: calc(13px * var(--brand-font-scale));
 }
 
 .desktop-update-toast-close {
   background: none;
   border: none;
   cursor: pointer;
-  font-size: 16px;
+  font-size: calc(16px * var(--brand-font-scale));
   line-height: 1;
   color: var(--muted);
   padding: 0 2px;
@@ -2470,11 +2470,11 @@ button.fi-trigger {
 }
 
 .acct-who b {
-  font-size: 13px
+  font-size: calc(13px * var(--brand-font-scale))
 }
 
 .acct-who span {
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--brand-font-scale));
   color: var(--muted)
 }
 
@@ -2496,7 +2496,7 @@ button.fi-trigger {
   background: none;
   color: var(--ink);
   font: inherit;
-  font-size: 13px;
+  font-size: calc(13px * var(--brand-font-scale));
   text-align: left;
   cursor: pointer;
 }
@@ -2772,14 +2772,14 @@ button.fi-trigger {
 }
 
 .page-h h1 {
-  font-size: 30px;
+  font-size: calc(30px * var(--brand-font-scale));
   font-weight: 600;
   letter-spacing: .03em;
   color: var(--nav-ink)
 }
 
 .page-h p {
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--brand-font-scale));
   color: var(--muted);
   margin-top: 2px
 }
@@ -3322,10 +3322,10 @@ button.fi-trigger {
 
 @media (max-width: 1450px) {
   .cust-360 .tbl {
-    font-size: 12.5px;
+    font-size: calc(12.5px * var(--brand-font-scale));
   }
   .cust-360 .tbl th {
-    font-size: 9.5px;
+    font-size: calc(9.5px * var(--brand-font-scale));
     letter-spacing: .04em;
   }
   .cust-360 .tab-rail {
@@ -3383,7 +3383,7 @@ button.fi-trigger {
 }
 
 .card .hd h3 {
-  font-size: 19px;
+  font-size: calc(19px * var(--brand-font-scale));
   font-weight: 600;
   letter-spacing: .03em;
   color: var(--nav-ink)
@@ -3401,7 +3401,7 @@ button.fi-trigger {
 .card .ft {
   padding: 10px 18px;
   border-top: 1px solid color-mix(in oklab, var(--brand) 15%, transparent);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--brand-font-scale));
   color: var(--muted);
   background: var(--ivory);
   border-radius: 0 0 12px 12px;
@@ -3498,7 +3498,7 @@ button.fi-trigger {
 }
 
 .kpi .l {
-  font-size: 11px;
+  font-size: calc(11px * var(--brand-font-scale));
   letter-spacing: .14em;
   text-transform: uppercase;
   color: var(--muted)
@@ -3506,7 +3506,7 @@ button.fi-trigger {
 
 .kpi .v {
   font-family: var(--font-display), 'Montserrat', sans-serif;
-  font-size: 21px;
+  font-size: calc(21px * var(--brand-font-scale));
   font-weight: 700;
   color: var(--nav-ink);
   margin-top: 3px;
@@ -3514,7 +3514,7 @@ button.fi-trigger {
 }
 
 .kpi .s {
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--brand-font-scale));
   margin-top: 5px;
   color: var(--muted);
   text-transform: capitalize
@@ -3526,7 +3526,7 @@ button.fi-trigger {
  * shrink to these tiles rather than the shared .kpi .v so every other
  * (shorter-value) KPI row across the app keeps its current size. */
 .kpis-money .kpi .v {
-  font-size: 20px
+  font-size: calc(20px * var(--brand-font-scale))
 }
 
 /* Cash.tsx's cards optionally grow a breakdown list below the total (see
@@ -3575,13 +3575,13 @@ button.fi-trigger {
   display: flex;
   align-items: baseline;
   gap: 6px;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--brand-font-scale));
 }
 
 .kpis-strip-item .l {
   letter-spacing: .1em;
   text-transform: uppercase;
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--brand-font-scale));
   color: var(--muted);
 }
 
@@ -3592,7 +3592,7 @@ button.fi-trigger {
 
 .kpis-strip-item .s {
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--brand-font-scale));
 }
 
 /* Cash.tsx's 5 money KPI tiles (Opening/In/Out/Expenses/Balance) at the
@@ -3726,7 +3726,7 @@ button.fi-trigger {
 /* ── buttons / inputs ───────────────────── */
 .btn {
   font-family: var(--font-sans), 'Inter', sans-serif;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--brand-font-scale));
   font-weight: 600;
   letter-spacing: .16em;
   text-transform: uppercase;
@@ -3798,7 +3798,7 @@ button.fi-trigger {
   flex: 1;
   text-align: center;
   padding: 0 10px;
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--brand-font-scale));
   font-weight: 400;
   color: var(--muted);
   transition: color .18s ease, font-weight .18s ease;
@@ -3860,7 +3860,7 @@ button.fi-trigger {
    * here so new `.btn.sm` usages get it for free too). */
   height: 31px;
   box-sizing: border-box;
-  font-size: 11px;
+  font-size: calc(11px * var(--brand-font-scale));
   letter-spacing: .12em
 }
 
@@ -3914,7 +3914,7 @@ button.fi-trigger {
   font-weight: 500;
   text-transform: none;
   letter-spacing: .02em;
-  font-size: 13px
+  font-size: calc(13px * var(--brand-font-scale))
 }
 /* LoanDetail.tsx's document/eSign action row (Print Label/Slip/Statement/
  * Bond, Signed Bond, eSign) — labels range from "Statement" to "Send Bond
@@ -3963,7 +3963,7 @@ button.fi-trigger {
 select.inp,
 textarea.inp {
   font: inherit;
-  font-size: 14px;
+  font-size: calc(14px * var(--brand-font-scale));
   color: var(--nav-ink);
   background: #fff;
   border: 1px solid var(--line);
@@ -4360,7 +4360,7 @@ select.inp:disabled {
 
 label.f {
   display: block;
-  font-size: 11px;
+  font-size: calc(11px * var(--brand-font-scale));
   letter-spacing: .14em;
   text-transform: uppercase;
   color: var(--muted);
@@ -4412,7 +4412,7 @@ label.f {
   align-items: center;
   gap: 10px;
   margin: 4px 0 12px;
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--brand-font-scale));
   font-weight: 600;
   letter-spacing: .16em;
   text-transform: uppercase;
@@ -4512,7 +4512,7 @@ table.tbl {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--brand-font-scale));
   min-width: 640px;
   table-layout: fixed
 }
@@ -4536,7 +4536,7 @@ table.tbl td {
 }
 .tbl th {
   text-align: left;
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--brand-font-scale));
   letter-spacing: .16em;
   text-transform: uppercase;
   color: var(--muted);
@@ -4693,7 +4693,7 @@ table.tbl td {
 
   .tbl-stack td::before {
     content: attr(data-label);
-    font-size: 10.5px;
+    font-size: calc(10.5px * var(--brand-font-scale));
     letter-spacing: .14em;
     text-transform: uppercase;
     color: var(--muted);
@@ -4783,7 +4783,7 @@ table.tbl td {
 }
 
 .tbl .id {
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--brand-font-scale));
   color: var(--brand-deep);
   font-weight: 600;
   letter-spacing: .03em;
@@ -4792,14 +4792,14 @@ table.tbl td {
 
 .tbl .sub {
   display: block;
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--brand-font-scale));
   color: var(--muted)
 }
 
 /* chips */
 .chip {
   display: inline-block;
-  font-size: 11px;
+  font-size: calc(11px * var(--brand-font-scale));
   font-weight: 600;
   letter-spacing: .06em;
   padding: 3px 10px;
@@ -4848,7 +4848,7 @@ table.tbl td {
   align-items: center;
   gap: 3px;
   flex-shrink: 0;
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--brand-font-scale));
   font-weight: 700;
   letter-spacing: .04em;
   text-transform: uppercase;
@@ -4968,7 +4968,7 @@ table.tbl td {
 }
 
 .loans-date-sep {
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--brand-font-scale));
   color: var(--muted);
 }
 
@@ -5036,7 +5036,7 @@ table.tbl td {
 
 .tabs button {
   font: inherit;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--brand-font-scale));
   padding: 7px 16px;
   cursor: pointer;
   border: 1px solid color-mix(in oklab, var(--brand) 30%, transparent);
@@ -5095,7 +5095,7 @@ table.tbl td {
 
 .bond-lang-toggle button {
   font: inherit;
-  font-size: 13px;
+  font-size: calc(13px * var(--brand-font-scale));
   padding: 9px 14px;
   border: none;
   background: none;
@@ -5145,12 +5145,12 @@ table.tbl td {
 
 .esign-lang-card .name {
   font-weight: 600;
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--brand-font-scale));
   color: var(--charcoal);
 }
 
 .esign-lang-card .native {
-  font-size: 12px;
+  font-size: calc(12px * var(--brand-font-scale));
   color: var(--muted);
 }
 
@@ -5164,7 +5164,7 @@ table.tbl td {
   border: 1.5px solid var(--line);
   display: grid;
   place-content: center;
-  font-size: 10px;
+  font-size: calc(10px * var(--brand-font-scale));
   font-weight: 700;
   color: oklch(0.25 0.05 70);
 }
@@ -5248,13 +5248,13 @@ table.tbl td {
 
 .esign-deliver-card .title {
   font-weight: 600;
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--brand-font-scale));
   color: var(--charcoal);
   display: block;
 }
 
 .esign-deliver-card .sub {
-  font-size: 12px;
+  font-size: calc(12px * var(--brand-font-scale));
   color: var(--muted);
   display: block;
   margin-top: 1px;
@@ -5267,7 +5267,7 @@ table.tbl td {
   border: 1.5px solid var(--line);
   display: grid;
   place-content: center;
-  font-size: 10px;
+  font-size: calc(10px * var(--brand-font-scale));
   font-weight: 700;
   color: #fff;
 }
@@ -5566,7 +5566,7 @@ table.tbl td {
 }
 
 .modal .hd h3 {
-  font-size: 22px;
+  font-size: calc(22px * var(--brand-font-scale));
   font-weight: 600;
   color: var(--nav-ink)
 }
@@ -5586,7 +5586,7 @@ table.tbl td {
   margin-left: auto;
   border: 0;
   background: none;
-  font-size: 22px;
+  font-size: calc(22px * var(--brand-font-scale));
   cursor: pointer;
   color: var(--muted);
   line-height: 1;
@@ -5611,7 +5611,7 @@ table.tbl td {
  * the compact sizing on short screens. */
 .modal .bd {
   padding: 18px 22px;
-  font-size: 12px
+  font-size: calc(12px * var(--brand-font-scale))
 }
 
 /* Collapsible "Additional Information" section: always rendered and grown
@@ -5641,12 +5641,12 @@ table.tbl td {
 }
 
 .modal .inp {
-  font-size: 12.5px
+  font-size: calc(12.5px * var(--brand-font-scale))
 }
 
 /* Messages inside any dialog are plain text: no box, background or border. */
 .modal .notice {
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--brand-font-scale));
   background: none;
   border: 0;
   border-radius: 0;
@@ -5654,11 +5654,11 @@ table.tbl td {
 }
 
 .modal .f {
-  font-size: 10px
+  font-size: calc(10px * var(--brand-font-scale))
 }
 
 .modal .ccheck-hint {
-  font-size: 11.5px
+  font-size: calc(11.5px * var(--brand-font-scale))
 }
 
 /* Sticky to the bottom of `.modal-bg` (the scroll container), so a modal
@@ -5681,7 +5681,7 @@ table.tbl td {
   align-self: center;
   text-align: left;
   color: var(--red);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--brand-font-scale));
   line-height: 1.35;
   min-width: 0
 }
@@ -5844,7 +5844,7 @@ table.tbl td {
 }
 
 .rate-tile .k {
-  font-size: 11px;
+  font-size: calc(11px * var(--brand-font-scale));
   letter-spacing: .22em;
   color: var(--muted);
   text-transform: uppercase
@@ -5852,14 +5852,14 @@ table.tbl td {
 
 .rate-tile .r {
   font-family: var(--font-display), 'Montserrat', sans-serif;
-  font-size: 26px;
+  font-size: calc(26px * var(--brand-font-scale));
   font-weight: 700;
   color: var(--brand-deep);
   margin-top: 4px
 }
 
 .rate-tile .u {
-  font-size: 11px;
+  font-size: calc(11px * var(--brand-font-scale));
   color: var(--muted)
 }
 
@@ -5873,13 +5873,13 @@ table.tbl td {
 }
 
 .rate-tile-sm .r {
-  font-size: 19px;
+  font-size: calc(19px * var(--brand-font-scale));
   margin-top: 2px;
 }
 
 .rate-tile-sm .k,
 .rate-tile-sm .u {
-  font-size: 10px;
+  font-size: calc(10px * var(--brand-font-scale));
 }
 
 .mini-list {
@@ -5892,7 +5892,7 @@ table.tbl td {
   gap: 11px;
   padding: 10px 2px;
   border-bottom: 1px solid var(--line);
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--brand-font-scale));
 }
 
 .mini-list li:last-child {
@@ -5922,7 +5922,7 @@ table.tbl td {
 
 .mini-list .tx b {
   font-weight: 600;
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--brand-font-scale));
   color: var(--nav-ink);
   overflow-wrap: anywhere
 }
@@ -5930,21 +5930,21 @@ table.tbl td {
 .mini-list .tx small {
   display: block;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--brand-font-scale));
   white-space: normal;
   overflow-wrap: anywhere
 }
 
 .mini-list .rt {
   text-align: right;
-  font-size: 12px;
+  font-size: calc(12px * var(--brand-font-scale));
   color: var(--muted);
   white-space: nowrap
 }
 
 .mini-list .rt b {
   display: block;
-  font-size: 13px;
+  font-size: calc(13px * var(--brand-font-scale));
   color: var(--nav-ink)
 }
 
@@ -5976,14 +5976,14 @@ table.tbl td {
 }
 
 .bars .b span {
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--brand-font-scale));
   color: var(--muted);
   letter-spacing: .04em
 }
 
 .bars .b em {
   font-style: normal;
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--brand-font-scale));
   color: var(--brand-deep);
   font-weight: 600
 }
@@ -6025,12 +6025,12 @@ table.tbl td {
 
 .donut .c b {
   font-family: var(--font-display), 'Montserrat', sans-serif;
-  font-size: 14px;
+  font-size: calc(14px * var(--brand-font-scale));
   color: var(--nav-ink)
 }
 
 .donut .c small {
-  font-size: 8px;
+  font-size: calc(8px * var(--brand-font-scale));
   letter-spacing: .14em;
   color: var(--muted);
   text-transform: uppercase
@@ -6038,7 +6038,7 @@ table.tbl td {
 
 .legend {
   list-style: none;
-  font-size: 11px;
+  font-size: calc(11px * var(--brand-font-scale));
   flex: 1
 }
 
@@ -6072,7 +6072,7 @@ table.tbl td {
 }
 
 .cal th {
-  font-size: 10px;
+  font-size: calc(10px * var(--brand-font-scale));
   letter-spacing: .2em;
   color: var(--muted);
   padding: 6px 4px;
@@ -6084,11 +6084,11 @@ table.tbl td {
   height: 74px;
   vertical-align: top;
   padding: 4px 6px;
-  font-size: 12px;
+  font-size: calc(12px * var(--brand-font-scale));
 }
 
 .cal td .d {
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--brand-font-scale));
   color: var(--muted)
 }
 
@@ -6104,7 +6104,7 @@ table.tbl td {
 
 .cal .ev {
   display: block;
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--brand-font-scale));
   border-radius: 4px;
   padding: 1px 5px;
   margin-top: 3px;
@@ -6146,7 +6146,7 @@ table.tbl td {
   min-width: 86px;
   text-align: center;
   position: relative;
-  font-size: 11px;
+  font-size: calc(11px * var(--brand-font-scale));
   color: var(--muted)
 }
 
@@ -6217,7 +6217,7 @@ table.tbl td {
   display: grid;
   place-content: center;
   font-weight: 600;
-  font-size: 21px;
+  font-size: calc(21px * var(--brand-font-scale));
   box-shadow: 0 0 0 3px #fff, 0 0 0 4px color-mix(in oklab, var(--brand) 40%, transparent);
   flex-shrink: 0;
   overflow: hidden;
@@ -6247,19 +6247,19 @@ table.tbl td {
 
 .cust-profile-h4 {
   margin: 14px 0 8px;
-  font-size: 13px;
+  font-size: calc(13px * var(--brand-font-scale));
   letter-spacing: .04em
 }
 
 .kv .i .k {
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--brand-font-scale));
   letter-spacing: .14em;
   text-transform: uppercase;
   color: var(--muted)
 }
 
 .kv .i .v {
-  font-size: 14px;
+  font-size: calc(14px * var(--brand-font-scale));
   color: var(--nav-ink);
   margin-top: 2px;
   font-weight: 500
@@ -6280,7 +6280,7 @@ table.tbl td {
   padding: 34px;
   text-align: center;
   color: var(--muted);
-  font-size: 13.5px
+  font-size: calc(13.5px * var(--brand-font-scale))
 }
 
 /* Empty message inside a table that pads itself out with .filler rows — the
@@ -6357,7 +6357,7 @@ table.tbl td {
   border: 1px solid var(--brand-light);
   border-radius: 8px;
   padding: 10px 14px;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--brand-font-scale));
   color: var(--brand-deep);
   display: flex;
   gap: 9px;
@@ -6379,7 +6379,7 @@ table.tbl td {
   transform: translateX(-50%) translateY(20px);
   background: var(--nav);
   color: var(--nav-fg);
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--brand-font-scale));
   letter-spacing: .03em;
   padding: 11px 22px;
   border-radius: 8px;
@@ -6691,7 +6691,7 @@ table.tbl td {
   .top .rate-chip.rate-chip-shrunk {
     padding: 5px 10px;
     gap: 6px;
-    font-size: 11.5px;
+    font-size: calc(11.5px * var(--brand-font-scale));
   }
   .top.search-open .rate-chip .rate-full,
   .top .rate-chip.rate-chip-shrunk .rate-full {
@@ -6782,13 +6782,13 @@ table.tbl td {
   }
 
   .page-h h1 {
-    font-size: 23px;
+    font-size: calc(23px * var(--brand-font-scale));
     font-weight: 800;
     letter-spacing: .015em
   }
 
   .card .hd h3 {
-    font-size: 17.5px;
+    font-size: calc(17.5px * var(--brand-font-scale));
     font-weight: 700
   }
 
@@ -6797,7 +6797,7 @@ table.tbl td {
   }
 
   .page-h p {
-    font-size: 12.5px
+    font-size: calc(12.5px * var(--brand-font-scale))
   }
 
   .modal .bd,
@@ -6928,7 +6928,7 @@ table.tbl td {
 
 .perm-list-mod-name {
   padding: 10px 16px;
-  font-size: 12px;
+  font-size: calc(12px * var(--brand-font-scale));
   font-weight: 700;
   letter-spacing: .08em;
   text-transform: uppercase;
@@ -6981,7 +6981,7 @@ table.tbl td {
   border-radius: 6px;
   background: var(--nav);
   color: var(--nav-fg);
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--brand-font-scale));
   font-weight: 500;
   line-height: 1.4;
   white-space: pre-line;
@@ -7133,13 +7133,13 @@ table.tbl td {
  * bold vs. an ad-hoc inline fontSize:12/13 on the hint/second line),
  * reading as mismatched font sizes within the same modal. */
 .ccheck b {
-  font-size: 14px;
+  font-size: calc(14px * var(--brand-font-scale));
   font-weight: 600;
   color: var(--nav-ink);
 }
 
 .ccheck-hint {
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--brand-font-scale));
   color: var(--muted);
   margin-top: 2px;
 }
@@ -7197,7 +7197,7 @@ table.tbl td {
 
 .rel-tick .ccheck b {
   display: block;
-  font-size: 12px;
+  font-size: calc(12px * var(--brand-font-scale));
   letter-spacing: -.01em;
   white-space: nowrap;
   overflow: hidden;
@@ -7225,7 +7225,7 @@ table.tbl td {
   align-items: center;
   gap: 8px;
   color: var(--green);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--brand-font-scale));
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -7251,7 +7251,7 @@ table.tbl td {
 
 /* The only line ever shown under a control: the minimum still to pay. */
 .rel-hint {
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--brand-font-scale));
   margin-top: 5px;
   color: var(--red);
   font-weight: 500
@@ -7298,7 +7298,7 @@ table.tbl td {
 }
 
 .modal:has(> .bd.rel-review) .hd h3 {
-  font-size: 19px
+  font-size: calc(19px * var(--brand-font-scale))
 }
 
 .modal .bd.bd-scroll.rel-review {
@@ -7310,7 +7310,7 @@ table.tbl td {
 }
 
 .rel-review .kv .i .v {
-  font-size: 13px
+  font-size: calc(13px * var(--brand-font-scale))
 }
 
 .rel-review .inp:not(textarea),
@@ -7323,18 +7323,18 @@ table.tbl td {
 
 .rel-review .btn,
 .modal .ft.rel-ft .btn {
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--brand-font-scale));
   letter-spacing: .12em;
   padding: 0 12px
 }
 
 .rel-review .inp,
 .rel-review .rel-paid {
-  font-size: 12px
+  font-size: calc(12px * var(--brand-font-scale))
 }
 
 .rel-review .rel-tick .ccheck b {
-  font-size: 11.5px
+  font-size: calc(11.5px * var(--brand-font-scale))
 }
 
 .rel-review .rel-date.has-save {
@@ -7385,7 +7385,7 @@ table.tbl td {
   }
 
   .page-h h1 {
-    font-size: 20px
+    font-size: calc(20px * var(--brand-font-scale))
   }
 
   .kpis {
@@ -7461,7 +7461,7 @@ table.tbl td {
   .dhead .big-av {
     width: 46px;
     height: 46px;
-    font-size: 17px
+    font-size: calc(17px * var(--brand-font-scale))
   }
 
   .tabs {
@@ -7471,7 +7471,7 @@ table.tbl td {
 
   .tabs button {
     padding: 6px 13px;
-    font-size: 11.5px
+    font-size: calc(11.5px * var(--brand-font-scale))
   }
 }
 
@@ -7548,10 +7548,10 @@ table.tbl td {
    * the header and the modal looked untitled. Compact, but still clearly
    * the heading — the close button is stepped down to match. */
   .modal .hd h3 {
-    font-size: 18px;
+    font-size: calc(18px * var(--brand-font-scale));
   }
   .modal .hd .x {
-    font-size: 19px;
+    font-size: calc(19px * var(--brand-font-scale));
   }
   .modal .bd:not(.bd-scroll) {
     padding: 8px 16px;
@@ -7619,7 +7619,7 @@ table.tbl td {
   }
   .modal .f {
     margin: 0 0 2px;
-    font-size: 10.5px;
+    font-size: calc(10.5px * var(--brand-font-scale));
   }
   /* Height deliberately NOT reduced here anymore — every plain input/
    * select/dropdown trigger app-wide is pinned to a uniform 38px (see
@@ -7633,7 +7633,7 @@ table.tbl td {
   .modal input,
   .modal select {
     padding: 3px 8px;
-    font-size: 12px;
+    font-size: calc(12px * var(--brand-font-scale));
   }
   /* `.fi` is only a positioning wrapper — the visible box is the `.inp`
    * trigger inside it, which already picks up the compact padding/font from
@@ -7838,7 +7838,7 @@ table.tbl td {
 .ledger-ref-chip {
   display: inline-flex;
   align-items: center;
-  font-size: 11px;
+  font-size: calc(11px * var(--brand-font-scale));
   font-weight: 600;
   padding: 2px 9px;
   border-radius: 99px;
@@ -7913,7 +7913,7 @@ table.tbl td {
   align-items: center;
   gap: 6px;
   color: var(--green);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--brand-font-scale));
   font-weight: 600;
   animation: save-msg-in .3s ease;
 }
@@ -7947,7 +7947,7 @@ table.tbl td {
   transition: none;
   padding: 28px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: calc(13px * var(--brand-font-scale));
 }
 
 .wf-layout {
@@ -7980,7 +7980,7 @@ table.tbl td {
   background: transparent;
   color: var(--ink);
   font: inherit;
-  font-size: 13px;
+  font-size: calc(13px * var(--brand-font-scale));
   font-weight: 500;
   text-align: left;
   cursor: pointer;
@@ -8029,7 +8029,7 @@ table.tbl td {
   border-radius: 10px;
   display: inline-grid;
   place-content: center;
-  font-size: 11px;
+  font-size: calc(11px * var(--brand-font-scale));
   font-weight: 600;
   color: var(--muted);
   background: color-mix(in oklab, var(--line) 70%, transparent);
@@ -8067,14 +8067,14 @@ table.tbl td {
 
 .wf-head h3 {
   margin: 0;
-  font-size: 15px;
+  font-size: calc(15px * var(--brand-font-scale));
   font-weight: 600;
   color: var(--nav-ink);
 }
 
 .wf-head p {
   margin: 3px 0 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--brand-font-scale));
   color: var(--muted);
 }
 
@@ -8093,7 +8093,7 @@ table.tbl td {
   background: transparent;
   color: var(--muted);
   font: inherit;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--brand-font-scale));
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
@@ -8143,7 +8143,7 @@ table.tbl td {
 
 .wf-row-label b {
   display: block;
-  font-size: 13px;
+  font-size: calc(13px * var(--brand-font-scale));
   font-weight: 600;
   color: var(--ink);
 }
@@ -8151,7 +8151,7 @@ table.tbl td {
 .wf-row-label small {
   display: block;
   margin-top: 2px;
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--brand-font-scale));
   color: var(--muted);
   line-height: 1.5;
 }
@@ -8201,7 +8201,7 @@ table.tbl td {
   border-radius: 15px;
   background: var(--brand-pale);
   color: var(--brand-deep);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--brand-font-scale));
   font-weight: 600;
   user-select: none;
   outline: none;
@@ -8247,7 +8247,7 @@ table.tbl td {
   border-radius: 50%;
   background: var(--brand);
   color: var(--on-brand);
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--brand-font-scale));
   font-weight: 700;
 }
 
@@ -8302,14 +8302,14 @@ table.tbl td {
   border-radius: 12px;
   background: var(--green-bg);
   color: var(--green);
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--brand-font-scale));
   font-weight: 600;
   text-transform: capitalize;
 }
 
 .wf-empty {
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--brand-font-scale));
   line-height: 1.5;
 }
 
@@ -8327,7 +8327,7 @@ table.tbl td {
   background: var(--card);
   color: var(--brand-deep);
   font: inherit;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--brand-font-scale));
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -8371,7 +8371,7 @@ table.tbl td {
   background: transparent;
   color: var(--ink);
   font: inherit;
-  font-size: 13px;
+  font-size: calc(13px * var(--brand-font-scale));
   text-align: left;
   cursor: pointer;
 }
@@ -8405,14 +8405,14 @@ table.tbl td {
 .wf-option-tag {
   display: inline-flex;
   align-items: center;
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--brand-font-scale));
   font-weight: 600;
   color: var(--brand);
 }
 
 .wf-picker-empty {
   padding: 10px 12px;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--brand-font-scale));
   color: var(--muted);
 }
 
@@ -8429,7 +8429,7 @@ table.tbl td {
 .wf-foot-msg {
   flex: 1;
   min-width: 180px;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--brand-font-scale));
 }
 
 .wf-hint {
@@ -8553,24 +8553,24 @@ table.tbl td {
 
 .bill-cur-name {
   font-family: var(--font-display), 'Montserrat', sans-serif;
-  font-size: 22px;
+  font-size: calc(22px * var(--brand-font-scale));
   font-weight: 700;
   line-height: 1.2;
   color: var(--nav-ink);
 }
 
-.bill-cur-sub { color: var(--muted); font-size: 13px; margin: 2px 0 14px }
+.bill-cur-sub { color: var(--muted); font-size: calc(13px * var(--brand-font-scale)); margin: 2px 0 14px }
 
 .bill-use {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  font-size: 12px;
+  font-size: calc(12px * var(--brand-font-scale));
   color: var(--muted);
   margin-bottom: 6px;
 }
 
-.bill-use b { color: var(--ink); font-size: 13px; font-variant-numeric: tabular-nums }
+.bill-use b { color: var(--ink); font-size: calc(13px * var(--brand-font-scale)); font-variant-numeric: tabular-nums }
 
 /* One segment per branch on the plan; filled segments are branches in use. */
 .bill-meter {
@@ -8594,7 +8594,7 @@ table.tbl td {
   gap: 12px;
   padding: 8px 0;
   border-top: 1px dashed var(--line);
-  font-size: 13px;
+  font-size: calc(13px * var(--brand-font-scale));
 }
 
 .bill-row span { color: var(--muted) }
@@ -8609,7 +8609,7 @@ table.tbl td {
   border-radius: 8px;
   background: var(--amber-bg);
   color: var(--amber);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--brand-font-scale));
 }
 
 .bill-limit svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: 1px }
@@ -8627,12 +8627,12 @@ table.tbl td {
 
 .bill-plans-h h2 {
   font-family: var(--font-display), 'Montserrat', sans-serif;
-  font-size: 17px;
+  font-size: calc(17px * var(--brand-font-scale));
   font-weight: 700;
   color: var(--nav-ink);
 }
 
-.bill-plans-h span { font-size: 12.5px; color: var(--muted) }
+.bill-plans-h span { font-size: calc(12.5px * var(--brand-font-scale)); color: var(--muted) }
 
 .bill-ladder {
   display: grid;
@@ -8666,11 +8666,11 @@ table.tbl td {
 .bill-plan.just { animation: bill-glow 1.6s ease }
 
 .bill-plan-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 22px }
-.bill-tier { font-size: 10px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--muted) }
+.bill-tier { font-size: calc(10px * var(--brand-font-scale)); font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--muted) }
 
 .bill-plan-name {
   font-family: var(--font-display), 'Montserrat', sans-serif;
-  font-size: 16px;
+  font-size: calc(16px * var(--brand-font-scale));
   font-weight: 700;
   line-height: 1.25;
   color: var(--nav-ink);
@@ -8680,16 +8680,16 @@ table.tbl td {
 
 .bill-plan-br b {
   font-family: var(--font-display), 'Montserrat', sans-serif;
-  font-size: 34px;
+  font-size: calc(34px * var(--brand-font-scale));
   font-weight: 800;
   line-height: 1;
   color: var(--brand-deep);
   font-variant-numeric: tabular-nums;
 }
 
-.bill-plan-br span { font-size: 13px; color: var(--muted) }
-.bill-plan-price { font-size: 13px }
-.bill-plan-price b { font-size: 15px; font-variant-numeric: tabular-nums }
+.bill-plan-br span { font-size: calc(13px * var(--brand-font-scale)); color: var(--muted) }
+.bill-plan-price { font-size: calc(13px * var(--brand-font-scale)) }
+.bill-plan-price b { font-size: calc(15px * var(--brand-font-scale)); font-variant-numeric: tabular-nums }
 .bill-plan-price small { color: var(--muted) }
 
 .bill-plan ul {
@@ -8701,7 +8701,7 @@ table.tbl td {
   padding: 12px 0 0;
   list-style: none;
   border-top: 1px dashed var(--line);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--brand-font-scale));
 }
 
 .bill-plan li { display: flex; gap: 8px; align-items: flex-start }
@@ -8719,9 +8719,9 @@ table.tbl td {
 
 .bill-tile { min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px }
 .bill-tile.to { border-color: var(--brand); background: var(--brand-faint) }
-.bill-tile small { font-size: 9.5px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--muted) }
-.bill-tile b { display: block; margin-top: 2px; font-size: 14px; color: var(--nav-ink) }
-.bill-tile span { font-size: 12px; color: var(--muted) }
+.bill-tile small { font-size: calc(9.5px * var(--brand-font-scale)); font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--muted) }
+.bill-tile b { display: block; margin-top: 2px; font-size: calc(14px * var(--brand-font-scale)); color: var(--nav-ink) }
+.bill-tile span { font-size: calc(12px * var(--brand-font-scale)); color: var(--muted) }
 
 .bill-arrow {
   width: 30px;
@@ -8736,15 +8736,15 @@ table.tbl td {
 
 .bill-sum { padding: 2px 14px; border: 1px solid var(--line); border-radius: 10px }
 .bill-sum .bill-row:first-child { border-top: 0 }
-.bill-sum .bill-row.total { border-top: 1px solid var(--line); font-size: 14px }
+.bill-sum .bill-row.total { border-top: 1px solid var(--line); font-size: calc(14px * var(--brand-font-scale)) }
 
 .bill-sum .bill-row.total b {
   font-family: var(--font-display), 'Montserrat', sans-serif;
-  font-size: 18px;
+  font-size: calc(18px * var(--brand-font-scale));
   color: var(--brand-deep);
 }
 
-.bill-fine { margin: 12px 0 0; font-size: 12px; color: var(--muted) }
+.bill-fine { margin: 12px 0 0; font-size: calc(12px * var(--brand-font-scale)); color: var(--muted) }
 
 .bill-proc {
   display: flex;
@@ -8758,11 +8758,11 @@ table.tbl td {
 .bill-proc h4 {
   margin: 0;
   font-family: var(--font-display), 'Montserrat', sans-serif;
-  font-size: 17px;
+  font-size: calc(17px * var(--brand-font-scale));
   color: var(--nav-ink);
 }
 
-.bill-proc p { margin: 0; max-width: 36ch; font-size: 13px; color: var(--muted) }
+.bill-proc p { margin: 0; max-width: 36ch; font-size: calc(13px * var(--brand-font-scale)); color: var(--muted) }
 
 .bill-proc ol {
   display: flex;
@@ -8774,7 +8774,7 @@ table.tbl td {
   padding: 0;
   list-style: none;
   text-align: left;
-  font-size: 13px;
+  font-size: calc(13px * var(--brand-font-scale));
   color: var(--muted);
 }
 
@@ -8879,14 +8879,14 @@ table.tbl td {
 }
 
 .pay-sec-t {
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--brand-font-scale));
   font-weight: 700;
   color: var(--nav-ink);
   margin-bottom: 12px;
 }
 
 .pay-sec-t small {
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--brand-font-scale));
   font-weight: 400;
   color: var(--muted);
   margin-left: 6px;
@@ -8903,7 +8903,7 @@ table.tbl td {
 }
 
 .modal .inp.pay-amt {
-  font-size: 15px;
+  font-size: calc(15px * var(--brand-font-scale));
   font-weight: 700;
 }
 
@@ -8927,7 +8927,7 @@ table.tbl td {
   background: var(--card);
   color: var(--brand-deep);
   font: inherit;
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--brand-font-scale));
   font-weight: 600;
   cursor: pointer;
 }
@@ -9008,13 +9008,13 @@ table.tbl td {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  font-size: 12px;
+  font-size: calc(12px * var(--brand-font-scale));
   color: var(--nav-ink);
 }
 
 .ext-block-tx b {
   color: var(--red);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--brand-font-scale));
 }
 
 /* Current → new due date pair; the arrow icon is the shared arrowUp turned to point right. */
@@ -9041,7 +9041,7 @@ table.tbl td {
 }
 
 .ext-dates span {
-  font-size: 10px;
+  font-size: calc(10px * var(--brand-font-scale));
   letter-spacing: .08em;
   text-transform: uppercase;
   color: var(--muted);
@@ -9068,7 +9068,7 @@ table.tbl td {
 }
 
 .ext-dates-lg b {
-  font-size: 16px;
+  font-size: calc(16px * var(--brand-font-scale));
 }
 
 .ext-review-hero {
@@ -9079,7 +9079,7 @@ table.tbl td {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 8px 16px;
-  font-size: 13px;
+  font-size: calc(13px * var(--brand-font-scale));
 }
 
 .ext-review-grid span {
@@ -9106,19 +9106,19 @@ table.tbl td {
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 16px;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--brand-font-scale));
   color: var(--nav-ink);
 }
 
 .pay-r-cap {
   text-align: center;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--brand-font-scale));
 }
 
 .pay-r-big {
   text-align: center;
-  font-size: 24px;
+  font-size: calc(24px * var(--brand-font-scale));
   font-weight: 800;
   color: var(--nav-ink);
   margin: 2px 0 4px;
@@ -9126,7 +9126,7 @@ table.tbl td {
 }
 
 .pay-r-h {
-  font-size: 10px;
+  font-size: calc(10px * var(--brand-font-scale));
   font-weight: 600;
   letter-spacing: .08em;
   text-transform: uppercase;
@@ -9194,7 +9194,7 @@ table.tbl td {
   border-radius: 8px;
   background: var(--red-bg);
   color: var(--red);
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--brand-font-scale));
   line-height: 1.4;
 }
 
@@ -9203,7 +9203,7 @@ table.tbl td {
   margin-right: auto;
   align-self: center;
   color: var(--red);
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--brand-font-scale));
   line-height: 1.35;
 }
 
@@ -9276,7 +9276,7 @@ html.has-titlebar .modal-bg {
   background: color-mix(in oklch, var(--nav-2) 80%, black);
   box-shadow: inset 0 -1px 0 oklch(1 0 0 / .08);
   color: var(--nav-fg);
-  font-size: 12px;
+  font-size: calc(12px * var(--brand-font-scale));
   user-select: none;
   --wails-draggable: drag;
 }
@@ -9318,7 +9318,7 @@ html.has-titlebar .modal-bg {
 .kpi-fit {
   display: flex;
   gap: 6px;
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--brand-font-scale));
   white-space: nowrap;
 }
 
@@ -9630,7 +9630,7 @@ html.has-titlebar .modal-bg {
   background: transparent;
   color: var(--muted);
   font: inherit;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--brand-font-scale));
   font-weight: 500;
   letter-spacing: .01em;
   text-decoration: none;
@@ -9695,7 +9695,7 @@ html.has-titlebar .modal-bg {
     overflow-x: hidden;
   }
   .cust-360 .tbl {
-    font-size: 12px;
+    font-size: calc(12px * var(--brand-font-scale));
   }
   .cust-360 .tbl th {
     padding: 13px 5px;
@@ -9721,7 +9721,7 @@ html.has-titlebar .modal-bg {
   }
   .cust-360 .tbl .ledger-ref-chip {
     padding: 1px 6px;
-    font-size: 10.5px;
+    font-size: calc(10.5px * var(--brand-font-scale));
   }
 }
 
@@ -9826,7 +9826,7 @@ table.tbl.loans-tbl {
 
 @media (max-width: 900px) {
   .loans-tbl {
-    font-size: 12.5px;
+    font-size: calc(12.5px * var(--brand-font-scale));
   }
 
   .loans-tbl th,
@@ -9933,7 +9933,7 @@ table.tbl.lockers-tbl th {
   table.tbl.tbl-cards td::before {
     content: attr(data-label);
     flex-shrink: 0;
-    font-size: 10.5px;
+    font-size: calc(10.5px * var(--brand-font-scale));
     letter-spacing: .14em;
     text-transform: uppercase;
     color: var(--muted);
@@ -10190,7 +10190,7 @@ table.tbl.lockers-tbl th {
   }
   .auction-history-tbl-wrap > table.tbl.tbl-cards td:last-child { border-bottom: 0; }
   .auction-history-tbl-wrap > table.tbl.tbl-cards td::before {
-    content: attr(data-label); flex-shrink: 0; font-size: 10.5px; letter-spacing: .14em;
+    content: attr(data-label); flex-shrink: 0; font-size: calc(10.5px * var(--brand-font-scale)); letter-spacing: .14em;
     text-transform: uppercase; color: var(--muted); text-align: left;
   }
   .auction-history-tbl-wrap > table.tbl.tbl-cards td:first-child { display: block; text-align: left; }
@@ -10254,7 +10254,7 @@ table.tbl.lockers-tbl th {
   .repledge-modal-bd .rp-tbl table.tbl td {
     padding-left: 8px;
     padding-right: 8px;
-    font-size: 12.5px;
+    font-size: calc(12.5px * var(--brand-font-scale));
   }
   .repledge-modal-bd .rp-tbl table.tbl th {
     letter-spacing: .06em;
@@ -10481,11 +10481,11 @@ table.tbl.lockers-tbl th {
 @media (max-width: 760px) {
   .top .rate-chip .rate-full { display: none; }
   .top .rate-chip .rate-compact { display: inline; }
-  .top .rate-chip { padding: 5px 10px; gap: 6px; font-size: 11.5px; }
+  .top .rate-chip { padding: 5px 10px; gap: 6px; font-size: calc(11.5px * var(--brand-font-scale)); }
 }
 @media (max-width: 420px) {
   .top { padding: 10px; gap: 6px; }
-  .top .rate-chip { padding: 4px 8px; font-size: 11px; }
+  .top .rate-chip { padding: 4px 8px; font-size: calc(11px * var(--brand-font-scale)); }
 }
 
 /* The Valuation sidebar's Amount-input rule above must not shrink the
@@ -10706,7 +10706,7 @@ table.tbl.lockers-tbl th {
   table.tbl.tbl-cards-sm td::before {
     content: attr(data-label);
     flex-shrink: 0;
-    font-size: 10.5px;
+    font-size: calc(10.5px * var(--brand-font-scale));
     letter-spacing: .14em;
     text-transform: uppercase;
     color: var(--muted);
@@ -10863,7 +10863,7 @@ table.tbl.lockers-tbl th {
   table.tbl.tbl-auto td[data-label]::before {
     content: attr(data-label);
     flex-shrink: 0;
-    font-size: 10.5px;
+    font-size: calc(10.5px * var(--brand-font-scale));
     letter-spacing: .14em;
     text-transform: uppercase;
     color: var(--muted);
@@ -10906,7 +10906,7 @@ table.tbl.lockers-tbl th {
   -ms-overflow-style: none
 }
 
-.addl-info.boxed { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 13.5px; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; min-height: 40px }
+.addl-info.boxed { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: calc(13.5px * var(--brand-font-scale)); white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; min-height: 40px }
 
 .addl-info::-webkit-scrollbar {
   display: none

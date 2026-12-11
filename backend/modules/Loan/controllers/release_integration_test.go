@@ -258,7 +258,7 @@ func TestIntegrationRelease_PartialReleaseSurvivesInterestAfterPayment(t *testin
 		t.Fatal(err)
 	}
 	l, _ := GetLoan(ctx, id, nil)
-	if drift := partialReleaseDrift(l.TotalOutstandingBalance, 400, l.SchemeLTVPercent); drift <= 0.01 {
+	if drift := partialReleaseDrift(l, 400, 0); drift <= 0.01 {
 		t.Fatalf("test setup: no drift built up after the payment (drift %.4f, balance %.2f)", drift, l.TotalOutstandingBalance)
 	} else {
 		t.Logf("drift before approval: ₹%.2f (balance ₹%.2f) — the old check would have refused", drift, l.TotalOutstandingBalance)

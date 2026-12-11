@@ -30,6 +30,9 @@ function toView(s: BackendScheme): SchemeView {
 		serviceChargeType: s.serviceChargeType || "None",
 		serviceChargeValue: s.serviceChargeValue || 0,
 		serviceChargeMode: s.serviceChargeMode || "WithheldFromPayout",
+		eligibilityMethod: s.eligibilityMethod || "ltv",
+		fixedRatePerGram: s.fixedRatePerGram || 0,
+		additionalCharges: s.additionalCharges || [],
 	};
 }
 
@@ -51,6 +54,9 @@ function toRequestBody(input: SchemeFormInput) {
 		serviceChargeType: input.serviceChargeType,
 		serviceChargeValue: input.serviceChargeType === "None" ? 0 : input.serviceChargeValue,
 		serviceChargeMode: input.serviceChargeType === "None" ? undefined : input.serviceChargeMode,
+		eligibilityMethod: input.eligibilityMethod,
+		fixedRatePerGram: input.eligibilityMethod === "fixed_amount" ? input.fixedRatePerGram : 0,
+		additionalCharges: input.additionalCharges,
 	};
 }
 
@@ -168,6 +174,7 @@ export async function createScheme(input: SchemeFormInput): Promise<SchemeView> 
 			minimumDays: input.minimumDays, durationMonths: input.durationMonths, ltvPercent: input.ltv,
 			interestMethod: input.method, penalRate: input.penal, conditions: input.cond, isActive: input.active,
 			branchId: input.branchId, serviceChargeType: input.serviceChargeType, serviceChargeValue: input.serviceChargeValue,
+			eligibilityMethod: input.eligibilityMethod, fixedRatePerGram: input.fixedRatePerGram, additionalCharges: input.additionalCharges,
 		} as BackendScheme;
 		await enqueueAndWait(
 			entry,
@@ -198,6 +205,7 @@ export async function updateScheme(id: string, input: SchemeFormInput): Promise<
 			minimumDays: input.minimumDays, durationMonths: input.durationMonths, ltvPercent: input.ltvBased ? input.ltv : 0, ltvBased: input.ltvBased, interestMethod: input.method,
 			penalRate: input.penal, accrualBasis: input.accrualBasis, conditions: input.cond, isActive: input.active, branchId: input.branchId,
 			serviceChargeType: input.serviceChargeType, serviceChargeValue: body.serviceChargeValue, serviceChargeMode: body.serviceChargeMode,
+			eligibilityMethod: input.eligibilityMethod, fixedRatePerGram: body.fixedRatePerGram, additionalCharges: input.additionalCharges,
 		} as unknown as SchemeLocal;
 		await enqueueAndWait(entry, () => upsertLocal("schemes", draft as unknown as LocalRecord), () => removeLocal("schemes", entry.id));
 		return { ...toView({ ...draft, id: Number(id) } as BackendScheme), id };

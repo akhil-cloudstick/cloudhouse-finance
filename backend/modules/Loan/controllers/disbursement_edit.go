@@ -69,7 +69,7 @@ func computeDisbursementFigures(l *models.Loan, in *EditDisbursementInput, curre
 	if f.ServiceCharge < 0 {
 		return f, common.NewBadRequest("service charge cannot be negative")
 	}
-	f.Disbursed = common.RoundMoney(f.Sanctioned - f.ServiceCharge)
+	f.Disbursed = common.RoundMoney(f.Sanctioned - f.ServiceCharge - additionalChargesTotal(l))
 	if f.Disbursed <= 0 {
 		return f, common.NewBadRequest("the service charge must be less than the sanctioned amount")
 	}
@@ -82,7 +82,8 @@ func checkEligible(l *models.Loan, f disbursementFigures) error {
 	if l.ServiceChargeMode == commonModels.ServiceChargeModeAddedToPrincipal {
 		capped = common.RoundMoney(f.Sanctioned - f.ServiceCharge)
 	}
-	if l.SchemeLTVPercent > 0 && capped > common.RoundMoney(l.EligibleLoanAmount)+0.01 {
+	capped = common.RoundMoney(capped - additionalChargesAdded(l))
+	if schemeCapped(l) && capped > common.RoundMoney(l.EligibleLoanAmount)+0.01 {
 		return common.NewBadRequest(fmt.Sprintf("amount ₹%.2f cannot exceed the eligible loan amount ₹%.2f (based on scheme LTV)", capped, l.EligibleLoanAmount))
 	}
 	return nil
