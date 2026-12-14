@@ -54,7 +54,7 @@ const ELIGIBILITY_OPTIONS: { value: EligibilityMethod; label: string }[] = [
 ];
 const EXTRA_TYPE_OPTIONS = [{ value: "Flat", label: "Flat (₹)" }, { value: "Percent", label: "Percent (%)" }];
 const EXTRA_MODE_OPTIONS: { value: ServiceChargeMode; label: string }[] = [
-	{ value: "WithheldFromPayout", label: "Withheld" },
+	{ value: "WithheldFromPayout", label: "Withheld from payout" },
 	{ value: "AddedToPrincipal", label: "Added to principal" },
 ];
 type ExtraDraft = { label: string; type: "Flat" | "Percent"; value: string; mode: ServiceChargeMode };
@@ -330,18 +330,19 @@ export function SchemeModalContent({ scheme: s, onSaved }: SchemeModalContentPro
           <label className="f">Additional charges</label>
           {extras.length > 0 && (
             <div style={{ border: "1px solid var(--line)", borderRadius: 10 }}>
-              <div style={{ display: "grid", gridTemplateColumns: "minmax(96px,1.6fr) minmax(76px,0.9fr) minmax(64px,0.8fr) minmax(116px,1.2fr) 24px", gap: 8, padding: "8px 12px", fontSize: 11.5, color: "var(--muted)", borderBottom: "1px solid var(--line)" }}>
-                <span>Name</span><span>Type</span><span>Value</span><span>Collected</span><span />
-              </div>
               {extras.map((x, i) => {
                 const patch = (p: Partial<ExtraDraft>) => { setExtras((cur) => cur.map((y, j) => (j === i ? { ...y, ...p } : y))); clearFe("extra"); };
                 return (
-                  <div key={i} style={{ display: "grid", gridTemplateColumns: "minmax(96px,1.6fr) minmax(76px,0.9fr) minmax(64px,0.8fr) minmax(116px,1.2fr) 24px", gap: 8, alignItems: "center", padding: "8px 12px", borderTop: i ? "1px dashed var(--line)" : undefined }}>
-                    <input className="inp" placeholder="e.g. Appraisal Fee" maxLength={60} value={x.label} onChange={(e) => patch({ label: e.target.value })} />
-                    <Select options={EXTRA_TYPE_OPTIONS} value={x.type} onChange={(v) => patch({ type: v as "Flat" | "Percent" })} />
-                    <input className="inp" inputMode="decimal" placeholder={x.type === "Flat" ? "500" : "1"} value={x.value} onChange={(e) => patch({ value: cleanNum(e.target.value, true) })} />
-                    <Select options={EXTRA_MODE_OPTIONS} value={x.mode} onChange={(v) => patch({ mode: v as ServiceChargeMode })} />
-                    <button type="button" className="btn plain sm" aria-label={`Remove charge ${i + 1}`} onClick={() => { setExtras((cur) => cur.filter((_, j) => j !== i)); clearFe("extra"); }}>✕</button>
+                  // Two rows per charge — the name on its own full-width line, type/value/mode below it — so
+                  // nothing has to be squeezed or truncated the way one cramped row would.
+                  <div key={i} style={{ padding: "10px 12px", borderTop: i ? "1px dashed var(--line)" : undefined }}>
+                    <input className="inp" placeholder="e.g. Appraisal Fee" maxLength={60} value={x.label} onChange={(e) => patch({ label: e.target.value })} style={{ marginBottom: 8 }} />
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 0.85fr 1.35fr 24px", gap: 8, alignItems: "center" }}>
+                      <Select options={EXTRA_TYPE_OPTIONS} value={x.type} onChange={(v) => patch({ type: v as "Flat" | "Percent" })} />
+                      <input className="inp" inputMode="decimal" placeholder={x.type === "Flat" ? "500" : "1"} value={x.value} onChange={(e) => patch({ value: cleanNum(e.target.value, true) })} />
+                      <Select options={EXTRA_MODE_OPTIONS} value={x.mode} onChange={(v) => patch({ mode: v as ServiceChargeMode })} />
+                      <button type="button" className="btn plain sm" aria-label={`Remove charge ${i + 1}`} onClick={() => { setExtras((cur) => cur.filter((_, j) => j !== i)); clearFe("extra"); }}>✕</button>
+                    </div>
                   </div>
                 );
               })}
