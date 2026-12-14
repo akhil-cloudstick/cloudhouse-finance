@@ -10,7 +10,7 @@ import { type BranchView } from "@/modules/branches/types/branch-types";
 import { useBranding } from "@/common/providers/BrandingProvider";
 import { useLockedBranchId, useShowBranch } from "@/common/hooks/use-branch-switch";
 import { createScheme, updateScheme } from "@/modules/schemes/services/schemeService";
-import { type AccrualBasis, type EligibilityMethod, type SchemeView, type ServiceChargeMode, type ServiceChargeType } from "@/modules/schemes/types/scheme-types";
+import { type AccrualBasis, type EligibilityMethod, type SchemeView, type ServiceChargeMode } from "@/modules/schemes/types/scheme-types";
 import { NoteField } from "@/common/components/ui/NoteField";
 import { Select } from "@/common/components/ui/Select";
 import { FieldError, fieldForMessage } from "@/common/components/ui/FieldError";
@@ -44,7 +44,6 @@ const SERVER_FIELDS: Record<string, RegExp> = {
 	branch: /branch/i,
 	ltv: /ltv/i,
 	penal: /penal/i,
-	charge: /service charge|charge/i,
 	duration: /duration/i,
 	rate: /rate|interest/i,
 	name: /name/i,
@@ -55,7 +54,7 @@ const ELIGIBILITY_OPTIONS: { value: EligibilityMethod; label: string }[] = [
 ];
 const EXTRA_TYPE_OPTIONS = [{ value: "Flat", label: "Flat (₹)" }, { value: "Percent", label: "Percent (%)" }];
 const EXTRA_MODE_OPTIONS: { value: ServiceChargeMode; label: string }[] = [
-	{ value: "WithheldFromPayout", label: "Withheld from payout" },
+	{ value: "WithheldFromPayout", label: "Withheld" },
 	{ value: "AddedToPrincipal", label: "Added to principal" },
 ];
 type ExtraDraft = { label: string; type: "Flat" | "Percent"; value: string; mode: ServiceChargeMode };
@@ -65,12 +64,6 @@ const ACCRUAL_OPTIONS: { value: AccrualBasis; label: string }[] = [
 	{ value: "daily", label: "Daily" },
 	{ value: "monthly", label: "Monthly" },
 ];
-const CHARGE_TYPE_OPTIONS: { value: ServiceChargeType; label: string }[] = [
-	{ value: "None", label: "No service charge" },
-	{ value: "Flat", label: "Flat amount (₹)" },
-	{ value: "Percent", label: "Percentage of principal" },
-];
-
 type SchemeModalContentProps = { scheme?: SchemeView; onSaved: () => void };
 
 /* Ported from legacy/app.js's `openSchemeModal(id)` / `saveScheme(id)`
@@ -86,15 +79,19 @@ export function SchemeModalContent({ scheme: s, onSaved }: SchemeModalContentPro
 	const [rate, setRate] = useState(s ? String(s.rate) : "");
 	const [duration, setDuration] = useState(String(s?.durationMonths || DEFAULT_DURATION_MONTHS));
   const [ltv, setLtv] = useState(s && s.ltvBased ? String(s.ltv) : "");
-  // Off: loans on this scheme are not limited by the gold's value, so there is no LTV to enter.
-  const [ltvBased, setLtvBased] = useState(s ? s.ltvBased : true);
 	const [method, setMethod] = useState(s?.method || METHODS[0]);
 	const [eligibility, setEligibility] = useState<EligibilityMethod>(s?.eligibilityMethod || "ltv");
 	const isFixed = eligibility === "fixed_amount";
 	const [fixedRate, setFixedRate] = useState(s && s.eligibilityMethod === "fixed_amount" ? String(s.fixedRatePerGram) : "");
-	const [extras, setExtras] = useState<ExtraDraft[]>(
-		(s?.additionalCharges || []).map((c) => ({ label: c.label, type: c.type, value: String(c.value), mode: c.mode }))
-	);
+	const [extras, setExtras] = useState<ExtraDraft[]>([
+		// A scheme saved before Additional Charges existed may still carry its old single Service Charge in the
+		// legacy fields — show it as an ordinary row here so the business can see and keep it; saving the scheme
+		// (even unchanged) moves it into additionalCharges for good and clears the legacy fields.
+		...(s && s.serviceChargeType && s.serviceChargeType !== "None"
+			? [{ label: "Service Charge", type: s.serviceChargeType as "Flat" | "Percent", value: String(s.serviceChargeValue), mode: s.serviceChargeMode || "WithheldFromPayout" }]
+			: []),
+		...(s?.additionalCharges || []).map((c) => ({ label: c.label, type: c.type, value: String(c.value), mode: c.mode })),
+	]);
 	const [tiers, setTiers] = useState<TierDraft[]>(
 		s?.rateTiers?.length ? s.rateTiers.map((t, i, a) => ({ days: i === a.length - 1 ? "" : String(t.days), rate: String(t.rate) })) : EMPTY_TIERS
 	);
@@ -104,8 +101,6 @@ export function SchemeModalContent({ scheme: s, onSaved }: SchemeModalContentPro
 	const [penal, setPenal] = useState(s ? String(s.penal) : "");
 	const [cond, setCond] = useState(s?.cond || "");
 	const [active, setActive] = useState(s ? s.active : true);
-	const [chargeType, setChargeType] = useState<ServiceChargeType>(s?.serviceChargeType || "None");
-	const [chargeValue, setChargeValue] = useState(s && s.serviceChargeType !== "None" ? String(s.serviceChargeValue) : "");
 	const [branches, setBranches] = useState<BranchView[]>([]);
 	// Single-branch business: the one branch is preselected and the picker locked.
 	const { singleBranch, hasModule } = useBranding();
@@ -162,14 +157,12 @@ export function SchemeModalContent({ scheme: s, onSaved }: SchemeModalContentPro
 		const errors: Record<string, string> = {};
 		if (n.length < 3) errors["name"] ??= "Please enter a scheme name.";
 		if (tIssue) { fail(tIssue.row === null ? "tiers" : `tier${tIssue.row}`, tIssue.message); return; }
-		if (!(r > 0)) errors["rate"] ??= "Please enter a valid interest rate.";
+		if (!(r >= 0)) errors["rate"] ??= "Please enter a valid interest rate.";
 		if (!(d > 0)) errors["duration"] ??= "Please enter a valid loan duration in months.";
     if (isFixed && !(parseFloat(fixedRate) > 0)) errors["fixedRate"] ??= "Enter the fixed rate per gram, above 0.";
-    if (!isFixed && ltvBased && !(l >= 1 && l <= 100)) errors["ltv"] ??= "LTV must be between 1 and 100%.";
+    if (!isFixed && !(l >= 1 && l <= 100)) errors["ltv"] ??= "LTV must be between 1 and 100%.";
 		if (!(p >= 0 && p <= 60)) errors["penal"] ??= "Please enter penal charges between 0 and 60% per annum.";
 		if (!branchId) errors["branch"] ??= "Please select a branch.";
-		const cv = chargeType === "None" ? 0 : parseFloat(chargeValue);
-		if (chargeType !== "None" && !(cv >= 0 && (chargeType !== "Percent" || cv <= 100))) errors["charge"] ??= chargeType === "Percent" ? "Percentage charge must be between 0 and 100." : "Please enter a valid flat charge amount.";
 		for (let i = 0; i < extras.length; i++) {
 			const x = extras[i];
 			const v = parseFloat(x.value);
@@ -182,8 +175,10 @@ export function SchemeModalContent({ scheme: s, onSaved }: SchemeModalContentPro
 			? tiers.map((t, i) => ({ days: i === tiers.length - 1 ? 0 : parseInt(t.days, 10), rate: parseFloat(t.rate) }))
 			: [];
 		const input = {
-      name: n, rate: r, rateTiers, minimumDays: parseInt(minDays, 10) || 0, durationMonths: d, ltv: !isFixed && ltvBased ? l : 0, ltvBased: isFixed ? false : ltvBased, penal: p, accrualBasis, method, cond: cond.trim(), active, branchId: branchId as number,
-			serviceChargeType: chargeType, serviceChargeValue: cv,
+      name: n, rate: r, rateTiers, minimumDays: parseInt(minDays, 10) || 0, durationMonths: d, ltv: !isFixed ? l : 0, ltvBased: !isFixed, penal: p, accrualBasis, method, cond: cond.trim(), active, branchId: branchId as number,
+			// The single Service Charge is retired for good on every save — it now lives entirely in
+			// additionalCharges (seeded above from any value the scheme still carried in the legacy fields).
+			serviceChargeType: "None" as const, serviceChargeValue: 0,
 			eligibilityMethod: eligibility, fixedRatePerGram: isFixed ? parseFloat(fixedRate) : 0,
 			additionalCharges: extras.map((x) => ({ label: x.label.trim(), type: x.type, value: parseFloat(x.value), mode: x.mode })),
 		};
@@ -242,7 +237,17 @@ export function SchemeModalContent({ scheme: s, onSaved }: SchemeModalContentPro
 
 	return (
 		<>
-			<div className="hd"><h3>{s ? "Edit Scheme — " + s.name : "New Loan Scheme"}</h3><button className="x" onClick={closeModal}>×</button></div>
+			<div className="hd">
+				<div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+					<h3>{s ? "Edit Scheme — " + s.name : "New Loan Scheme"}</h3>
+					<label className="tgl" style={{ marginBottom: 0 }}>
+						<input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} />
+						<span className="track" />
+						{active ? "Active" : "Inactive"}
+					</label>
+				</div>
+				<button className="x" onClick={closeModal}>×</button>
+			</div>
 			<div className="bd bd-scroll">
 				{/* Basics, then Interest, then Charges & status. Method and Minimum
 						Period keep their place whichever method is picked; only the rate
@@ -262,19 +267,8 @@ export function SchemeModalContent({ scheme: s, onSaved }: SchemeModalContentPro
 						<input className="inp" inputMode="numeric" placeholder="e.g. 12" value={duration} onChange={(e) => { setDuration(cleanNum(e.target.value, false)); clearFe("duration"); }} /><FieldError msg={fe.duration} /></div>
           {isFixed
             ? <div className={fe.fixedRate ? "has-err" : undefined}><label className="f">Fixed Rate per gram (₹) *</label><input className="inp" inputMode="decimal" placeholder="e.g. 4375" value={fixedRate} onChange={(e) => { setFixedRate(cleanNum(e.target.value, true)); clearFe("fixedRate"); }} /><FieldError msg={fe.fixedRate} /></div>
-            : ltvBased
-            ? <div className={fe.ltv ? "has-err" : undefined}><label className="f">LTV (%) *</label><input className="inp" inputMode="numeric" placeholder="e.g. 90" value={ltv} onChange={(e) => { setLtv(cleanNum(e.target.value, false)); clearFe("ltv"); }} /><FieldError msg={fe.ltv} /></div>
-            : null}
+            : <div className={fe.ltv ? "has-err" : undefined}><label className="f">LTV (%) *</label><input className="inp" inputMode="numeric" placeholder="e.g. 90" value={ltv} onChange={(e) => { setLtv(cleanNum(e.target.value, false)); clearFe("ltv"); }} /><FieldError msg={fe.ltv} /></div>}
 				</div>
-        {isFixed ? (
-          <p style={{ color: "var(--muted)", fontSize: 12.5, margin: "0 0 12px" }}>Eligible amount = fixed rate × net weight. It does not depend on the day's gold rate or the purity.</p>
-        ) : (
-        <label className="tgl">
-          <input type="checkbox" checked={ltvBased} onChange={(e) => { setLtvBased(e.target.checked); clearFe("ltv"); }} />
-          <span className="track" />
-          Loan amount is limited by gold LTV
-        </label>
-        )}
         <div className="scheme-sec">Interest</div>
         <div className="frow c2 scheme-frow">
           <div><label className="f">Calculation Method</label>
@@ -284,7 +278,7 @@ export function SchemeModalContent({ scheme: s, onSaved }: SchemeModalContentPro
         {!isMultiple && (
           <>
             <div className="frow c2 scheme-frow">
-              <div className={fe.rate ? "has-err" : undefined}><label className="f">Interest Rate (% p.a.) *</label><input className="inp" inputMode="decimal" placeholder="12.5" value={rate} onChange={(e) => { setRate(cleanNum(e.target.value, true)); clearFe("rate"); }} /><FieldError msg={fe.rate} /></div>
+              <div className={fe.rate ? "has-err" : undefined}><label className="f">Interest Rate (% p.a.)</label><input className="inp" inputMode="decimal" placeholder="e.g. 12.5, or 0 for no interest" value={rate} onChange={(e) => { setRate(cleanNum(e.target.value, true)); clearFe("rate"); }} /><FieldError msg={fe.rate} /></div>
               {accrualField}
             </div>
             <div className="frow c2 scheme-frow">
@@ -332,29 +326,17 @@ export function SchemeModalContent({ scheme: s, onSaved }: SchemeModalContentPro
           </div>
         )}
         <div className="scheme-sec">Charges &amp; status</div>
-        <div className="frow c2 scheme-frow">
-          <div><label className="f">Service Charge</label>
-            <Select options={CHARGE_TYPE_OPTIONS} value={chargeType} onChange={(v) => setChargeType(v as ServiceChargeType)} /></div>
-          {chargeType !== "None" && (
-            <div className={fe.charge ? "has-err" : undefined}><label className="f">{chargeType === "Flat" ? "Charge Amount (₹) *" : "Charge (% of principal) *"}</label>
-              <input
-                className="inp" inputMode="decimal"
-                placeholder={chargeType === "Flat" ? "e.g. 500" : "e.g. 2"}
-                value={chargeValue} onChange={(e) => { setChargeValue(cleanNum(e.target.value, true)); clearFe("charge"); }}
-              /><FieldError msg={fe.charge} /></div>
-          )}
-        </div>
         <div className={fe.extra ? "has-err scheme-frow" : "scheme-frow"} style={{ marginBottom: 12 }}>
           <label className="f">Additional charges</label>
           {extras.length > 0 && (
             <div style={{ border: "1px solid var(--line)", borderRadius: 10 }}>
-              <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr 0.8fr 1.4fr 28px", gap: 10, padding: "8px 12px", fontSize: 11.5, color: "var(--muted)", borderBottom: "1px solid var(--line)" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "minmax(96px,1.6fr) minmax(76px,0.9fr) minmax(64px,0.8fr) minmax(116px,1.2fr) 24px", gap: 8, padding: "8px 12px", fontSize: 11.5, color: "var(--muted)", borderBottom: "1px solid var(--line)" }}>
                 <span>Name</span><span>Type</span><span>Value</span><span>Collected</span><span />
               </div>
               {extras.map((x, i) => {
                 const patch = (p: Partial<ExtraDraft>) => { setExtras((cur) => cur.map((y, j) => (j === i ? { ...y, ...p } : y))); clearFe("extra"); };
                 return (
-                  <div key={i} style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr 0.8fr 1.4fr 28px", gap: 10, alignItems: "center", padding: "8px 12px", borderTop: i ? "1px dashed var(--line)" : undefined }}>
+                  <div key={i} style={{ display: "grid", gridTemplateColumns: "minmax(96px,1.6fr) minmax(76px,0.9fr) minmax(64px,0.8fr) minmax(116px,1.2fr) 24px", gap: 8, alignItems: "center", padding: "8px 12px", borderTop: i ? "1px dashed var(--line)" : undefined }}>
                     <input className="inp" placeholder="e.g. Appraisal Fee" maxLength={60} value={x.label} onChange={(e) => patch({ label: e.target.value })} />
                     <Select options={EXTRA_TYPE_OPTIONS} value={x.type} onChange={(v) => patch({ type: v as "Flat" | "Percent" })} />
                     <input className="inp" inputMode="decimal" placeholder={x.type === "Flat" ? "500" : "1"} value={x.value} onChange={(e) => patch({ value: cleanNum(e.target.value, true) })} />
@@ -370,11 +352,6 @@ export function SchemeModalContent({ scheme: s, onSaved }: SchemeModalContentPro
           </div>
           <FieldError msg={fe.extra} />
         </div>
-        <label className="tgl" style={{ marginBottom: 12 }}>
-          <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} />
-          <span className="track" />
-          {active ? "Active" : "Inactive"}
-        </label>
         <div className="frow scheme-frow"><div><label className="f">Applicable Conditions</label>
           <NoteField value={cond} onChange={setCond} placeholder="e.g. Interest payable monthly; penal 24% p.a. after due" /></div></div>
         <div className="notice"><Icon name="shield" /> Scheme changes are restricted to authorized administrators and recorded in the audit trail.</div>

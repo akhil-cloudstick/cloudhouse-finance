@@ -204,12 +204,22 @@ export function SchemesPage() {
                   : <div className="i"><div className="k">LTV</div><div className="v">{s.ltvBased ? `${s.ltv}%` : "Not based on LTV"}</div></div>}
                 <div className="i"><div className="k">Method</div><div className="v">{s.method || "—"}</div></div>
                 <div className="i"><div className="k">Penal Charges</div><div className="v" style={{ color: "var(--red)", fontWeight: 600 }}>{s.penal}% p.a.</div></div>
-                {s.serviceChargeType !== "None" && (
-                  <div className="i"><div className="k">Service Charge</div><div className="v">
-                    {s.serviceChargeType === "Flat" ? `₹${s.serviceChargeValue}` : `${s.serviceChargeValue}%`}
-                    {" "}({s.serviceChargeMode === "AddedToPrincipal" ? "added to principal" : "withheld"})
-                  </div></div>
-                )}
+                {(() => {
+                  // A scheme saved before Additional Charges existed may still carry its old single Service
+                  // Charge in the legacy fields (until its own business re-saves it) — fold it in here too, so
+                  // the card always shows one unified "Additional Charges" line.
+                  const legacy = s.serviceChargeType && s.serviceChargeType !== "None"
+                    ? [{ label: "Service Charge", type: s.serviceChargeType, value: s.serviceChargeValue, mode: s.serviceChargeMode }]
+                    : [];
+                  const charges = [...legacy, ...(s.additionalCharges || [])];
+                  if (!charges.length) return null;
+                  const detail = charges.map((c) => `${c.label}: ${c.type === "Flat" ? `₹${c.value}` : `${c.value}%`} (${c.mode === "AddedToPrincipal" ? "added to principal" : "withheld"})`).join("; ");
+                  return (
+                    <div className="i" title={detail}><div className="k">Additional Charges</div><div className="v">
+                      {charges.length} charge{charges.length > 1 ? "s" : ""}
+                    </div></div>
+                  );
+                })()}
               </div>
               <p title={s.cond || undefined} style={{ fontSize: 12.5, color: "var(--muted)", marginTop: smallScreen ? 4 : 12, borderTop: "1px dashed var(--line)", paddingTop: smallScreen ? 4 : 10, height: smallScreen ? 28 : 60, overflow: "hidden", overflowWrap: "anywhere", cursor: s.cond ? "help" : undefined, display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: smallScreen ? 1 : 3 }}>{s.cond || "—"}</p>
             </div>
