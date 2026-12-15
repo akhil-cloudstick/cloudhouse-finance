@@ -878,6 +878,29 @@
   top: auto;
   bottom: calc(100% + 4px);
 }
+.sa-select-search {
+  position: sticky;
+  top: -4px;
+  z-index: 1;
+  margin: -4px -4px 4px;
+  padding: 8px;
+  background: var(--sa-card);
+  border-bottom: 1px solid var(--sa-line);
+}
+.sa-select-search input {
+  width: 100%;
+  padding: 7px 10px;
+  font-size: 13.5px;
+  border: 1px solid var(--sa-line);
+  border-radius: 6px;
+  background: var(--sa-card);
+  color: var(--sa-ink);
+}
+.sa-select-empty {
+  padding: 10px;
+  font-size: 13px;
+  color: var(--sa-muted, #888);
+}
 .sa-select-option {
   padding: 8px 10px;
   border-radius: 6px;
@@ -1125,6 +1148,34 @@
   color: var(--sa-ink);
 }
 
+/* A chosen item as a badge with an × to take it away (languages in Features). */
+.sa-badges { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 0; }
+.sa-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 10px;
+  border-radius: 999px;
+  background: var(--sa-brand-pale);
+  color: var(--sa-brand-deep);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.sa-badge button {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.7;
+}
+.sa-badge button:hover { opacity: 1; background: var(--sa-line); }
 .sa-chip {
   display: inline-block;
   padding: 2px 8px;
@@ -1198,8 +1249,9 @@
 .sa-toggle-track {
   position: absolute;
   inset: 0;
-  background: var(--sa-red-bg);
-  border: 1px solid var(--sa-red);
+  /* Off is a plain grey track (no red edge); on is green. */
+  background: var(--sa-line);
+  border: 1px solid var(--sa-line);
   border-radius: 999px;
   transition: background 0.15s ease, border-color 0.15s ease;
 }

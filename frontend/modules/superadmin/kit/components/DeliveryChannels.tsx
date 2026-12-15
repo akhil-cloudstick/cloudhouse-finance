@@ -56,11 +56,12 @@ export function DeliveryChannelsModal({ name, info, save, onClose, onDone }: Pro
   }
 
   const row = (key: keyof DeliveryAllow, title: string, hint: string) => (
-    <label style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: "6px 0" }}>
+    // The same tick row (and font) as every other console dialog.
+    <label className="sa-check">
       <input type="checkbox" checked={allow[key]} onChange={(e) => setAllow((a) => ({ ...a, [key]: e.target.checked }))} />
       <span>
-        <strong>{title}</strong>
-        <span className="sa-hint" style={{ display: "block" }}>{hint}</span>
+        {title}
+        <span className="sa-check-sub">{hint}</span>
       </span>
     </label>
   );

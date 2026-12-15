@@ -29,7 +29,7 @@ Entry format:
 - API: `font_scale` accepts `large` too (compact 0.9 / default 1 / comfortable 1.12 / large 1.25); new `font_weight` (`regular` | `medium` | `bold`) on the branding request and response; an omitted `font_weight` keeps the stored value
 - Migration: backend/migrations/0092_tenant_font_weight.sql (add-only)
 - Notes: the ERP kit already has the same files; the ERP gold BusinessWizard still needs the fontWeight state/payload (same as superadmin BusinessWizard). POS kit copy not updated yet.
-- Ported to ERP: no
+- Ported to ERP: yes
 
 ## 2026-12-11 — New "Fixed-Amount Gold Schemes" module grant; Branding font size now scales the whole app; login panels get a matching border
 - By: Claude · Commit: develop (see git log, "fixed-amount schemes")

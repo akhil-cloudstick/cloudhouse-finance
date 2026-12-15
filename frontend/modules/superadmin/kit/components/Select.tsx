@@ -35,9 +35,13 @@ type Props = {
   /* Labels the button for screen readers where the visible <label> is not
      already associated with it. */
   ariaLabel?: string;
+  /* A search box at the top of the list for long lists (every language). Every word typed must appear somewhere in the
+     label, in any order, so "arab emir" finds "Arabic (Emirates)". */
+  searchable?: boolean;
 };
 
-export function Select({ value, onChange, options, placeholder = "Select…", disabled, ariaLabel }: Props) {
+export function Select({ value, onChange, options, placeholder = "Select…", disabled, ariaLabel, searchable }: Props) {
+  const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   /* The row the keyboard is on, which is NOT the selection: arrowing through
      the list must not commit a value until Enter. -1 means "nothing yet". */
@@ -49,7 +53,13 @@ export function Select({ value, onChange, options, placeholder = "Select…", di
   const rootRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const listId = useId();
+  /* Type-ahead: letters typed while the dropdown has focus accumulate for a moment and jump to the first option whose
+     label starts with them, so in a long list (every language) typing "T" goes to the T's. */
+  const typed = useRef("");
+  const typedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const shown = searchable && words.length ? options.filter((o) => words.every((w) => o.label.toLowerCase().includes(w) || o.value.toLowerCase() === w)) : options;
   const selectedIdx = options.findIndex((o) => o.value === value);
   const selected = selectedIdx >= 0 ? options[selectedIdx] : null;
 
@@ -69,7 +79,7 @@ export function Select({ value, onChange, options, placeholder = "Select…", di
      scrolls — without this the highlight moves invisibly. */
   useEffect(() => {
     if (!open || activeIdx < 0) return;
-    const node = listRef.current?.children[activeIdx] as HTMLElement | undefined;
+    const node = listRef.current?.querySelectorAll(".sa-select-option")[activeIdx] as HTMLElement | undefined;
     node?.scrollIntoView({ block: "nearest" });
   }, [open, activeIdx]);
 
@@ -86,19 +96,53 @@ export function Select({ value, onChange, options, placeholder = "Select…", di
          cramped viewport would move the list somewhere equally clipped. */
       setDropUp(below < LIST_MAX && rect.top > below);
     }
-    setActiveIdx(selectedIdx >= 0 ? selectedIdx : 0);
+    setQuery("");
+    setActiveIdx(searchable ? 0 : selectedIdx >= 0 ? selectedIdx : 0);
     setOpen(true);
   }
 
   function commit(idx: number) {
-    const option = options[idx];
+    const option = shown[idx];
     if (!option) return;
     onChange(option.value);
     setOpen(false);
   }
 
+  function typeAhead(key: string) {
+    const wasEmpty = typed.current === "";
+    typed.current = (typed.current + key).toLowerCase();
+    if (typedTimer.current) clearTimeout(typedTimer.current);
+    typedTimer.current = setTimeout(() => (typed.current = ""), 700);
+    /* One letter repeated cycles through the options that start with it, starting after the current row. */
+    const from = wasEmpty && open ? activeIdx + 1 : Math.max(activeIdx, 0);
+    const at = (i: number) => options[i]?.label.toLowerCase().startsWith(typed.current);
+    let found = -1;
+    for (let n = 0; n < options.length && found < 0; n++) {
+      const i = (from + n) % options.length;
+      if (at(i)) found = i;
+    }
+    if (found < 0) return;
+    if (!open) openList();
+    setActiveIdx(found);
+  }
+
   function onKeyDown(e: React.KeyboardEvent) {
     if (disabled) return;
+
+    /* A letter or digit (or a space inside a word being typed) searches; with the list closed it opens the list there. */
+    if (searchable && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && e.key !== " ") {
+      if ((e.target as HTMLElement).tagName === "INPUT") return;
+      e.preventDefault();
+      openList();
+      setQuery(e.key);
+      return;
+    }
+    if (searchable && (e.target as HTMLElement).tagName === "INPUT" && e.key === " ") return;
+    if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key !== " " || typed.current !== "")) {
+      e.preventDefault();
+      typeAhead(e.key);
+      return;
+    }
 
     if (!open) {
       /* Enter is deliberately NOT in this list. The dropdown lives inside a
@@ -123,11 +167,11 @@ export function Select({ value, onChange, options, placeholder = "Select…", di
         break;
       case "ArrowDown":
         e.preventDefault();
-        setActiveIdx((i) => Math.min(i + 1, options.length - 1));
+        setActiveIdx((i) => (shown.length ? (i + 1) % shown.length : 0)); /* wraps past the last option */
         break;
       case "ArrowUp":
         e.preventDefault();
-        setActiveIdx((i) => Math.max(i - 1, 0));
+        setActiveIdx((i) => (shown.length ? (i - 1 + shown.length) % shown.length : 0)); /* wraps before the first option */
         break;
       case "Home":
         e.preventDefault();
@@ -135,7 +179,7 @@ export function Select({ value, onChange, options, placeholder = "Select…", di
         break;
       case "End":
         e.preventDefault();
-        setActiveIdx(options.length - 1);
+        setActiveIdx(shown.length - 1);
         break;
       case "Tab":
         /* Let focus leave, but do not leave a popup hanging over the field
@@ -175,7 +219,25 @@ export function Select({ value, onChange, options, placeholder = "Select…", di
 
       {open && (
         <ul className={`sa-select-list${dropUp ? " up" : ""}`} role="listbox" id={listId} ref={listRef} tabIndex={-1}>
-          {options.map((o, i) => (
+          {searchable && (
+            <li className="sa-select-search" role="presentation">
+              <input
+                autoFocus
+                autoComplete="off"
+                value={query}
+                placeholder="Search…"
+                aria-label="Search"
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setActiveIdx(0);
+                }}
+                onKeyDown={onKeyDown}
+                onMouseDown={(e) => e.stopPropagation()}
+              />
+            </li>
+          )}
+          {searchable && shown.length === 0 && <li className="sa-select-empty">No match</li>}
+          {shown.map((o, i) => (
             <li
               key={o.value}
               role="option"
