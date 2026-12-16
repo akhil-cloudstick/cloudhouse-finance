@@ -40,10 +40,10 @@ async function request<T>(path: string, opts?: RequestInit): Promise<T> {
 	return body?.data as T;
 }
 
-export function login(username: string, password: string): Promise<LoginResponse> {
+export function login(username: string, password: string, captchaToken?: string | null): Promise<LoginResponse> {
 	return request<LoginResponse>("/superadmin/login", {
 		method: "POST",
-		body: JSON.stringify({ username, password }),
+		body: JSON.stringify({ username, password, ...(captchaToken ? { captcha_token: captchaToken } : {}) }),
 	});
 }
 

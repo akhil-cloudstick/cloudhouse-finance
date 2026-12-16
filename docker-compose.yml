@@ -68,6 +68,8 @@ services:
     # under the cap; DB_STATEMENT_TIMEOUT stops any query running away.
     mem_limit: 1g
     environment:
+      # Cloudflare Turnstile secret for the super admin sign-in (same as the ERP); empty = check off.
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
       PORT: "6789"
       GOMEMLIMIT: 700MiB
       DB_STATEMENT_TIMEOUT: 60s
