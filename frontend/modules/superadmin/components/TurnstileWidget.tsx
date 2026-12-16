@@ -4,7 +4,7 @@
 import { useEffect, useRef } from "react"
 
 // Public Cloudflare Turnstile site key (safe to ship in the frontend).
-export const TURNSTILE_SITE_KEY = "0x4AAAAAAGxDgLb5OlP4uGTp";
+export const TURNSTILE_SITE_KEY = "0x4AAAAAAGyiWUFI4xoP-acq";
 
 const SCRIPT_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
