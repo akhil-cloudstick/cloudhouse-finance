@@ -426,6 +426,7 @@ var routeManifest = map[string]routeSpec{
 	"DELETE /api/v1/superadmin/users/:user_id/businesses/:id/signature":                   superAdminRoute("clears the lender signature pointer; documents fall back to a blank wet-ink line"),
 	"PATCH /api/v1/superadmin/users/:user_id/businesses/:id/modules":                      superAdminRoute("grants/revokes optional modules; enforced per request by platform.RequireTenantModule"),
 	"PATCH /api/v1/superadmin/users/:user_id/businesses/:id/languages":                    superAdminRoute("grants/revokes the languages a business may issue customer documents in"),
+	"PATCH /api/v1/superadmin/users/:user_id/businesses/:id/long-terms":                  superAdminRoute("turns the long Terms & Conditions on the KML pledge agreement on or off for one business (off by default)"),
 	"PATCH /api/v1/superadmin/users/:user_id/businesses/:id/branch-mode":                  superAdminRoute("switches one business between single-branch and multi-branch"),
 	"GET /api/v1/superadmin/users/:user_id/businesses/:id/admin":                          superAdminRoute("reads the business's Administrator login (never the password hash) under that business's tenant tx — see superadmin.inTenantTx"),
 	"PATCH /api/v1/superadmin/users/:user_id/businesses/:id/admin":                        superAdminRoute("vendor-side reset of the Administrator's name/username/password, for an owner locked out with no phone for the SMS reset"),

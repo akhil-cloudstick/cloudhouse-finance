@@ -259,6 +259,14 @@ export function setBranchMode(id: number, singleBranch: boolean, reason: string)
 	});
 }
 
+/* Turns the long Terms & Conditions on the KML pledge agreement on or off for one business. Refused (400) under any other policy. */
+export function setLongTerms(id: number, longTerms: boolean, reason: string): Promise<Business> {
+	return request<Business>(`/superadmin/businesses/${id}/long-terms`, {
+		method: "PUT",
+		body: JSON.stringify({ longTerms, reason }),
+	});
+}
+
 export function setLanguages(id: number, languages: string[], reason: string): Promise<Business> {
 	return request<Business>(`/superadmin/businesses/${id}/languages`, {
 		method: "PUT",

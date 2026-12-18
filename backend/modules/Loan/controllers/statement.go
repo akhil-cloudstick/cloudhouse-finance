@@ -190,6 +190,16 @@ func lenderProfileFull(ctx context.Context) (legalName, addressLine, kmlRegNo, p
 	return t.LegalName, common.NormalizeLineBreaks(t.AddressLine), t.KMLRegNo, commonModels.PolicyOrDefault(t.Policy), t.SingleBranch
 }
 
+// longTermsOn reports whether this business prints the long Terms & Conditions on its KML pledge agreement.
+func longTermsOn(ctx context.Context) bool {
+	id, ok := config.TenantFromContext(ctx)
+	if !ok {
+		return false
+	}
+	t, err := common.FindTenantByID(ctx, id)
+	return err == nil && t.LongTerms && commonModels.PolicyOrDefault(t.Policy) == commonModels.PolicyKML
+}
+
 func tenantAllowsLanguage(ctx context.Context, lang string) bool {
 	if lang == BondLangEnglish {
 		return true

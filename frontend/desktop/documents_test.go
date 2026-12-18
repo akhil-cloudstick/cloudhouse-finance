@@ -142,3 +142,34 @@ func TestOfflineDocumentsRenderForALoanTheServerHasNotNumbered(t *testing.T) {
 		}
 	}
 }
+
+func TestOfflineBondLongTerms(t *testing.T) {
+	a := &App{}
+	for _, c := range []struct {
+		policy, lang, want string
+		on, terms          bool
+	}{
+		{"KML", "en", "before 10:00 AM", true, true},
+		{"KML", "ml", "രാവിലെ 10:00 മണിക്ക് മുൻപായി", true, true},
+		{"KML", "en", "", false, false},
+		{"KML", "ml", "", false, false},
+		{"GML", "en", "", true, false},
+	} {
+		prof := `"profile": {"policy": "` + c.policy + `", `
+		if c.on {
+			prof += `"longTerms": true, `
+		}
+		in := strings.Replace(sampleDoc, `"profile": {`, prof, 1)
+		in = strings.Replace(in, `"phone": "9000000000",`, `"phone": "9000000000", "pan": "ABCDE1234F", "aadhaarLast4": "1234", "age": 41,`, 1)
+		out, err := a.RenderOfflineDocument("bond", c.lang, in)
+		if err != nil {
+			t.Fatalf("%s/%s: %v", c.policy, c.lang, err)
+		}
+		if got := strings.Contains(out, "Gold Release Timing"); got != c.terms {
+			t.Errorf("%s/%s on=%v: terms present=%v, want %v", c.policy, c.lang, c.on, got, c.terms)
+		}
+		if c.want != "" && !strings.Contains(out, c.want) {
+			t.Errorf("%s/%s: missing %q", c.policy, c.lang, c.want)
+		}
+	}
+}

@@ -34,6 +34,8 @@ type BusinessProfile struct {
 	LenderAge     string `json:"lender_age"`
 	LenderPAN     string `json:"lender_pan"`
 	LenderAadhaar string `json:"lender_aadhaar"`
+	// Read-only here (set by the super admin): the KML bond prints the long Terms & Conditions.
+	LongTerms bool `json:"long_terms"`
 }
 
 type BusinessProfileInput struct {
@@ -78,6 +80,7 @@ func businessProfileOf(t *commonModels.Tenant) *BusinessProfile {
 		LenderAge:     t.LenderAge,
 		LenderPAN:     t.LenderPAN,
 		LenderAadhaar: t.LenderAadhaar,
+		LongTerms:     t.LongTerms && commonModels.PolicyOrDefault(t.Policy) == commonModels.PolicyKML,
 	}
 }
 

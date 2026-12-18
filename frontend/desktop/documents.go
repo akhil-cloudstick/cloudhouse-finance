@@ -121,6 +121,8 @@ type docProfile struct {
 	ContactPhone string `json:"contactPhone"`
 	KMLRegNo     string `json:"kmlRegNo"`
 	Policy       string `json:"policy"`
+	// KML: print the long Terms & Conditions on the pledge agreement (set by the super admin).
+	LongTerms    bool   `json:"longTerms"`
 	BrandColor   string `json:"brandColor"`
 	// the lender's own identity, printed on the GML deed
 	LenderAge     string `json:"lenderAge"`

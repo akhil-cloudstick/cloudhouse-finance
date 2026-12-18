@@ -32,6 +32,8 @@ export type BusinessProfile = {
 	lenderAge: string;
 	lenderPan: string;
 	lenderAadhaar: string;
+	/* Read-only (set by the platform): the KML pledge agreement prints the long Terms & Conditions. */
+	longTerms?: boolean;
 };
 export type BusinessProfileInput = Pick<
 	BusinessProfile,
