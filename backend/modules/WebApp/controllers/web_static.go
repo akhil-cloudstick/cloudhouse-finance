@@ -134,7 +134,8 @@ func isReservedSegment(s string) bool {
 		"favicon.ico", "index", "app", "superadmin", "forgot-password",
 		"reset-password", "digilocker-callback", "esign-callback", "customer-app", "staff-app",
 		"landing", "privacy-policy", "support", "terms",
-		"account-deletion", "terms-and-conditions", "disclaimer", "refund-policy", "data-safety", "contact":
+		"account-deletion", "terms-and-conditions", "disclaimer", "refund-policy", "data-safety", "contact",
+		"l":
 		return true
 	}
 	return false

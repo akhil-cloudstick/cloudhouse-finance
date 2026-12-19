@@ -26,6 +26,8 @@ var AuthzCatalogue = []PermissionDef{
 	{"can update cash", "Update cash movements and approve or reject expenses", "Cash Management"},
 	{"can export ledger", "Download ledgers and statements as PDF or Excel", "Ledger Export"},
 	{"can view setting module", "View integration API key settings", "Settings Management"},
+	{"can view notification settings", "See which channels (WhatsApp, SMS, email) messages go by, the usage and the message log", "Notification Settings"},
+	{"can update notification settings", "Turn WhatsApp, SMS and email on or off per message type, within what the provider allows", "Notification Settings"},
 	{"can update setting", "Update integration API key settings", "Settings Management"},
 	{"can delete setting", "Delete integration API key settings", "Settings Management"},
 	{"can view customer module", "View customers and KYC", "Customer Management"},
@@ -112,6 +114,7 @@ var Restrictions = []RoleRestriction{
 	{"can settle auction", []string{"Administrator", "Auction Administrator", "Branch Manager", "Management"}},
 	{"can view audit log module", []string{"Administrator", "Management", "Auditor"}},
 	{"can manage billing", []string{"Administrator"}},
+	{"can update notification settings", []string{"Administrator"}},
 }
 
 // Granted to every staff role of a newly created business, which otherwise

@@ -16,6 +16,9 @@ import { SuperAdminIcon } from "@/modules/superadmin/kit/components/SuperAdminIc
 import { GrantChips } from "@/modules/superadmin/kit/components/GrantChips";
 import { BusinessMark } from "@/modules/superadmin/kit/components/BusinessMark";
 import { ActivityTable } from "@/modules/superadmin/kit/components/ActivityTable";
+import { NotifyUsage } from "@/modules/superadmin/kit/components/NotifyUsage";
+import { whatsappAdapter } from "@/modules/superadmin/services/whatsappService";
+import { notifyAdapter } from "@/modules/superadmin/services/notifyService";
 import { BusinessActionModal } from "@/modules/superadmin/components/BusinessActionModal";
 import { DesktopReleaseModal } from "@/modules/superadmin/components/DesktopReleaseModal";
 import { TierPriceModal } from "@/modules/superadmin/components/TierPriceModal";
@@ -32,7 +35,7 @@ import { formatDate, formatINR, quotaText, LANGUAGE_LABELS } from "@/modules/sup
 // Gold Finance's DevTools PIN in the shared PIN window (the same settings as the ERP console).
 const GOLD_PIN: DevToolsPinAdapter = { load: getDevToolsPin, save: setDevToolsPin, pattern: /^\d{4,6}$/, rule: "4-6 digits", maxLength: 6, needsReason: true };
 
-type Tab = "businesses" | "tiers" | "audit";
+type Tab = "businesses" | "tiers" | "whatsapp" | "audit";
 
 /* The sidebar's nav model, grouped the way the ERP staff panel groups its
  * own: a short uppercase section label over a handful of icon-led rows.
@@ -62,6 +65,13 @@ const NAV: { group: string; items: { id: Tab; label: string; icon: IconName; tit
         icon: "layers",
         title: "Plans & Tiers",
         subtitle: "Subscription tiers and the price each one bills at.",
+      },
+      {
+        id: "whatsapp",
+        label: "Messaging",
+        icon: "bell",
+        title: "Messaging",
+        subtitle: "WhatsApp, SMS and email each business sent, and what to invoice.",
       },
     ],
   },
@@ -614,6 +624,17 @@ export default function SuperAdminDashboardPage() {
                 </tbody>
               </table>
             </div>
+          )}
+
+          {tab === "whatsapp" && (
+            <NotifyUsage
+              adapter={notifyAdapter}
+              whatsapp={whatsappAdapter}
+              onOpenBusiness={(bid) => {
+                setTab("businesses");
+                setDetailId(bid);
+              }}
+            />
           )}
 
           {tab === "audit" && (

@@ -143,6 +143,12 @@ func hardDeleteBusiness(ctx context.Context, actor *models.SuperAdminUser, id ui
 				return fmt.Errorf("delete %s: %w", table, err)
 			}
 		}
+		// Its WhatsApp settings, numbers, messages and opt-outs (keyed by business_id, not tenant_id).
+		for _, table := range []string{"wa_messages", "wa_numbers", "wa_optouts", "wa_business_settings", "wa_connect_codes"} {
+			if err := tx.Exec("DELETE FROM "+table+" WHERE business_id = ?", id).Error; err != nil {
+				return fmt.Errorf("delete %s: %w", table, err)
+			}
+		}
 		// Its desktop builds go too: the code is free for a new business, which must not inherit them.
 		if err := tx.Exec("DELETE FROM desktop_release_jobs WHERE tenant_code = ?", code).Error; err != nil {
 			return fmt.Errorf("delete desktop_release_jobs: %w", err)

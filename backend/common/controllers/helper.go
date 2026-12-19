@@ -39,7 +39,8 @@ func init() {
 	auth.SingleBranchHeadOffice = SingleBranchHeadOffice
 	config.AfterSetup(func() {
 		SetBaseDomain(config.Env.BaseDomain)
-		config.WhatsApp = config.NewOpenWASender(whatsappConfig)
+		config.WhatsApp = newGoldSender(config.NewOpenWASender(whatsappConfig))
+		setupNotify()
 	})
 }
 
@@ -138,6 +139,7 @@ func CustomerToResponse(c *commonModels.Customer) commonModels.CustomerResponse 
 		NomineeName:       c.NomineeName,
 		NomineeRelation:   c.NomineeRelation,
 		NomineePhone:      c.NomineePhone,
+		Email:             c.Email,
 		KYCStatus:         c.KYCStatus,
 		PANStatus:         c.PANStatus,
 		AadhaarStatus:     c.AadhaarStatus,

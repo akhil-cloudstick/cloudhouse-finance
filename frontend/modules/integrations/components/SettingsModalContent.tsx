@@ -6,8 +6,12 @@ import { useModal } from "@/common/components/ModalProvider";
 import { useAuth } from "@/common/providers/AuthProvider";
 import { useBranding } from "@/common/providers/BrandingProvider";
 import { WhatsAppPanel } from "@/modules/integrations/components/WhatsAppPanel";
+import { WhatsAppSettingsPanel } from "@/modules/integrations/components/MetaWhatsAppPanel";
+
+const WhatsAppSection = () => <WhatsAppSettingsPanel QrPanel={WhatsAppPanel} />;
 import { ConnectMobilePanel } from "@/modules/integrations/components/ConnectMobilePanel";
 import { BusinessProfilePanel } from "@/modules/settings/components/BusinessProfilePanel";
+import { NotificationsPanel } from "@/modules/settings/components/NotificationsPanel";
 import { DesktopVersionPanel } from "@/modules/settings/components/DesktopVersionPanel";
 import { OfflinePanel } from "@/modules/settings/components/OfflinePanel";
 import { LanPanel } from "@/modules/settings/components/LanPanel";
@@ -16,10 +20,11 @@ import { isDesktop } from "@/common/services/desktopBridge";
 /* One entry per section; `module` is the business module the superadmin
  * has to switch on for it to show up (tenant.KnownModules), none means always shown.
  * `perm` is the role permission ([module, key]) the section additionally needs. */
-const SECTIONS: { key: string; label: string; icon: "mobileLink" | "waOutline" | "bank" | "arrowUp"; module?: string; perm?: [string, string]; desktopOnly?: boolean; Panel: () => React.ReactNode }[] = [
+const SECTIONS: { key: string; label: string; icon: "mobileLink" | "waOutline" | "bank" | "arrowUp" | "bell"; module?: string; perm?: [string, string]; desktopOnly?: boolean; Panel: () => React.ReactNode }[] = [
 	{ key: "profile", label: "Business Profile", icon: "bank", perm: ["Business_Profile", "can_view_business_profile_module"], Panel: BusinessProfilePanel },
 	{ key: "mobile", label: "Link Mobile", icon: "mobileLink", Panel: ConnectMobilePanel },
-	{ key: "whatsapp", label: "WhatsApp", icon: "waOutline", module: "whatsapp", Panel: WhatsAppPanel },
+	{ key: "whatsapp", label: "WhatsApp", icon: "waOutline", module: "whatsapp", Panel: WhatsAppSection },
+	{ key: "notifications", label: "Notifications", icon: "bell", perm: ["Notification_Settings", "can_view_notification_settings"], Panel: NotificationsPanel },
 	// Desktop only (section 7) — never shown on the web build.
 	{ key: "offline", label: "Offline", icon: "bank", desktopOnly: true, Panel: OfflinePanel },
 	{ key: "network", label: "Network", icon: "mobileLink", perm: ["Business_Profile", "can_view_business_profile_module"], desktopOnly: true, Panel: LanPanel },

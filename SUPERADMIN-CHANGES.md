@@ -21,6 +21,22 @@ Entry format:
 
 <!-- New entries go below this line, newest first. -->
 
+## 2026-12-17 — Messaging: SMS and email beside WhatsApp (usage, rates, SMS templates, channels per business, log)
+- By: Claude · Commit: akhil_dev
+- Files: **kit** (kit/types/notify-types.ts, kit/common/notify.ts, kit/components/{NotifyUsage,NotifyBusinessPanel,NotifyModals}.tsx, kit/styles/notify.css — ERP kit edited first, copied here), frontend/modules/superadmin/services/notifyService.ts, pages/SuperAdminDashboardPage.tsx (WhatsApp nav is now "Messaging": All | WhatsApp | SMS | Email), components/BusinessDetail.tsx ("SMS & email" tab); backend/common/notify/, backend/modules/SuperAdmin/{controllers,routers}/notify.go
+- API: `GET /notify/usage?channel=sms|email|all&period=month|year&year=&month=`, `GET|PUT /notify/rates` `{channel, free_per_month, price, cost, reason}`, `GET /notify/sms-templates`, `PUT /notify/sms-templates/:event` `{template_id, dlt_id, text}`, `GET /businesses/:id/notify?period=&year=&month=`, `PUT /businesses/:id/notify` `{allowed: {group: [channels]}, reason}`, `PUT /businesses/:id/notify/rates` `{channel, free_per_month|null, price|null, reason}`, `GET /businesses/:id/notify/messages?page=&size=&channel=&status=&search=`. Reasons required and audited. ERP console users need the "can manage software whatsapp" permission, as for WhatsApp.
+- Migration: backend/migrations/0095_notify.sql, 0096_notify_permissions.sql (add-only)
+- Notes: SMS counted in parts (160 / 70 Unicode); defaults set once: businesses already on WhatsApp keep WhatsApp only, the rest start on SMS only.
+- Ported to ERP: yes
+
+## 2026-12-15 — WhatsApp (Meta): usage report, per-business WhatsApp settings and message log, rates, move to Meta
+- By: Claude · Commit: akhil_dev
+- Files: **kit** (kit/types/whatsapp-types.ts, kit/common/whatsapp.ts, kit/components/WhatsAppUsage.tsx, WhatsAppBusinessPanel.tsx, WhatsAppRatesModal.tsx, kit/styles/whatsapp.css — ERP kit edited first, copied here), frontend/modules/superadmin/services/whatsappService.ts, pages/SuperAdminDashboardPage.tsx (WhatsApp nav), components/BusinessDetail.tsx (WhatsApp tab); backend/common/wameta/{usage,console}.go, backend/modules/SuperAdmin/{controllers,routers}/whatsapp.go, controllers/erp_session.go, auth/jwt.go
+- API: `GET /whatsapp/usage?period=month|year&year=&month=` (every business: sent, free, to_invoice, meta_cost, amount, failed + total + rates), `GET|PUT /whatsapp/rates`, `POST /whatsapp/move-to-meta` `{business_ids|all, send_via: meta|qr|auto, reason}`, `GET|PUT /businesses/:id/whatsapp` (overview + usage; PUT `{own_number_allowed, free_per_month, price, fee, send_via, reason}`, -1 = product default), `GET /businesses/:id/whatsapp/usage`, `GET /businesses/:id/whatsapp/messages?page=&limit=&direction=&phone=`. An ERP console user needs the ERP permission "can manage software whatsapp" (token perm `whatsapp`), else 403; Gold's own super admins always pass.
+- Migration: backend/migrations/0094_whatsapp_console_access.sql (add-only)
+- Notes: money in ₹; free allowance per month, used on shared-number messages first; own number invoices only the fee.
+- Ported to ERP: yes
+
 ## 2026-12-11 — Branding: bigger Text size steps, new Text weight option; dropdown text no longer white on a white secondary colour
 - By: Claude · Commit: develop (typography)
 - Files: **kit** (kit/config/theme.ts, kit/common/appTheme.ts, kit/components/BrandingStep.tsx, kit/styles/branding-step.css — the ERP kit was edited first and copied here),

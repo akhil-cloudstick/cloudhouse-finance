@@ -45,6 +45,8 @@ const nextConfig: NextConfig = {
 		return [
 			{ source: "/api/v1/:path*", destination: `${BACKEND_ORIGIN}/api/v1/:path*` },
 			{ source: "/uploads/:path*", destination: `${BACKEND_ORIGIN}/uploads/:path*` },
+			// Secure links in messages (common/notify): one read-only page, served by the Go backend.
+			{ source: "/l/:token", destination: `${BACKEND_ORIGIN}/l/:token` },
 			// /admin/whatsapp goes through the Go backend, exactly like production
 			// (backend/internal/webstatic's WhatsApp proxy strips the prefix and
 			// forwards to OpenWA on WHATSAPP_ORIGIN) — no separate OpenWA port to

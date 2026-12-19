@@ -225,7 +225,7 @@ func notifyAdmins(ctx context.Context, t commonModels.Tenant, now time.Time) {
 			continue
 		}
 		sendErr := config.WhatsApp.
-			Send(ctx, admin.Phone, message)
+			Send(common.WithPlatformEvent(ctx, "tenant", t.ID), admin.Phone, message)
 		{
 			logRec := &commonModels.CommunicationLog{
 				RecipientName:     admin.Name,

@@ -1,6 +1,6 @@
 "use client";
 
-import { panLiveError, PAN_RE, AADHAAR_RE, PAN_MESSAGE, AADHAAR_MESSAGE, stripDigits } from "@/common/utils/kyc";
+import { panLiveError, PAN_RE, AADHAAR_RE, PAN_MESSAGE, AADHAAR_MESSAGE, EMAIL_RE, stripDigits } from "@/common/utils/kyc";
 import { useEffect, useRef, useState } from "react";
 import { ageFromDob } from "@/common/utils/format";
 import { useModal } from "@/common/components/ModalProvider";
@@ -24,7 +24,7 @@ import { FieldError, fieldForMessage } from "@/common/components/ui/FieldError";
 
 // Which field a server message is about, by its words (first match wins).
 const SERVER_FIELDS: Record<string, RegExp> = {
-	pan: /\bpan\b/i, aadhaar: /aadhaar/i, phone: /^(?!.*nominee).*(phone|mobile)/i, branch: /branch/i, name: /^(?!.*(nominee|father)).*\bname\b/i,
+	pan: /\bpan\b/i, aadhaar: /aadhaar/i, email: /email/i, phone: /^(?!.*nominee).*(phone|mobile)/i, branch: /branch/i, name: /^(?!.*(nominee|father)).*\bname\b/i,
 };
 
 type RegisterCustomerModalContentProps = {
@@ -62,6 +62,7 @@ export function RegisterCustomerModalContent({
 
 	const [name, setName] = useState("");
 	const [phone, setPhone] = useState("");
+	const [email, setEmail] = useState("");
 	const [branches, setBranches] = useState<BranchView[]>([]);
 	// Single-branch business: the one branch is preselected and the picker locked.
 	const { singleBranch } = useBranding();
@@ -186,6 +187,7 @@ export function RegisterCustomerModalContent({
 		if (!branchId) errors.branch = "Please select a branch.";
 		if (pan.trim() && !PAN_RE.test(pan.trim().toUpperCase())) errors.pan = PAN_MESSAGE;
 		if (aadhaar.trim() && !AADHAAR_RE.test(aadhaar.trim())) errors.aadhaar = AADHAAR_MESSAGE;
+		if (email.trim() && !EMAIL_RE.test(email.trim())) errors.email = "Please enter a valid email address.";
 		if (Object.keys(errors).length) { setFe(errors); return; }
 
 		setSaving(true);
@@ -200,6 +202,7 @@ export function RegisterCustomerModalContent({
 			const c = await createCustomer({
 				name: n,
 				phone: p,
+				email: email.trim().toLowerCase(),
 				...(dob ? { dob } : {}),
 				address: addr.trim(),
 				branchId: Number(branchId),
@@ -278,6 +281,7 @@ export function RegisterCustomerModalContent({
 							app's register screen), so letters/spaces/punctuation can't be
 							typed at all rather than being caught only on save. */}
 					<div className={fe.phone ? "has-err" : undefined}><label className="f">Mobile Number *</label><input className="inp" inputMode="numeric" placeholder="10-digit mobile" maxLength={10} value={phone} onChange={(e) => { setPhone(e.target.value.replace(/\D/g, "")); clearFe("phone"); }} /><FieldError msg={fe.phone} /></div>
+					<div className={fe.email ? "has-err" : undefined}><label className="f">Email</label><input className="inp" type="email" inputMode="email" autoComplete="off" placeholder="name@example.com" maxLength={160} value={email} onChange={(e) => { setEmail(e.target.value.trim()); setFe((f) => ({ ...f, email: "" })); }} /><FieldError msg={fe.email} /></div>
 					{showBranch && (
 						<div className={fe.branch ? "has-err" : undefined}><label className="f">Branch *</label>
 							<Select

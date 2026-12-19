@@ -163,23 +163,25 @@ func requestOTP(ctx context.Context, businessCode, phone string) error {
 		}
 	}
 	message := fmt.Sprintf("Your %s app sign-in code is %s. It expires in 5 minutes. Do not share this code with anyone.", businessName(ctx), code)
-	sendErr := config.WhatsApp.
-		Send(ctx, cust.Phone, message)
-	{
+	// The business's sign-in channels that work right now (WhatsApp, SMS, email); WhatsApp when none does.
+	tenantID, _ = config.TenantFromContext(ctx)
+	results, sendErr := common.SendSignInCode(common.WithOTPEvent(ctx, code, "customer", cust.ID), tenantID,
+		cust.Name, cust.Phone, cust.Email, code, message, "customer", cust.ID)
+	for _, r := range results {
 		logRec := &commonModels.CommunicationLog{
 			RecipientName:     cust.Name,
 			RecipientPhone:    cust.Phone,
 			ChatID:            common.NormalizeChatID(cust.Phone),
-			Channel:           commonModels.ChannelWhatsApp,
+			Channel:           commonModels.ChannelFor(r.Channel),
 			TriggerType:       "otp",
 			MessageBody:       message,
 			RelatedEntityType: "customer",
 			RelatedEntityID:   cust.ID,
 			Status:            commonModels.StatusSent,
 		}
-		if sendErr != nil {
-			logRec.Status = commonModels.StatusFailed
-			logRec.ErrorMessage = sendErr.Error()
+		if r.Status == "failed" || r.Status == "skipped" {
+			logRec.Status = r.Status
+			logRec.ErrorMessage = r.Detail
 		}
 		_ = common.InsertCommLog(ctx, logRec)
 	}

@@ -2,6 +2,14 @@
 
 Every change the backend made to its HTTP contract. Apply these in `frontend/`, `mobile/admin/` and `mobile/customer/`.
 
+## Round 4 (2026-12-17): SMS and email notifications
+
+- New: `GET /api/v1/users/:user_id/notifications` → `{groups: [{key, label, allowed, enabled}], usage: {whatsapp|sms|email: {sent, units, free, free_per_month, free_left, to_invoice, amount, failed}}, year, month}`.
+- New: `PUT /api/v1/users/:user_id/notifications` `{enabled: {<group>: ["sms", "email", …]}}`. Saved channels are always limited to what super admin allowed. Needs Notification_Settings › can_update_notification_settings.
+- New: `GET /api/v1/users/:user_id/notifications/log?page=&size=&channel=&status=` → `{items: [{id, channel, event, recipient, recipient_name, subject, body, parts, status, error, created_at, sent_at}], total, page, size}`; `POST …/notifications/log/:id/retry`.
+- New public page: `GET /l/:token` (outside `/api/v1`). Opens one read-only document; an unknown, expired or cancelled token gets the same "link expired" page. Rate-limited.
+- Customer: optional `email` on create, update and in every customer answer.
+
 ## Round 3 (code restructure, contract unchanged)
 
 - No path, verb, request field or response field changed; the apps need no update.
@@ -1093,3 +1101,6 @@ A tier is one plan, and the CloudHouse ERP keeps the same plan. Creating, editin
 - `font_scale` also accepts `large`. New `font_weight` (`regular` default | `medium` | `bold`) in `PUT .../businesses/:id/branding` and in the branding responses; leaving it out keeps the stored value.
 - Fixed-Amount loans no longer need a published gold rate or a known purity: ornaments are kept by weight and valued at 0; eligibility is `fixed_rate_per_gram x total_net_weight`.
 
+## WhatsApp through Meta (super admin, 2026-12-15)
+
+New routes only (no existing route changed), all under `/api/v1/superadmin/users/:user_id`: `GET /whatsapp/usage?period=month|year&year=&month=` (every business: sent, free, to_invoice, meta_cost, amount, failed + total + rates), `GET|PUT /whatsapp/rates`, `POST /whatsapp/move-to-meta` `{business_ids|all, send_via: meta|qr|auto, reason}`, `GET|PUT /businesses/:id/whatsapp` (overview + usage; PUT `{own_number_allowed, free_per_month, price, fee, send_via, reason}`, -1 = product default), `GET /businesses/:id/whatsapp/usage`, `GET /businesses/:id/whatsapp/messages?page=&limit=&direction=&phone=`. Webhook: `GET|POST /api/v1/webhooks/whatsapp` (public, signature-checked).

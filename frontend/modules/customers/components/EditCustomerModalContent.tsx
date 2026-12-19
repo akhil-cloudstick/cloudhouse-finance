@@ -1,6 +1,6 @@
 "use client";
 
-import { panLiveError, PAN_RE, AADHAAR_RE, PAN_MESSAGE, AADHAAR_MESSAGE, stripDigits } from "@/common/utils/kyc";
+import { panLiveError, PAN_RE, AADHAAR_RE, PAN_MESSAGE, AADHAAR_MESSAGE, EMAIL_RE, stripDigits } from "@/common/utils/kyc";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { ageFromDob } from "@/common/utils/format";
@@ -97,6 +97,7 @@ export function EditCustomerModalContent({ customer, onSaved }: EditCustomerModa
 
 	const [name, setName] = useState(customer.name);
 	const [phone, setPhone] = useState(customer.phone);
+	const [email, setEmail] = useState(customer.email ?? "");
 	const [dob, setDob] = useState(customer.dob);
 	const [branches, setBranches] = useState<BranchView[]>([]);
 	// Single-branch business: the one branch is preselected and the picker locked.
@@ -163,6 +164,7 @@ export function EditCustomerModalContent({ customer, onSaved }: EditCustomerModa
 		if (!branchId) errors.branch = "Please select a branch.";
 		if (pan.trim() && !PAN_RE.test(pan.trim().toUpperCase())) errors.pan = PAN_MESSAGE;
 		if (aadhaar.trim() && !AADHAAR_RE.test(aadhaar.trim())) errors.aadhaar = AADHAAR_MESSAGE;
+		if (email.trim() && !EMAIL_RE.test(email.trim())) errors.email = "Please enter a valid email address.";
 		if (Object.keys(errors).length) { setErr(""); setFe(errors); return; }
 
     setSaving(true);
@@ -179,6 +181,7 @@ export function EditCustomerModalContent({ customer, onSaved }: EditCustomerModa
 			await updateCustomer(customer.id, {
 				name: n,
 				phone: p,
+				email: email.trim().toLowerCase(),
 				dob,
 				address: addr.trim(),
 				branchId: Number(branchId),
@@ -220,6 +223,7 @@ export function EditCustomerModalContent({ customer, onSaved }: EditCustomerModa
 				<div className="frow c3">
 					<div className={fe.name ? "has-err" : undefined}><label className="f">Full Name *</label><input className="inp" placeholder="e.g. Anil Varma" value={name} onChange={(e) => setName(stripDigits(e.target.value))} /><FieldError msg={fe.name} /></div>
 					<div className={fe.phone ? "has-err" : undefined}><label className="f">Mobile Number *</label><input className="inp" inputMode="numeric" placeholder="10-digit mobile" maxLength={10} value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))} /><FieldError msg={fe.phone} /></div>
+					<div className={fe.email ? "has-err" : undefined}><label className="f">Email</label><input className="inp" type="email" inputMode="email" autoComplete="off" placeholder="name@example.com" maxLength={160} value={email} onChange={(e) => { setEmail(e.target.value.trim()); setFe((f) => ({ ...f, email: "" })); }} /><FieldError msg={fe.email} /></div>
 					{showBranch && (
 						<div className={fe.branch ? "has-err" : undefined}><label className="f">Branch *</label>
 							<Select

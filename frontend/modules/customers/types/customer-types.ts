@@ -11,6 +11,7 @@ export type BackendCustomer = {
 	code: string;
 	name: string;
 	phone: string;
+	email?: string;
 	dob: string; // RFC3339
 	address: string;
 	branchId: number;
@@ -58,6 +59,7 @@ export type CustomerView = {
 	code: string;
 	name: string;
 	phone: string;
+	email?: string;
 	dob: string; // "YYYY-MM-DD", or "" if unset
 	address: string;
 	branchId: number;
@@ -94,6 +96,7 @@ export type CustomerView = {
 export type CustomerFormInput = {
 	name: string;
 	phone: string;
+	email?: string;
 	// Optional — RegisterCustomerModal.tsx no longer collects DOB at
 	// registration time (not used anywhere on the customer). EditCustomerModal
 	// still shows/edits it for a customer that already has one on file.

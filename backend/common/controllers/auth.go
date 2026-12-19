@@ -192,23 +192,25 @@ func forgotPassword(ctx context.Context, businessCode, username, phone string) e
 		}
 	}
 	message := fmt.Sprintf("Your %s password reset code is %s. It expires in 10 minutes. Do not share this code with anyone.", businessName(ctx), otp)
-	sendErr := config.WhatsApp.
-		Send(ctx, emp.Phone, message)
-	{
+	// The business's sign-in channels that work right now (WhatsApp, SMS, email); WhatsApp when none does.
+	tenantID, _ := config.TenantFromContext(ctx)
+	results, sendErr := SendSignInCode(WithOTPEvent(ctx, otp, "employee", emp.ID), tenantID,
+		emp.Name, emp.Phone, emp.Email, otp, message, "employee", emp.ID)
+	for _, r := range results {
 		logRec := &commonModels.CommunicationLog{
 			RecipientName:     emp.Name,
 			RecipientPhone:    emp.Phone,
 			ChatID:            NormalizeChatID(emp.Phone),
-			Channel:           commonModels.ChannelWhatsApp,
+			Channel:           commonModels.ChannelFor(r.Channel),
 			TriggerType:       "otp",
 			MessageBody:       message,
 			RelatedEntityType: "employee",
 			RelatedEntityID:   emp.ID,
 			Status:            commonModels.StatusSent,
 		}
-		if sendErr != nil {
-			logRec.Status = commonModels.StatusFailed
-			logRec.ErrorMessage = sendErr.Error()
+		if r.Status == "failed" || r.Status == "skipped" {
+			logRec.Status = r.Status
+			logRec.ErrorMessage = r.Detail
 		}
 		_ = InsertCommLog(ctx, logRec)
 	}

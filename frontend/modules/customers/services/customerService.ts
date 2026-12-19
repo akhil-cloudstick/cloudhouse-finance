@@ -18,6 +18,7 @@ export function toView(c: BackendCustomer): CustomerView {
     code: c.code,
     name: c.name,
     phone: c.phone,
+    email: c.email ?? "",
     // "0001-01-01" is Go's zero time (DOB never entered) — treat as unset.
     dob: c.dob && !c.dob.startsWith("0001-") ? c.dob.slice(0, 10) : "",
     address: c.address,
@@ -68,6 +69,7 @@ export function toRequestBody(input: CustomerFormInput) {
   return {
     name: input.name,
     phone: input.phone,
+    email: input.email,
     dob: input.dob || undefined,
     address: input.address,
     branchId: input.branchId,
@@ -401,6 +403,7 @@ export async function updateCustomer(id: string, input: CustomerFormInput): Prom
       ...current,
       name: input.name,
       phone: input.phone,
+      email: input.email ?? current.email,
       dob: input.dob ?? "",
       address: input.address,
       branchId: input.branchId,

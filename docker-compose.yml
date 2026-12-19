@@ -104,6 +104,15 @@ services:
       WHATSAPP_ORIGIN: ""
       WHATSAPP_API_KEY: ""
       WHATSAPP_SESSION_ID: ""
+      # SMS and email through MSG91: the secrets come from the server's .env beside this file, never from here.
+      MSG91_AUTHKEY: "${MSG91_AUTHKEY:-}"
+      MSG91_SMS_SENDER: CLODHS
+      MSG91_SMTP_HOST: smtp.mailer91.com
+      MSG91_SMTP_PORT: "587"
+      MSG91_SMTP_USER: "${MSG91_SMTP_USER:-}"
+      MSG91_SMTP_PASS: "${MSG91_SMTP_PASS:-}"
+      MAIL_FROM_DOMAIN: notify.cloudhousefinance.com
+      NOTIFY_SEND: "${NOTIFY_SEND:-off}"
     depends_on:
       cloudhousewild_db:
         condition: service_healthy

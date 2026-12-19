@@ -12,11 +12,25 @@ const (
 
 const (
 	ChannelWhatsApp = "WhatsApp"
+	ChannelSMS      = "SMS"
+	ChannelEmail    = "Email"
 )
 
+// ChannelFor is the log's name for a notify channel ("whatsapp", "sms", "email").
+func ChannelFor(channel string) string {
+	switch channel {
+	case "sms":
+		return ChannelSMS
+	case "email":
+		return ChannelEmail
+	}
+	return ChannelWhatsApp
+}
+
 const (
-	StatusSent   = "sent"
-	StatusFailed = "failed"
+	StatusSent    = "sent"
+	StatusFailed  = "failed"
+	StatusSkipped = "skipped"
 )
 
 type CommunicationLog struct {

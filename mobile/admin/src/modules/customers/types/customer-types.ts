@@ -7,6 +7,7 @@ export type Customer = {
   code: string;
   name: string;
   phone: string;
+  email?: string;
   dob: string;
   address: string;
   branchId: number;
@@ -45,6 +46,7 @@ export type Customer = {
 export type CustomerInput = {
   name: string;
   phone: string;
+  email?: string;
   dob?: string;
   address?: string;
   branchId: number;

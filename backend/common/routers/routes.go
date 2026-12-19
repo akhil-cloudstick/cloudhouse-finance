@@ -18,6 +18,7 @@ import (
 	investmentRouters "cloudhouse/backend/modules/Investment/routers"
 	loanRouters "cloudhouse/backend/modules/Loan/routers"
 	lockerRouters "cloudhouse/backend/modules/Locker/routers"
+	notifyRouters "cloudhouse/backend/modules/Notify/routers"
 	packetRouters "cloudhouse/backend/modules/Packet/routers"
 	personalLoanRouters "cloudhouse/backend/modules/PersonalLoan/routers"
 	reminderRouters "cloudhouse/backend/modules/Reminder/routers"
@@ -54,6 +55,7 @@ func InitRoutes(e *echo.Echo) *echo.Echo {
 	packetRouters.PacketModuleRoutes(e)
 	reminderRouters.ReminderModuleRoutes(e)
 	whatsappRouters.WhatsAppModuleRoutes(e)
+	notifyRouters.NotifyModuleRoutes(e)
 	personalLoanRouters.PersonalLoanModuleRoutes(e)
 	investmentRouters.InvestmentModuleRoutes(e)
 	reportsRouters.ReportsModuleRoutes(e)

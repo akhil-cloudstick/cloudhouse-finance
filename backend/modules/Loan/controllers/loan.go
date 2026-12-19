@@ -321,6 +321,32 @@ func checkStagePermission(ctx context.Context, roleID uint, permissionName strin
 }
 
 func notifyCustomer(ctx context.Context, customerID uint, phone, title, message, triggerType, relatedEntityType string, relatedEntityID uint) {
+	if common.Notify != nil && !config.IsDemoRun(ctx) {
+		// WhatsApp, SMS and email, on the channels the business uses for this kind of message (common/notify).
+		tenantID, _ := config.TenantFromContext(ctx)
+		var cust struct{ Name, Email string }
+		config.DB.WithContext(ctx).Table("customers").Select("name, email").Where("id = ?", customerID).Limit(1).Scan(&cust)
+		loanNumber := ""
+		if relatedEntityType == "loan" && relatedEntityID != 0 {
+			config.DB.WithContext(ctx).Table("loans").Select("loan_number").Where("id = ?", relatedEntityID).Limit(1).Scan(&loanNumber)
+		}
+		sendCtx := common.WithNotifyEvent(ctx, title, customerID, relatedEntityType, relatedEntityID)
+		go func() {
+			defer func() {
+				if r := recover(); r != nil {
+					log.Printf("customer notification panicked (phone %s): %v", phone, r)
+				}
+			}()
+			results := common.SendCustomerNotice(sendCtx, common.CustomerNotice{
+				TenantID: tenantID, CustomerID: customerID, Name: cust.Name, Phone: phone, Email: cust.Email,
+				Title: title, Message: message, LoanNumber: loanNumber, RelatedType: relatedEntityType, RelatedID: relatedEntityID,
+			})
+			common.LogNoticeResults(tenantID, phone, cust.Email, message, triggerType, relatedEntityType, relatedEntityID, results)
+			common.SendAdminAlert(sendCtx, tenantID, title, alertDetail(cust.Name, loanNumber, title), loanNumber, relatedEntityID)
+		}()
+		common.NotifyCustomer(ctx, customerID, triggerType, title, message, relatedEntityType, relatedEntityID)
+		return
+	}
 	if config.WhatsApp != nil && !config.IsDemoRun(ctx) {
 		tenantID, _ := config.TenantFromContext(ctx)
 		go func() {
@@ -331,7 +357,7 @@ func notifyCustomer(ctx context.Context, customerID uint, phone, title, message,
 				}
 			}()
 			sendErr := config.WhatsApp.
-				Send(ctx, phone, message)
+				Send(common.WithNotifyEvent(ctx, title, customerID, relatedEntityType, relatedEntityID), phone, message)
 			if sendErr != nil {
 				log.Printf("whatsapp notification failed (phone %s): %v", phone, sendErr)
 			}
@@ -359,6 +385,21 @@ func notifyCustomer(ctx context.Context, customerID uint, phone, title, message,
 	if !config.IsDemoRun(ctx) {
 		common.NotifyCustomer(ctx, customerID, triggerType, title, message, relatedEntityType, relatedEntityID)
 	}
+}
+
+// alertDetail is the line business admins read in an alert: who and which loan.
+func alertDetail(name, loanNumber, title string) string {
+	parts := []string{}
+	if name != "" {
+		parts = append(parts, name)
+	}
+	if loanNumber != "" {
+		parts = append(parts, "loan "+loanNumber)
+	}
+	if len(parts) == 0 {
+		return title
+	}
+	return strings.Join(parts, ", ")
 }
 
 func recalculateTotals(l *models.Loan, ornaments []models.Ornament) {

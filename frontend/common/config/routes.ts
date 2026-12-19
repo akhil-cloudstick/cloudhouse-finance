@@ -72,6 +72,7 @@ export const RESERVED_ROOT_SEGMENTS: ReadonlySet<string> = new Set<string>([
   "index",
   "app",
   "superadmin",
+  "l",
   "forgot-password",
   "reset-password",
   "digilocker-callback",

@@ -1,0 +1,82 @@
+/* The console's WhatsApp screens (usage report, business panel). Theme tokens only, so light and dark both work. */
+
+.sa-wa {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.sa-wa-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.sa-wa-bar .sa-foot-spacer {
+  flex: 1;
+}
+.sa-wa .sa-cards {
+  padding: 0;
+}
+.sa-wa .num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.sa-wa .sa-table tfoot td {
+  font-weight: 600;
+  border-top: 1px solid var(--sa-line);
+}
+.sa-wa-bars {
+  display: grid;
+  grid-template-columns: minmax(0, 11em) minmax(0, 1fr) auto;
+  gap: 6px 10px;
+  align-items: center;
+  font-size: 13px;
+}
+.sa-wa-bars i {
+  display: block;
+  height: 12px;
+  min-width: 2px;
+  border-radius: 3px;
+  background: var(--sa-brand);
+}
+.sa-wa-bars .num {
+  color: var(--sa-muted);
+}
+.sa-wa-chip-ok {
+  background: var(--sa-green-bg);
+  color: var(--sa-green);
+}
+.sa-wa-chip-warn {
+  background: var(--sa-amber-bg);
+  color: var(--sa-amber);
+}
+.sa-wa-chip-bad {
+  background: var(--sa-red-bg);
+  color: var(--sa-red);
+}
+.sa-wa-body {
+  max-width: 420px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12.5px;
+}
+.sa-wa-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.sa-wa-filters input {
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--sa-line);
+  border-radius: 8px;
+  background: var(--sa-card);
+  color: var(--sa-ink);
+  font: inherit;
+}
+.sa-wa-row {
+  cursor: pointer;
+}

@@ -10,6 +10,10 @@ import { DEFAULT_BRAND_COLOR } from "@/modules/superadmin/kit/config/theme";
 import { SuperAdminIcon } from "@/modules/superadmin/kit/components/SuperAdminIcon";
 import { GrantChips } from "@/modules/superadmin/kit/components/GrantChips";
 import { DetailTabs } from "@/modules/superadmin/kit/components/DetailTabs";
+import { WhatsAppBusinessPanel } from "@/modules/superadmin/kit/components/WhatsAppBusinessPanel";
+import { whatsappAdapter } from "@/modules/superadmin/services/whatsappService";
+import { notifyAdapter } from "@/modules/superadmin/services/notifyService";
+import { NotifyBusinessPanel } from "@/modules/superadmin/kit/components/NotifyBusinessPanel";
 import { ActionMenu, type ActionItem } from "@/modules/superadmin/kit/components/ActionMenu";
 import { BackButton } from "@/modules/superadmin/kit/components/BackButton";
 import { ActivityTable } from "@/modules/superadmin/kit/components/ActivityTable";
@@ -81,7 +85,7 @@ export function BusinessDetail({
   demo,
 }: BusinessDetailProps) {
   const [data, setData] = useState<BusinessOverview | null>(null);
-  const [tab, setTab] = useState<"overview" | "activity">("overview");
+  const [tab, setTab] = useState<"overview" | "activity" | "whatsapp" | "messaging">("overview");
   const [error, setError] = useState<string | null>(null);
   const [admin, setAdmin] = useState<AdminLogin | null>(null);
   const [editingExpiry, setEditingExpiry] = useState(false);
@@ -205,9 +209,11 @@ export function BusinessDetail({
           tabs={[
             { id: "overview", label: "Overview" },
             { id: "activity", label: "Activity log" },
+            { id: "whatsapp", label: "WhatsApp" },
+            { id: "messaging", label: "SMS & email" },
           ]}
           active={tab}
-          onChange={(id) => setTab(id as "overview" | "activity")}
+          onChange={(id) => setTab(id as "overview" | "activity" | "whatsapp" | "messaging")}
         />
       )}
 
@@ -315,6 +321,9 @@ export function BusinessDetail({
 
       </>
       )}
+
+      {!compact && tab === "whatsapp" && <WhatsAppBusinessPanel adapter={whatsappAdapter} businessId={b.id} name={b.name} />}
+      {!compact && tab === "messaging" && <NotifyBusinessPanel adapter={notifyAdapter} businessId={b.id} name={b.name} />}
 
       {!compact && tab === "activity" && (
         <ActivityTable

@@ -177,6 +177,8 @@ type ERPConsoleClaims struct {
 	// syncing a payment the customer made online). It maps to one shared
 	// "erp:system" account instead of a person.
 	System bool `json:"system,omitempty"`
+	// Perms are extra console rights the employee's ERP role holds ("whatsapp").
+	Perms []string `json:"perms,omitempty"`
 	jwt.RegisteredClaims
 }
 

@@ -23,31 +23,32 @@ var customerPANRe = regexp.MustCompile(`^[A-Z]{5}\d{4}[A-Z]$`)
 var customerAadhaarRe = regexp.MustCompile(`^\d{12}$`)
 
 type customerRequest struct {
-	Name              string `json:"name" binding:"required"`
-	Phone             string `json:"phone"`
-	DOB               string `json:"dob"`
-	Address           string `json:"address"`
-	BranchID          uint   `json:"branch_id" binding:"required"`
-	PhotoURL          string `json:"photo_url"`
-	IdentityProofURL  string `json:"identity_proof_url"`
-	AddressProofURL   string `json:"address_proof_url"`
-	KYCDocumentURL    string `json:"kyc_document_url"`
-	PAN               string `json:"pan"`
-	Aadhaar           string `json:"aadhaar"`
-	NomineeName       string `json:"nominee_name"`
-	NomineeRelation   string `json:"nominee_relation"`
-	NomineePhone      string `json:"nominee_phone"`
-	FatherName        string `json:"father_name"`
-	District          string `json:"district"`
-	Taluk             string `json:"taluk"`
-	Village           string `json:"village"`
-	Place             string `json:"place"`
-	PinCode           string `json:"pin_code"`
-	Age               *int   `json:"age"`
-	CustomerType      string `json:"customer_type"`
-	BankAccountName   string `json:"bank_account_name"`
-	BankAccountNumber string `json:"bank_account_number"`
-	BankIFSC          string `json:"bank_ifsc"`
+	Name              string  `json:"name" binding:"required"`
+	Phone             string  `json:"phone"`
+	Email             *string `json:"email"`
+	DOB               string  `json:"dob"`
+	Address           string  `json:"address"`
+	BranchID          uint    `json:"branch_id" binding:"required"`
+	PhotoURL          string  `json:"photo_url"`
+	IdentityProofURL  string  `json:"identity_proof_url"`
+	AddressProofURL   string  `json:"address_proof_url"`
+	KYCDocumentURL    string  `json:"kyc_document_url"`
+	PAN               string  `json:"pan"`
+	Aadhaar           string  `json:"aadhaar"`
+	NomineeName       string  `json:"nominee_name"`
+	NomineeRelation   string  `json:"nominee_relation"`
+	NomineePhone      string  `json:"nominee_phone"`
+	FatherName        string  `json:"father_name"`
+	District          string  `json:"district"`
+	Taluk             string  `json:"taluk"`
+	Village           string  `json:"village"`
+	Place             string  `json:"place"`
+	PinCode           string  `json:"pin_code"`
+	Age               *int    `json:"age"`
+	CustomerType      string  `json:"customer_type"`
+	BankAccountName   string  `json:"bank_account_name"`
+	BankAccountNumber string  `json:"bank_account_number"`
+	BankIFSC          string  `json:"bank_ifsc"`
 }
 
 type startAadhaarVerifyRequest struct {
@@ -66,8 +67,10 @@ type CustomerFilter struct {
 }
 
 type CustomerCreateInput struct {
-	Name              string
-	Phone             string
+	Name  string
+	Phone string
+	// Email is nil when the form did not send it (an older app), so an update keeps the saved one.
+	Email             *string
 	DOB               time.Time
 	Address           string
 	BranchID          uint
@@ -139,9 +142,13 @@ func (req customerRequest) toInput() (CustomerCreateInput, error) {
 	if err != nil {
 		return CustomerCreateInput{}, NewBadRequest("invalid dob: expected YYYY-MM-DD")
 	}
+	if e := derefEmail(req.Email); e != "" && (len(e) > 160 || !strings.Contains(e, "@") || strings.ContainsAny(e, " ,;<>")) {
+		return CustomerCreateInput{}, NewBadRequest("Email address is not valid")
+	}
 	return CustomerCreateInput{
 		Name:              req.Name,
 		Phone:             req.Phone,
+		Email:             req.Email,
 		DOB:               dob,
 		Address:           req.Address,
 		BranchID:          req.BranchID,
@@ -476,6 +483,7 @@ func SaveCustomer(ctx context.Context, in CustomerCreateInput) (*commonModels.Cu
 		Code:              code,
 		Name:              in.Name,
 		Phone:             in.Phone,
+		Email:             derefEmail(in.Email),
 		DOB:               in.DOB,
 		Address:           in.Address,
 		BranchID:          in.BranchID,
@@ -583,6 +591,9 @@ func updateCustomer(ctx context.Context, id uint, in CustomerUpdateInput, branch
 	}
 	rec.Name = in.Name
 	rec.Phone = in.Phone
+	if in.Email != nil {
+		rec.Email = derefEmail(in.Email)
+	}
 	rec.DOB = in.DOB
 	rec.Address = in.Address
 	rec.BranchID = in.BranchID
@@ -1051,4 +1062,12 @@ func HardDeleteCustomer(c echo.Context) error {
 		return FailErr(c, err)
 	}
 	return SuccessMessage(c, http.StatusOK, "Customer deleted permanently")
+}
+
+// derefEmail is the trimmed, lower-cased email the form sent ("" when none).
+func derefEmail(e *string) string {
+	if e == nil {
+		return ""
+	}
+	return strings.ToLower(strings.TrimSpace(*e))
 }

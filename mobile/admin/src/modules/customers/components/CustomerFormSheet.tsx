@@ -15,6 +15,7 @@ import { todayISO } from "@/common/utils/format";
 
 // Same checks as web common/utils/kyc.ts.
 const PAN_RE = /^[A-Z]{5}\d{4}[A-Z]$/;
+const EMAIL_RE = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
 const stripDigits = (v: string) => v.replace(/\d/g, "");
 // Live PAN check, per keystroke: names the first character out of order (5 letters, 4 digits, 1 letter).
 function panLiveError(value: string): string {
@@ -89,6 +90,7 @@ export function CustomerFormSheet({
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const [dob, setDob] = useState("");
   const [address, setAddress] = useState("");
   const [pan, setPan] = useState("");
@@ -124,6 +126,7 @@ export function CustomerFormSheet({
     setName(c?.name ?? "");
     setBranch(c?.branchId ? { id: c.branchId, name: c.branch?.name ?? "" } : null);
     setPhone(c?.phone ?? "");
+    setEmail(c?.email ?? "");
     setDob(isoDate(c?.dob));
     setAddress(c?.address ?? "");
     setPan(c?.pan ?? "");
@@ -156,6 +159,7 @@ export function CustomerFormSheet({
   const panOk = !pan.trim() || PAN_RE.test(pan.trim().toUpperCase());
   const panLive = panLiveError(pan);
   const nameOk = name.trim().length >= 3;
+  const emailOk = !email.trim() || EMAIL_RE.test(email.trim());
   // A server message about one field is shown under that field, not at the bottom of the sheet.
   const serverPanErr = error && /\bpan\b/i.test(error) ? error : null;
   const serverAadhaarErr = !serverPanErr && error && /aadhaar/i.test(error) ? error : null;
@@ -163,7 +167,7 @@ export function CustomerFormSheet({
   const bottomError = serverPanErr || serverAadhaarErr || serverPhoneErr ? null : error;
   // Server messages that are not about a field are raised as a toast.
   useEffect(() => { if (bottomError) toast.error(bottomError); }, [bottomError]);
-  const canSave = nameOk && phoneOk && aadhaarOk && panOk && (!showBranch || !!branch);
+  const canSave = nameOk && phoneOk && emailOk && aadhaarOk && panOk && (!showBranch || !!branch);
 
   // Matches of a "same person?" question; only an existing investor counts. "Yes" fills the form from that investor.
   const [dup, setDup] = useState<SameIdentityMatch[] | null>(null);
@@ -174,6 +178,7 @@ export function CustomerFormSheet({
       const i = (await getInvestor(id)) as Customer & CustomerExtras;
       setName(i.name || "");
       setPhone(i.phone || "");
+      if (i.email) setEmail(i.email);
       if (i.address) setAddress(i.address);
       if (i.pan) setPan(i.pan);
       if (isoDate(i.dob)) { setDob(isoDate(i.dob)); setAge(ageOf(isoDate(i.dob))); }
@@ -227,6 +232,7 @@ export function CustomerFormSheet({
       const body: CustomerInput = {
         name: name.trim(),
         phone: phone.trim(),
+        email: email.trim().toLowerCase(),
         dob: dob.trim() || undefined,
         address: address.trim() || undefined,
         branchId: branch?.id ?? (customer ? customer.branchId : employee!.branchId),
@@ -283,6 +289,10 @@ export function CustomerFormSheet({
       <Field label="Mobile Number *">
         <Input placeholder="10-digit mobile number" keyboardType="number-pad" maxLength={10} value={phone} onChangeText={(t) => { setPhone(digits(t)); setError(null); }} />
         {serverPhoneErr ? <Txt style={{ fontSize: 11, color: C.red, marginTop: 4 }}>{serverPhoneErr}</Txt> : tried && !phoneOk ? <Txt style={{ fontSize: 11, color: C.red, marginTop: 4 }}>Enter a valid 10-digit mobile number.</Txt> : null}
+      </Field>
+      <Field label="Email">
+        <Input placeholder="name@example.com" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} maxLength={160} value={email} onChangeText={(t) => { setEmail(t.trim()); setError(null); }} />
+        {(tried || email.includes("@")) && !emailOk ? <Txt style={{ fontSize: 11, color: C.red, marginTop: 4 }}>Enter a valid email address.</Txt> : null}
       </Field>
       {showBranch ? (
         <AsyncSelect<{ id: number; name: string; code?: string }>

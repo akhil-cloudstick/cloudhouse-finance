@@ -3,11 +3,13 @@ package controllers
 import (
 	"cloudhouse/backend/auth"
 	common "cloudhouse/backend/common/controllers"
+	"cloudhouse/backend/common/wameta"
 	"cloudhouse/backend/config"
 	"cloudhouse/backend/modules/SuperAdmin/models"
 	"context"
 	"errors"
 	"fmt"
+	"log"
 	"net/http"
 	"strings"
 
@@ -77,6 +79,10 @@ func erpSession(ctx context.Context, erpToken string) (string, *models.SuperAdmi
 	}
 	if !u.IsActive {
 		return "", nil, common.NewForbidden("console access for this ERP user has been disabled")
+	}
+	// WhatsApp in the console needs its own ERP permission; the ERP's automatic account is checked by the ERP itself.
+	if err := wameta.SetConsoleAccess(ctx, config.BaseDB.WithContext(config.AllowCrossTenant(ctx)), u.ID, claims.System || wameta.HasPerm(claims.Perms, wameta.ConsolePerm)); err != nil {
+		log.Println("erp session whatsapp access:", err)
 	}
 	token, err := auth.IssueSuperAdminToken(u.ID, u.Name, config.Env.JWTSecret, config.Env.ERPConsoleExpiry)
 	if err != nil {

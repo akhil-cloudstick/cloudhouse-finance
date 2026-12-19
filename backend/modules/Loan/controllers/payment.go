@@ -4,6 +4,7 @@ import (
 	"cloudhouse/backend/auth"
 	common "cloudhouse/backend/common/controllers"
 	commonModels "cloudhouse/backend/common/models"
+	"cloudhouse/backend/common/notify"
 	"cloudhouse/backend/config"
 	cashbook "cloudhouse/backend/modules/Cash/controllers"
 	"cloudhouse/backend/modules/Loan/models"
@@ -542,7 +543,14 @@ func SaveLoanPayment(ctx context.Context, loanID uint, in PaymentInput) (*models
 	}
 	auctionNotified := resolveAuctionAfterPayment(ctx, l, p)
 	if !auctionNotified {
-		notifyCustomer(ctx, l.CustomerID, l.Customer.Phone, "Payment Received", brandedMessage(ctx,
+		paidOn := in.PaidOn
+		if paidOn.IsZero() {
+			paidOn = time.Now()
+		}
+		notifyCustomer(common.WithNoticeData(ctx, common.NoticeData{
+			Vars: map[string]string{"amount": money(in.Amount), "date": paidOn.Format("02-01-2006")},
+			Rows: []notify.Row{{Label: "Amount", Value: "Rs " + money(in.Amount)}, {Label: "Paid on", Value: paidOn.Format("02 Jan 2006")}, {Label: "Mode", Value: in.Type}},
+		}), l.CustomerID, l.Customer.Phone, "Payment Received", brandedMessage(ctx,
 			"Dear %s, we have received your payment of ₹%.2f (%s) towards loan %s. — CloudHouse Finance",
 			l.Customer.Name, in.Amount, in.Type, l.LoanNumber,
 		), commonModels.TriggerPayment, "loan", l.ID)

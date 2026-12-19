@@ -1,0 +1,67 @@
+/* The console's SMS / email / all-channel screens. Theme tokens only, so light and dark both work. */
+
+.sa-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 640px) {
+  .sa-grid-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.sa-nt-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sa-nt-h {
+  margin: 4px 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sa-ink);
+}
+.sa-nt-tpl {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--sa-line);
+}
+.sa-nt-tpl:last-child {
+  border-bottom: 0;
+}
+.sa-nt-tpl-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sa-nt-tpl textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--sa-line);
+  border-radius: 8px;
+  background: var(--sa-card);
+  color: var(--sa-ink);
+  font: inherit;
+  font-size: 13px;
+  resize: vertical;
+}
+.sa-nt-tpl-save {
+  justify-content: flex-end;
+  align-self: end;
+}
+.sa-nt-grid th.ch,
+.sa-nt-grid td.ch {
+  text-align: center;
+  width: 7.5em;
+}
+.sa-nt-grid input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--sa-brand);
+}
+.sa-nt-off {
+  color: var(--sa-muted);
+}

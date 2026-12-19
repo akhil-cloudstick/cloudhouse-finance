@@ -91,6 +91,14 @@ async function call(run: (native: DesktopApp) => Promise<void>): Promise<BridgeR
   }
 }
 
+/** Opens a web page in the system browser from the desktop app (a popup window cannot open inside it). */
+export function openInBrowser(url: string): boolean {
+  const open = window.runtime?.BrowserOpenURL;
+  if (!isDesktop() || typeof open !== "function") return false;
+  open(url);
+  return true;
+}
+
 export function checkForUpdate(): Promise<BridgeResult> {
   return call((n) => n.CheckUpdate());
 }

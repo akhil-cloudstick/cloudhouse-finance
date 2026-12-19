@@ -22,3 +22,6 @@ export function panLiveError(value: string): string {
 
 export const PAN_MESSAGE ="Please enter a valid PAN (e.g. ABCDE1234F).";
 export const AADHAAR_MESSAGE = "Please enter a valid 12-digit Aadhaar number.";
+
+/* An email address: something@domain.tld, no spaces (the backend repeats it). */
+export const EMAIL_RE = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;

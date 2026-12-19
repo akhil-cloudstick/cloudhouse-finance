@@ -157,6 +157,7 @@ interface DesktopRuntime {
   WindowMinimise(): void;
   WindowToggleMaximise(): void;
   WindowIsMaximised(): Promise<boolean>;
+  BrowserOpenURL?(url: string): void;
   Quit(): void;
 }
 

@@ -860,7 +860,7 @@ func deliverEsignNotice(ctx context.Context, l *models.Loan, title, body, delive
 				}
 			}()
 			sendErr := config.WhatsApp.
-				Send(ctx, phone, body)
+				Send(common.WithESignEvent(ctx, l.ID), phone, body)
 			if sendErr != nil {
 				log.Printf("indemnity bond eSign WhatsApp send failed (loan %d, phone %s): %v", l.ID, phone, sendErr)
 			}
