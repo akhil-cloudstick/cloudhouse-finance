@@ -2,6 +2,7 @@ package controllers
 
 import (
 	"cloudhouse/backend/auth"
+	"cloudhouse/backend/common/captcha"
 	common "cloudhouse/backend/common/controllers"
 	commonModels "cloudhouse/backend/common/models"
 	"cloudhouse/backend/config"
@@ -24,6 +25,8 @@ var businessCodePattern = regexp.MustCompile(`^[a-z0-9][a-z0-9-]*$`)
 type loginRequest struct {
 	Username string `json:"username"`
 	Password string `json:"password"`
+	// Cloudflare Turnstile token (required once TURNSTILE_SECRET_KEY is set), as on the ERP login.
+	CaptchaToken string `json:"captcha_token"`
 }
 
 type createBusinessRequest struct {
@@ -484,6 +487,9 @@ func SuperAdminLogin(c echo.Context) error {
 	var req loginRequest
 	if err := common.BindJSON(c, &req); err != nil {
 		return c.JSON(http.StatusBadRequest, echo.Map{"success": false, "error": "invalid input"})
+	}
+	if ok, _ := captcha.Verify(req.CaptchaToken, captcha.ClientIP(c)); !ok {
+		return c.JSON(http.StatusBadRequest, echo.Map{"success": false, "error": "Captcha verification failed. Please try again."})
 	}
 	token, u, err := superAdminLogin(auth.RequestContext(c), req.Username, req.Password)
 	if err != nil {

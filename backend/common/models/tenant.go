@@ -91,6 +91,8 @@ type Tenant struct {
 	EnabledModules         string         `json:"-" gorm:"size:200"`
 	SingleBranch           bool           `json:"single_branch" gorm:"not null;default:false"`
 	DocumentLanguages      string         `json:"-" gorm:"size:60"`
+	// KML only: print the long Terms & Conditions on the pledge agreement, in the language it is printed in. Migration 0093.
+	LongTerms              bool           `json:"long_terms" gorm:"not null;default:false"`
 	Modules                []string       `json:"modules" gorm:"-"`
 	LogoURL                string         `json:"logo_url" gorm:"-"`
 	Languages              []string       `json:"languages" gorm:"-"`

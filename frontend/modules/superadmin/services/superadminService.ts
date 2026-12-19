@@ -40,10 +40,10 @@ async function request<T>(path: string, opts?: RequestInit): Promise<T> {
 	return body?.data as T;
 }
 
-export function login(username: string, password: string): Promise<LoginResponse> {
+export function login(username: string, password: string, captchaToken?: string | null): Promise<LoginResponse> {
 	return request<LoginResponse>("/superadmin/login", {
 		method: "POST",
-		body: JSON.stringify({ username, password }),
+		body: JSON.stringify({ username, password, ...(captchaToken ? { captcha_token: captchaToken } : {}) }),
 	});
 }
 
@@ -256,6 +256,14 @@ export function setBranchMode(id: number, singleBranch: boolean, reason: string)
 	return request<Business>(`/superadmin/businesses/${id}/branch-mode`, {
 		method: "PUT",
 		body: JSON.stringify({ singleBranch, reason }),
+	});
+}
+
+/* Turns the long Terms & Conditions on the KML pledge agreement on or off for one business. Refused (400) under any other policy. */
+export function setLongTerms(id: number, longTerms: boolean, reason: string): Promise<Business> {
+	return request<Business>(`/superadmin/businesses/${id}/long-terms`, {
+		method: "PUT",
+		body: JSON.stringify({ longTerms, reason }),
 	});
 }
 

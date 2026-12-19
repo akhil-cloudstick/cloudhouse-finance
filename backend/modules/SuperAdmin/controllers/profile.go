@@ -103,6 +103,11 @@ type setBranchModeRequest struct {
 	Reason       string `json:"reason"`
 }
 
+type setLongTermsRequest struct {
+	LongTerms bool   `json:"long_terms"`
+	Reason    string `json:"reason"`
+}
+
 type setLanguagesRequest struct {
 	Languages []string `json:"languages"`
 	Reason    string   `json:"reason"`
@@ -405,6 +410,29 @@ func setBranchMode(ctx context.Context, actor *models.SuperAdminUser, id uint, s
 	return t, nil
 }
 
+// setLongTerms turns the long Terms & Conditions on the KML pledge agreement on or off for one business.
+// It can only be turned on under the KML policy; turning it off is always allowed.
+func setLongTerms(ctx context.Context, actor *models.SuperAdminUser, id uint, on bool, reason string) (*commonModels.Tenant, error) {
+	reason = optionalReason(reason)
+	t, err := common.FindTenantByID(ctx, id)
+	if err != nil {
+		return nil, common.NewNotFound("business not found")
+	}
+	if on && commonModels.PolicyOrDefault(t.Policy) != commonModels.PolicyKML {
+		return nil, common.NewBadRequest("long terms & conditions are only available under the KML policy")
+	}
+	if t.LongTerms == on {
+		return t, nil
+	}
+	t.LongTerms = on
+	if err := common.PersistTenant(ctx, t); err != nil {
+		return nil, err
+	}
+	auditBusiness(ctx, actor, "set_long_terms", &t.ID, t.Name,
+		fmt.Sprintf("long terms & conditions: %t -> %t", !on, on), reason)
+	return t, nil
+}
+
 func singleBranchFor(tier commonModels.Tier) bool {
 	return tier.BranchQuota == 1
 }
@@ -662,6 +690,22 @@ func SetBranchMode(c echo.Context) error {
 		return c.JSON(http.StatusBadRequest, echo.Map{"success": false, "error": "invalid input"})
 	}
 	rec, err := setBranchMode(auth.RequestContext(c), actor(c), id, req.SingleBranch, req.Reason)
+	if err != nil {
+		return common.FailErr(c, err)
+	}
+	return common.Success(c, http.StatusOK, rec)
+}
+
+func SetLongTerms(c echo.Context) error {
+	id, err := common.IDParam(c, "id")
+	if err != nil {
+		return common.FailErr(c, err)
+	}
+	var req setLongTermsRequest
+	if err := common.BindJSON(c, &req); err != nil {
+		return c.JSON(http.StatusBadRequest, echo.Map{"success": false, "error": "invalid input"})
+	}
+	rec, err := setLongTerms(auth.RequestContext(c), actor(c), id, req.LongTerms, req.Reason)
 	if err != nil {
 		return common.FailErr(c, err)
 	}

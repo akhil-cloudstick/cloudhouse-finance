@@ -189,7 +189,13 @@ func docTmlZoomCSS(items int, policy string) string {
 }
 
 // docBondFile picks the template and style the backend would: by the business's policy and the language asked for.
-func docBondFile(policy, lang string) (file, style string) {
+func docBondFile(policy, lang string, longTerms bool) (file, style string) {
+	if longTerms && policy == "KML" {
+		if lang == "ml" {
+			return "kml_bond_terms_malayalam.html", bondStyleMl
+		}
+		return "kml_bond_terms_english.html", bondStyleEn
+	}
 	switch policy {
 	case "GML":
 		if lang == "gu" {
@@ -214,7 +220,7 @@ func docBond(in docInput, lang string) (string, error) {
 	if policy != "GML" && policy != "TML" {
 		policy = "KML"
 	}
-	file, style := docBondFile(policy, lang)
+	file, style := docBondFile(policy, lang, p.LongTerms)
 	tmpl, err := docTemplate(file)
 	if err != nil {
 		return "", err

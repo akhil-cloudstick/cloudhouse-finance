@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { login, SuperAdminApiError } from "@/modules/superadmin/services/superadminService";
 import { readSuperAdminToken, writeSuperAdminSession } from "@/modules/superadmin/services/superadminSession";
+import TurnstileWidget from "@/modules/superadmin/components/TurnstileWidget";
 import { VENDOR } from "@/modules/superadmin/config/brand";
 import { goToSuperAdmin } from "@/modules/superadmin/services/superadminNav";
 import "@/modules/superadmin/kit/styles/superadmin.css";
@@ -89,6 +90,9 @@ export default function SuperAdminLoginPage() {
 	const [showPassword, setShowPassword] = useState(false);
 	const [submitting, setSubmitting] = useState(false);
 	const [error, setError] = useState<string | null>(null);
+	// The Cloudflare security check (same as the ERP login); a token works once, so the widget is reset after each attempt.
+	const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+	const [captchaReset, setCaptchaReset] = useState(0);
 
 	useEffect(() => {
 		if (readSuperAdminToken()) goToSuperAdmin(router, "/");
@@ -103,13 +107,14 @@ export default function SuperAdminLoginPage() {
 		}
 		setSubmitting(true);
 		try {
-			const res = await login(username.trim(), password);
+			const res = await login(username.trim(), password, captchaToken);
 			writeSuperAdminSession(res.token, res.superAdminUser);
 			goToSuperAdmin(router, "/", "push");
 		} catch (err) {
 			setError(err instanceof SuperAdminApiError ? err.message : "Could not reach the server.");
 		} finally {
 			setSubmitting(false);
+			setCaptchaReset((n) => n + 1);
 		}
 	}
 
@@ -169,6 +174,7 @@ export default function SuperAdminLoginPage() {
 
 				{error && <p className="sa-error">{error}</p>}
 
+				<TurnstileWidget onToken={setCaptchaToken} resetSignal={captchaReset} />
 				<button type="submit" disabled={submitting}>
 					{submitting ? "Signing in…" : "Sign In"}
 				</button>

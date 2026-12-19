@@ -100,6 +100,8 @@ export type Business = {
 	/* Single-branch mode: this business works only on its Head Office branch,
 	 * and Branch Management is hidden in its app. Per business. */
 	singleBranch: boolean;
+	/* KML only: the pledge agreement prints the long Terms & Conditions (in the language it is printed in). Off by default. */
+	longTerms?: boolean;
 	createdAt: string;
 	updatedAt: string;
 };

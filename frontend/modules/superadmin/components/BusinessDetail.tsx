@@ -266,6 +266,12 @@ export function BusinessDetail({
             <dd>{quotaText(u.branchQuota)}</dd>
             <dt>Branch setup</dt>
             <dd>{b.singleBranch ? "Single branch (Head Office only)" : "Multiple branches"}</dd>
+            {b.policy === "kml" && (
+              <>
+                <dt>Terms &amp; conditions</dt>
+                <dd>{b.longTerms ? "Long terms (full numbered terms)" : "Standard declaration"}</dd>
+              </>
+            )}
             <dt>Last activity</dt>
             <dd>{u.lastActivityAt ? new Date(u.lastActivityAt).toLocaleString("en-IN") : "—"}</dd>
           </dl>

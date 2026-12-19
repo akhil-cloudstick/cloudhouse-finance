@@ -1427,6 +1427,7 @@ func bondDataForLoan(ctx context.Context, l *models.Loan) BondData {
 		LenderPAN:       lenderPAN,
 		LenderAadhaar:   lenderAadhaar,
 		Policy:          policy,
+		LongTerms:       longTermsOn(ctx),
 		DueDate:         l.DueDate,
 		LenderSignature: lenderSignature(ctx),
 		Disbursements:   bondDisbursements(ctx, l),
@@ -1435,6 +1436,7 @@ func bondDataForLoan(ctx context.Context, l *models.Loan) BondData {
 
 func fillLenderProfile(ctx context.Context, data *BondData) {
 	data.LegalName, data.AddressLine, data.KMLRegNo, data.Policy = lenderProfile(ctx)
+	data.LongTerms = longTermsOn(ctx)
 	data.LenderAge, data.LenderPAN, data.LenderAadhaar = lenderIdentity(ctx)
 	data.BusinessName = businessName(ctx)
 	data.LenderSignature = lenderSignature(ctx)

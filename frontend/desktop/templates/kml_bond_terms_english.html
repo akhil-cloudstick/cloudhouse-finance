@@ -1,0 +1,57 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>{{.LenderName}} — {{.LoanNumber}}</title><style>{{.Style}}</style></head><body>
+<h1>{{.LenderName}}</h1>
+<h2><span style="white-space:pre-line">{{.LenderAddressShort}}</span><br>KML Reg No: {{.LenderRegNo}}</h2>
+
+<table style="border:none;margin:8px 0">
+<tr>
+<td style="border:none;width:50%">ITEM NAME: {{.ItemNames}}<br>ITEM Weight: {{.ItemWeights}}</td>
+<td style="border:none">Loan No. {{.LoanNumber}}<br>Date: {{.DateDisplay}}</td>
+</tr>
+</table>
+
+<p>CUSTOMER NAME: {{.CustomerName}}<br>CUSTOMER MOB NO: {{.Mobile}}</p>
+<p>AMOUNT: {{.PrincipalAmount}}</p>
+{{if .Distribution}}<table style="margin:4px 0 10px">
+<thead><tr><th>Date</th><th>Particulars</th><th class="num">Amount (Rs.)</th></tr></thead>
+<tbody>
+{{range .Distribution}}<tr><td>{{.Date}}</td><td>{{if .Initial}}Initial loan amount{{else}}Additional loan amount{{end}}</td><td class="num">{{.Amount}}</td></tr>
+{{end}}<tr><th colspan="2">Total</th><th class="num">{{.PrincipalAmount}}</th></tr>
+</tbody>
+</table>{{end}}
+
+<p>
+I, <b>{{.CustomerName}}</b>, declare that the gold ornaments shown above are my own property and no one else has any claim to them. I have pledged these ornaments with your establishment, <b>{{.LenderName}}</b>, and hereby humbly request that a loan of Rs. <b>{{.PrincipalAmount}}</b> ( {{.AmountWords}} only ), equal to the appraised value of the ornaments, be granted to me at monthly interest.
+</p>
+<p>Name: {{.CustomerName}}<br><span class="esign-slot">Signature: {{.Blank}}</span></p>
+
+<h3 style="text-align:center;margin:16px 0 8px">GOLD LOAN AGREEMENT — TERMS &amp; CONDITIONS</h3>
+
+<ol class="terms">
+<li><b>Ownership and responsibility for the gold:</b> The gold ornaments I am pledging are in my full, private ownership and have been acquired lawfully. I hereby assure that they are not stolen, not counterfeit, and not subject to any other financial encumbrance. If any question arises in future about ownership, or about the adulteration or purity of the gold, the entire responsibility for it will be mine.</li>
+<li><b>Repayment:</b> I am bound to pay the interest every month, or otherwise on the due date.</li>
+<li><b>Market price fluctuation and repayment (Margin Call / Market Depreciation Condition):</b> If a sudden fall in the market price of gold leaves the value of the pledged gold lower than the loan liability granted (Margin Shortfall), then at the establishment's request I am bound either to repay an additional amount towards the principal to cover the gap between the loan liability and the market value of the gold, or to take back the ornaments in full.</li>
+<li><b>Counterfeit / low-purity ornaments (Spurious Gold Clause):</b> If a later inspection or audit shows that the pledged ornaments are counterfeit, of lower purity, or filled inside with wax or other metals, the establishment shall have the right to cancel the loan even before the loan term ends, to demand immediate repayment of the principal and interest, and, if it is not paid, to take legal action at once.</li>
+<li><b>Change of address or phone number:</b> If the borrower's address or phone number changes, it is solely the borrower's responsibility to inform the establishment in writing. Otherwise, notices sent to the old address or phone number given in this agreement will be treated as officially received.</li>
+<li><b>Indemnity:</b> If a third party, the police or a court raises any claim or dispute concerning the pledged item, the borrower shall be personally liable for all financial losses of the establishment and for the costs of conducting the case.</li>
+<li><b>Notice and auction expenses:</b> If the loan falls into arrears, the establishment has the right to recover from the borrower, together with the arrears, the costs of registered post/notices, newspaper advertisements and conducting the auction.</li>
+<li><b>Unforeseen events and safety (Limitation of Liability):</b> If anything happens due to natural calamity (Act of God), riot, theft, or other causes beyond the establishment's control, the establishment's liability shall be limited to the compensation received under its insurance cover.</li>
+<li><b>Term and right to public auction (Public Auction Right):</b> The maximum loan term is ________ months. If, when the term ends, I have not redeemed the ornaments by paying the principal and interest, the establishment may recover the arrears by a public auction, after giving me a separate notice or through a newspaper advertisement.</li>
+<li><b>Consent to legal proceedings:</b> If I default on repayment, I shall bear the legal and court costs incurred in recovering the arrears.</li>
+<li><b>Gold release timing (Gold Release Timing):</b> Only if the full principal and interest of the loan are paid <b>before 10:00 AM</b> will the pledged ornaments be returned on the same day, <b>after 4:00 PM</b>. If the amount is paid after 10:00 AM, the pledged ornaments will be returned on the next working day.</li>
+<li><b>Auction sale deficit and liability for the balance (Auction Sale Deficit / Balance Liability):</b> If the borrower defaults on the loan liability, the pledged gold ornaments may be lawfully auctioned after giving the notice required under the applicable law. If the amount received at the auction is not enough to clear the total arrears, including the balance principal, interest and the lawful costs of notice, auction proceedings and recovery (an auction loss), the customer (borrower) is bound to pay the remaining shortfall to the establishment. The establishment shall have the right to demand that shortfall and to recover it through legal means under the applicable provisions of the Indian Contract Act. If, after the lawful dues have been adjusted, the auction yields a surplus, it will be returned to the borrower as required by the applicable law.</li>
+</ol>
+
+
+<div class="sig-page">
+<p>Name: {{.CustomerName}}<br><span class="esign-slot">Signature: {{.Blank}}</span></p>
+<p style="margin-top:18px"><b>Loan Sanctioned.</b></p>
+<p>Date: {{.DateDisplay}}</p>
+{{/* Lender signs the sanction — see kml-bond-malayalam.html. */}}
+<div class="sanction-sig"><div class="slot">{{.LenderSignature}}</div><span>Owner Signature<br>{{.LenderName}}</span></div>
+
+<hr style="margin-top:14px;border:none;border-top:1px solid #999">
+<p style="margin-top:12px"><b>Signature of the person who receives the jewellery back</b></p>
+<p>Ornaments received back without any damage.</p>
+<p>Date: {{.Blank}} &nbsp; Name: {{.CustomerName}} &nbsp; Signature: {{.Blank}}</p>
+</div>
+</body></html>

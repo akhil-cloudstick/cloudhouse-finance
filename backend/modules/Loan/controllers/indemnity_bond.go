@@ -64,6 +64,12 @@ var bondDocs = map[string]map[string]bondDoc{
 	},
 }
 
+// bondTermsDocs is the KML pledge agreement with the long Terms & Conditions, used only for a business that has them turned on.
+var bondTermsDocs = map[string]bondDoc{
+	BondLangEnglish:   {mustLoadTemplate("bond_kml_terms_en", "kml_bond_terms_english.html", bondTemplateFuncs), bondPageStyle},
+	BondLangMalayalam: {mustLoadTemplate("bond_kml_terms_ml", "kml_bond_terms_malayalam.html", bondTemplateFuncs), bondPageStyleMalayalam},
+}
+
 const bondPageStyle = `
 body{font-family:'Mona Sans','Segoe UI',ui-sans-serif,system-ui,-apple-system,Helvetica,Arial,sans-serif;color:#1a1a1a;margin:0;line-height:1.55;font-size:14px;padding:0}
 h1{font-size:20px;text-align:center;margin:0 0 2px;letter-spacing:1px}
@@ -212,6 +218,8 @@ type BondData struct {
 	LenderPAN       string
 	LenderAadhaar   string
 	Policy          string
+	// KML only, set by the super admin: print the long Terms & Conditions instead of the short declaration.
+	LongTerms       bool
 	DueDate         time.Time
 	LenderSignature template.HTML
 	Disbursements   []BondDisbursement
@@ -506,7 +514,13 @@ func unavailableTemplate(templateName, fileName string) *template.Template {
 	return template.Must(template.New(templateName).Funcs(template.FuncMap{"templateUnavailable": missing}).Parse("{{templateUnavailable}}"))
 }
 
-func bondDocFor(policy, lang string) bondDoc {
+func bondDocFor(policy, lang string, longTerms bool) bondDoc {
+	if longTerms && commonModels.PolicyOrDefault(policy) == commonModels.PolicyKML {
+		if doc, ok := bondTermsDocs[lang]; ok {
+			return doc
+		}
+		return bondTermsDocs[BondLangEnglish]
+	}
 	family, ok := bondDocs[commonModels.PolicyOrDefault(policy)]
 	if !ok {
 		family = bondDocs[commonModels.PolicyKML]
@@ -525,7 +539,7 @@ func renderBondHTML(data BondData, lang string) (string, error) {
 	for _, o := range data.Ornaments {
 		totalValue += o.Value
 	}
-	doc := bondDocFor(data.Policy, lang)
+	doc := bondDocFor(data.Policy, lang, data.LongTerms)
 	tmpl, style := doc.tmpl, doc.style
 	itemNames := make([]string, 0, len(data.Ornaments))
 	itemWeights := make([]string, 0, len(data.Ornaments))

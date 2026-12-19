@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { createBusiness, changeTier, updateProfile, setBranding, setModules, setLanguages, uploadLogo, clearLogo, uploadSignature, fetchSignatureUrl, clearSignature, getAdminLogin, updateAdminLogin, SuperAdminApiError } from "@/modules/superadmin/services/superadminService";
+import { createBusiness, changeTier, updateProfile, setBranding, setModules, setLanguages, setLongTerms, uploadLogo, clearLogo, uploadSignature, fetchSignatureUrl, clearSignature, getAdminLogin, updateAdminLogin, SuperAdminApiError } from "@/modules/superadmin/services/superadminService";
 import { type Business, type Tier, type Catalogue } from "@/modules/superadmin/types/superadmin-types";
 import { Select } from "@/modules/superadmin/kit/components/Select";
 import { resolveBrandColors } from "@/modules/superadmin/kit/common/appTheme";
@@ -256,6 +256,8 @@ export function BusinessWizard({
    * click through the one that matters. */
   const [confirmGrant, setConfirmGrant] = useState<string | null>(null);
   const [languages, setLanguagesState] = useState<string[]>(business?.languages ?? ["en"]);
+  /* KML only: print the long Terms & Conditions on the pledge agreement. Off unless the operator turns it on for this client. */
+  const [longTerms, setLongTermsState] = useState<boolean>(business?.longTerms ?? false);
 
   /* The languages the chosen policy actually has templates for. Served in the
    * catalogue rather than hardcoded here, so this list can never offer a
@@ -274,6 +276,7 @@ export function BusinessWizard({
     setPolicyState(next);
     const allowed = catalogue.policies.find((p) => p.code === next)?.languages ?? [];
     setLanguagesState((prev) => prev.filter((l) => allowed.includes(l)));
+    if (next !== "kml") setLongTermsState(false);
   }
 
   const [adminUsername, setAdminUsername] = useState(isCreate ? "admin" : "");
@@ -464,6 +467,7 @@ export function BusinessWizard({
     signature: signatureFile !== null || (removeSignature && hasSavedSignature),
     modules: !isCreate && !sameSet(modules, business.modules ?? []),
     languages: !isCreate && !sameSet(languages, business.languages ?? ["en"]),
+    longTerms: !isCreate && longTerms !== (business.longTerms ?? false),
     admin:
       !isCreate &&
       adminInitial !== null &&
@@ -516,6 +520,7 @@ export function BusinessWizard({
         // theme field beyond the primary colour, which CreateBusinessInput
         // does not carry (see superadmin.CreateBusinessInput's own comment).
         // shortName rides the follow-up profile update for the same reason.
+        if (longTerms && policy === "kml") await setLongTerms(created.id, true, reason);
         if (logoFile) await uploadLogo(created.id, logoFile, reason);
         if (signatureFile) await uploadSignature(created.id, signatureFile, reason);
         if (shortName || tagline) {
@@ -588,6 +593,7 @@ export function BusinessWizard({
         else if (removeSignature && hasSavedSignature) await clearSignature(business.id, reason);
         if (changed.modules) await setModules(business.id, modules, reason);
         if (changed.languages) await setLanguages(business.id, languages, reason);
+        if (changed.longTerms) await setLongTerms(business.id, longTerms, reason);
         if (changed.admin) {
           await updateAdminLogin(business.id, {
             name: adminName,
@@ -859,6 +865,21 @@ export function BusinessWizard({
                 })}
               </div>
 
+              {policy === "kml" && (
+                <div className="sa-field">
+                  <label>Terms &amp; Conditions on the pledge agreement</label>
+                  <label className="sa-check">
+                    <input type="checkbox" checked={longTerms} onChange={() => setLongTermsState(!longTerms)} />
+                    <span>
+                      Long terms &amp; conditions
+                      <span className="sa-check-sub">
+                        Replaces the short declaration with the full numbered terms. Each bond prints them in its own language (English bond in English, Malayalam bond in Malayalam). Off for every client unless turned on here.
+                      </span>
+                    </span>
+                  </label>
+                </div>
+              )}
+
               {DASHBOARD_ACTION_MODULES.some((m) => catalogue.modules.includes(m)) && (
                 <div className="sa-field">
                   <label>Dashboard actions</label>
@@ -1061,6 +1082,9 @@ export function BusinessWizard({
                   value={languages.map((l) => LANGUAGE_LABELS[l] ?? l).join(", ")}
                   changed={changed.languages}
                 />
+                {policy === "kml" && (
+                  <ReviewRow label="Long terms & conditions" value={longTerms ? "On" : "Off"} changed={changed.longTerms} />
+                )}
                 {isCreate ? (
                   <ReviewRow label="Administrator" value={adminUsername} />
                 ) : (

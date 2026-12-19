@@ -43,6 +43,7 @@ func SuperAdminRoutes(e *echo.Echo) *echo.Echo {
 	e.DELETE(superAdminPath+"/users/:user_id/businesses/:id/signature", superAdmin.ClearSignature, auth.SuperAdmin()...)
 	e.PATCH(superAdminPath+"/users/:user_id/businesses/:id/modules", superAdmin.SetModules, auth.SuperAdmin()...)
 	e.PATCH(superAdminPath+"/users/:user_id/businesses/:id/languages", superAdmin.SetLanguages, auth.SuperAdmin()...)
+	e.PATCH(superAdminPath+"/users/:user_id/businesses/:id/long-terms", superAdmin.SetLongTerms, auth.SuperAdmin()...)
 	e.PATCH(superAdminPath+"/users/:user_id/businesses/:id/branch-mode", superAdmin.SetBranchMode, auth.SuperAdmin()...)
 	e.GET(superAdminPath+"/users/:user_id/businesses/:id/admin", superAdmin.GetAdminLogin, auth.SuperAdmin()...)
 	e.PATCH(superAdminPath+"/users/:user_id/businesses/:id/admin", superAdmin.UpdateAdminLogin, auth.SuperAdmin()...)
